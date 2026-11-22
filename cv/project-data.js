@@ -190,6 +190,49 @@ export const projectData = {
       }
     ]
   },
+  'dc2026-guide': {
+    title: 'DC2026 Attendee Guide',
+    subtitle: 'Vertico — Unofficial Conference App',
+    year: '2026',
+    url: 'https://verticosoftware.github.io/dc2026-guide/',
+    image: 'images/dc2026-guide_overview.webp',
+    alt: 'Three phone screens of the DC2026 guide: the Now view flagging a clash between two starred talks, a programme search for "robot" with ten matches, and a person page with a to-meet button and where to find them.',
+    description: 'Digital Concrete 2026 in Nanjing, where the community advancing concrete through digital technology meets, packed 20 parallel sessions, 225 talks, and 36 posters into four days for 500+ attendees, yet had no official planning app: days went into planning and walking from room to room. Built an unofficial guide giving PhD students one searchable place for the programme and its 372 people: a schedule that flags clashes, every room now and next, and where to find each researcher worth meeting.',
+    impact: [
+      'One page for 225 talks, 36 posters, and 372 people, searchable by title, name, or affiliation',
+      'Starred talks form a personal schedule that flags clashes and counts down to the next talk',
+      'Person pages list talks, chairs, and committee roles, with a to-meet list for between sessions'
+    ],
+    technologies: ['Python', 'JavaScript', 'HTML/CSS', 'Offline-First', 'UX Design'],
+    categories: ['software'],
+    metrics: { primary: '261', secondary: 'Talks & Posters Searchable' },
+    gallery: [
+      {
+        src: 'images/dc2026-guide_overview.webp',
+        caption: 'The guide: what is on now, the searchable programme, and who to meet, in one app on the phone.'
+      },
+      {
+        src: 'images/dc2026-guide_now.webp',
+        caption: 'Now: at 14:50 on day one, two starred talks clash, so the guide asks to choose one and counts down to the next starred talk.'
+      },
+      {
+        src: 'images/dc2026-guide_rooms.webp',
+        caption: 'Rooms now and next: all five parallel rooms at a glance, starred talks marked, room names in Chinese as on the venue signs.'
+      },
+      {
+        src: 'images/dc2026-guide_search.webp',
+        caption: 'Search: "robot" finds 10 talks across the four days, counted per day, each with its session, room, and floor.'
+      },
+      {
+        src: 'images/dc2026-guide_talk.webp',
+        caption: 'Talk: star it, keep a note, show staff the room name in Chinese, or look the speaker up on LinkedIn and Google Scholar.'
+      },
+      {
+        src: 'images/dc2026-guide_person.webp',
+        caption: 'Person: a to-meet list, a private note, and where to find them, from the PhD course to their own talk.'
+      }
+    ]
+  },
   'vertico-slicer': {
     title: 'Vertico Slicer Plugin',
     subtitle: 'Vertico — Software Development',
