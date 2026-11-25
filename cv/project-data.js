@@ -127,6 +127,44 @@ export const projectData = {
       },
     ]
   },
+  'lca-tipping-point': {
+    title: 'LCA Tipping Point: Print or Cast',
+    subtitle: 'Vertico — Life-Cycle Assessment',
+    year: '2026',
+    image: 'images/lca-tipping-point_cover.png',
+    alt: 'Line chart: the impact of an element printed in the old mortar falls from 581% of cast concrete to the cast level once the design saves 83% of the material. Other mortars are blurred.',
+    description: "Per m³, printing mortar carries far more impact than cast concrete, so a printed element is only the sustainable choice if its geometry saves enough material. Compared the EPD of Vertico's old printing mortar with a cast C20/25 sector EPD on shadow cost and carbon, after putting both on the same unit, system boundary, and indicator set. The old mortar had to save 83% of the material to break even, which made the mortar itself the bigger lever, ahead of geometry.",
+    impact: [
+      'Set a material budget for design: at most 172 L of the old mortar per m³ of cast concrete replaced',
+      'Found five places where the EPDs could not be compared as published, and corrected or bounded each',
+      'Changed 10 assumptions one at a time; the tipping point stayed between 71% and 84%'
+    ],
+    technologies: ['LCA', 'EPD (EN 15804+A2)', 'Shadow Cost (MKI)', 'Sensitivity Analysis', 'Data Visualization'],
+    categories: ['structural'],
+    metrics: { primary: '83%', secondary: 'Break-Even Saving' },
+    gallery: [
+      {
+        src: 'images/lca-tipping-point_tipping-point.png',
+        caption: 'Tipping point: printed like for like, the old mortar has 581% of the shadow cost of cast C20/25; the design must save 83% of the material to match it. Other mortars blurred.'
+      },
+      {
+        src: 'images/lca-tipping-point_per-m3.png',
+        caption: 'Per m³: 5.8 times the shadow cost of cast concrete, 89% of it fossil carbon, which leaves a budget of 172 L of mortar per m³ replaced.'
+      },
+      {
+        src: 'images/lca-tipping-point_reading-epds.png',
+        caption: 'Reading the EPDs: five places where the two documents cannot be compared as published, and how each was handled.'
+      },
+      {
+        src: 'images/lca-tipping-point_sensitivity.png',
+        caption: 'Sensitivity: ten assumptions changed one at a time. Only the concrete strength class moves the answer far, to 71% against C45/55.'
+      },
+      {
+        src: 'images/lca-tipping-point_two-levers.png',
+        caption: 'Decision: two levers. A mortar with half the impact still needs a 66% saving; at 80% lower, 14% is enough.'
+      }
+    ]
+  },
 'zaha-hadid-aevum': {
     title: 'Aevum Pavilion',
     subtitle: 'Vertico, ZHA & EOC — Structural Fabrication',
@@ -172,23 +210,27 @@ export const projectData = {
     repo: 'https://github.com/gewoonkees132/Ifc_Sql_Mcp',
     image: 'images/ifc-sql_cover.webp',
     alt: 'The 3D Duplex Apartment model in the ifc-sql viewer, its external walls lit by type: brick in orange, concrete foundations in blue, a party wall in green.',
-    description: "Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, checks their data quality, and lets Claude answer questions through a read-only MCP server, each answer lit in 3D with the SQL behind it.",
+    description: "Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, checks their data quality, and lets Claude answer questions through a read-only MCP server. Asked in plain language for every door and then a schedule, Claude found all 14, lit them in 3D, and exported a door schedule to Excel.",
     impact: [
       'Normalised four Revit exports into 14 tables and 8 views, enforced by keys and CHECK constraints',
       '45 data-quality rules flag placeholders, missing fire ratings, and rooms counted twice',
-      '11 read-only MCP tools for Claude; a query that would change data never reaches the database'
+      'Two questions to Claude over 11 read-only MCP tools: all 14 doors in 3D, then an Excel door schedule'
     ],
     technologies: ['PostgreSQL', 'Python', 'MCP', 'IfcOpenShell', 'three.js'],
     categories: ['software'],
     metrics: { primary: '45', secondary: 'Data-Quality Rules' },
     gallery: [
       {
-        src: 'images/ifc-sql_ask-claude.gif',
-        caption: 'Ask Claude: two questions typed into the live demo, answered by recorded calls to the MCP server, each answer lit in 3D. Model: Duplex Apartment, buildingSMART, CC BY 4.0.'
+        src: 'images/ifc-sql_door-schedule.gif',
+        caption: 'A real Claude Code session, replayed from its transcript: asked for all doors, Claude finds the 14 and the viewer lights them; asked for a schedule, it exports one to Excel. Model: Duplex Apartment, buildingSMART, CC BY 4.0.'
       },
       {
-        src: 'images/ifc-sql_doors.webp',
-        caption: 'Door schedule: 14 doors of four types, shown on their own; every fire rating is the placeholder "Fire Rating" that Revit left behind.'
+        src: 'images/ifc-sql_all-doors.webp',
+        caption: '"Can you show me all doors in the model?" Claude lists the models, finds all 14 doors in the architectural one, and notes that the MEP, electrical, and plumbing models have none.'
+      },
+      {
+        src: 'images/ifc-sql_door-schedule-excel.webp',
+        caption: '"Can you export a schedule for these doors to Excel?" One row per door, from mark, level, and type to sizes, swing, and interior or exterior, plus a summary by type. Claude left Fire Rating blank: the model only holds a placeholder.'
       },
       {
         src: 'images/ifc-sql_rooms-counted-twice.webp',
