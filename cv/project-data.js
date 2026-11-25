@@ -152,6 +152,10 @@ export const projectData = {
         caption: 'Per m³: 5.8 times the shadow cost of cast concrete, 89% of it fossil carbon, which leaves a budget of 172 L of mortar per m³ replaced.'
       },
       {
+        src: 'images/lca-tipping-point_all-categories.png',
+        caption: 'All 18 impact categories: the old mortar is 4 to 9 times cast concrete in most, and hundreds of times in ozone depletion and freshwater eutrophication, yet those add cents; fossil carbon is €110 of the €124 per m³.'
+      },
+      {
         src: 'images/lca-tipping-point_reading-epds.png',
         caption: 'Reading the EPDs: five places where the two documents cannot be compared as published, and how each was handled.'
       },
@@ -210,27 +214,23 @@ export const projectData = {
     repo: 'https://github.com/gewoonkees132/Ifc_Sql_Mcp',
     image: 'images/ifc-sql_cover.webp',
     alt: 'The 3D Duplex Apartment model in the ifc-sql viewer, its external walls lit by type: brick in orange, concrete foundations in blue, a party wall in green.',
-    description: "Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, checks their data quality, and lets Claude answer questions through a read-only MCP server. Asked in plain language for every door and then a schedule, Claude found all 14, lit them in 3D, and exported a door schedule to Excel.",
+    description: "Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, checks their data quality, and lets Claude answer questions through a read-only MCP server, each answer lit in 3D with the SQL behind it.",
     impact: [
       'Normalised four Revit exports into 14 tables and 8 views, enforced by keys and CHECK constraints',
       '45 data-quality rules flag placeholders, missing fire ratings, and rooms counted twice',
-      'Two questions to Claude over 11 read-only MCP tools: all 14 doors in 3D, then an Excel door schedule'
+      '11 read-only MCP tools for Claude; a query that would change data never reaches the database'
     ],
     technologies: ['PostgreSQL', 'Python', 'MCP', 'IfcOpenShell', 'three.js'],
     categories: ['software'],
     metrics: { primary: '45', secondary: 'Data-Quality Rules' },
     gallery: [
       {
-        src: 'images/ifc-sql_door-schedule.gif',
-        caption: 'A real Claude Code session, replayed from its transcript: asked for all doors, Claude finds the 14 and the viewer lights them; asked for a schedule, it exports one to Excel. Model: Duplex Apartment, buildingSMART, CC BY 4.0.'
+        src: 'images/ifc-sql_ask-claude.gif',
+        caption: 'Ask Claude: two questions typed into the live demo, answered by recorded calls to the MCP server, each answer lit in 3D. Model: Duplex Apartment, buildingSMART, CC BY 4.0.'
       },
       {
-        src: 'images/ifc-sql_all-doors.webp',
-        caption: '"Can you show me all doors in the model?" Claude lists the models, finds all 14 doors in the architectural one, and notes that the MEP, electrical, and plumbing models have none.'
-      },
-      {
-        src: 'images/ifc-sql_door-schedule-excel.webp',
-        caption: '"Can you export a schedule for these doors to Excel?" One row per door, from mark, level, and type to sizes, swing, and interior or exterior, plus a summary by type. Claude left Fire Rating blank: the model only holds a placeholder.'
+        src: 'images/ifc-sql_doors.webp',
+        caption: 'Door schedule: 14 doors of four types, shown on their own; every fire rating is the placeholder "Fire Rating" that Revit left behind.'
       },
       {
         src: 'images/ifc-sql_rooms-counted-twice.webp',
