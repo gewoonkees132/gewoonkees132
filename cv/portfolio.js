@@ -228,16 +228,17 @@
       setText('[data-modal-year]', data.year);
       setText('[data-modal-description]', data.description);
 
-      // Live Site Link (optional per project)
-      const liveLink = fragment.querySelector('[data-modal-link]');
-      if (liveLink) {
-        if (data.url) {
-          liveLink.href = data.url;
-          liveLink.hidden = false;
+      // Live Site and Source Code Links (each optional per project)
+      [['[data-modal-link]', data.url], ['[data-modal-repo]', data.repo]].forEach(([selector, href]) => {
+        const link = fragment.querySelector(selector);
+        if (!link) return;
+        if (href) {
+          link.href = href;
+          link.hidden = false;
         } else {
-          liveLink.remove();
+          link.remove();
         }
-      }
+      });
 
       // Impact List
       const impactList = fragment.querySelector('[data-modal-impact]');

@@ -1328,6 +1328,10 @@ li::marker {
   display: none;
 }
 
+.modal-live-link + .modal-live-link {
+  margin-inline-start: var(--space-sm);
+}
+
 /* AUDIT FIX: Footer spacer class to replace inline styles */
 .modal-footer-spacer {
   height: 80px;

@@ -164,6 +164,50 @@ export const projectData = {
   // -------------------------------------------------------------------------
   // CATEGORY: SOFTWARE & TOOLS
   // -------------------------------------------------------------------------
+  'ifc-sql': {
+    title: 'ifc-sql: Ask Your Building Models',
+    subtitle: 'Open Source — Data Pipeline & MCP Server',
+    year: '2026',
+    url: 'https://gewoonkees132.github.io/Ifc_Sql_Mcp/',
+    repo: 'https://github.com/gewoonkees132/Ifc_Sql_Mcp',
+    image: 'images/ifc-sql_cover.webp',
+    alt: 'The 3D Duplex Apartment model in the ifc-sql viewer, its external walls lit by type: brick in orange, concrete foundations in blue, a party wall in green.',
+    description: "Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, checks their data quality, and lets Claude answer questions through a read-only MCP server, each answer lit in 3D with the SQL behind it.",
+    impact: [
+      'Normalised four Revit exports into 14 tables and 8 views, enforced by keys and CHECK constraints',
+      '45 data-quality rules flag placeholders, missing fire ratings, and rooms counted twice',
+      '11 read-only MCP tools for Claude; a query that would change data never reaches the database'
+    ],
+    technologies: ['PostgreSQL', 'Python', 'MCP', 'IfcOpenShell', 'three.js'],
+    categories: ['software'],
+    metrics: { primary: '45', secondary: 'Data-Quality Rules' },
+    gallery: [
+      {
+        src: 'images/ifc-sql_ask-claude.gif',
+        caption: 'Ask Claude: two questions typed into the live demo, answered by recorded calls to the MCP server, each answer lit in 3D. Model: Duplex Apartment, buildingSMART, CC BY 4.0.'
+      },
+      {
+        src: 'images/ifc-sql_doors.webp',
+        caption: 'Door schedule: 14 doors of four types, shown on their own; every fire rating is the placeholder "Fire Rating" that Revit left behind.'
+      },
+      {
+        src: 'images/ifc-sql_rooms-counted-twice.webp',
+        caption: 'Rooms counted twice: 21 of the 42 spaces are MEP spaces covering a room again, and the database links each copy to the room it repeats.'
+      },
+      {
+        src: 'images/ifc-sql_sql-query.webp',
+        caption: 'How it was answered: the read-only SQL behind "Which walls are external, by type?", next to the 23 walls it found.'
+      },
+      {
+        src: 'images/ifc-sql_delete-refused.webp',
+        caption: 'Read-only by design: a DELETE is refused before it reaches the database, so nothing is lit.'
+      },
+      {
+        src: 'images/ifc-sql_nine-questions.gif',
+        caption: 'All nine demo questions, from what is loaded to takeoffs, missing fire ratings, and everything stored about one wall.'
+      }
+    ]
+  },
   'agentic-mesh-audit': {
     title: 'Agentic Mesh Audit',
     subtitle: 'Vertico — Agentic Tooling',
