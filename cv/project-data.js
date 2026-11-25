@@ -214,11 +214,11 @@ export const projectData = {
     repo: 'https://github.com/gewoonkees132/Ifc_Sql_Mcp',
     image: 'images/ifc-sql_cover.webp',
     alt: 'The 3D Duplex Apartment model in the ifc-sql viewer, its external walls lit by type: brick in orange, concrete foundations in blue, a party wall in green.',
-    description: "Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, checks their data quality, and lets Claude answer questions through a read-only MCP server. Asked in plain language for every door and then a schedule, Claude found all 14, lit them in 3D, and exported a door schedule to Excel.",
+    description: "Revit's IFC exports are valid but awkward to query: one building arrives in three unit systems, quantities hide in parameters, and unset values are placeholders that look like data. Built a pipeline that loads them into a normalised PostgreSQL database, measures the defects with 45 data-quality rules, and gives Claude a read-only MCP server: tested SQL tools for the common questions and guarded SQL for the rest. Asked in plain language, Claude found all 14 doors, lit them in 3D, and exported a door schedule to Excel.",
     impact: [
-      'Normalised four Revit exports into 14 tables and 8 views, enforced by keys and CHECK constraints',
-      '45 data-quality rules flag placeholders, missing fire ratings, and rooms counted twice',
-      'Two questions to Claude over 11 read-only MCP tools: all 14 doors in 3D, then an Excel door schedule'
+      'Normalised four exports declaring metres, feet, and millimetres into 14 tables and 8 views, all in m, m², and m³',
+      'Recorded 58,274 findings on the four models, from placeholders to missing fire ratings and rooms counted twice',
+      'Kept Claude read-only behind four separately tested layers, in a suite of 1,650 tests at 100% branch coverage'
     ],
     technologies: ['PostgreSQL', 'Python', 'MCP', 'IfcOpenShell', 'three.js'],
     categories: ['software'],
