@@ -174,17 +174,64 @@
   }
 
   /* -------------------------------------------------------------------------
-     Left Column: Summary, Skills, Awards, Languages, References
+     Row 2: Featured Project, a full-width band under the header. Its still
+     sits in the left column's width and its text in the right column's.
      ------------------------------------------------------------------------- */
-  .page-resume #summary {
+  .page-resume #project {
     grid-row: 2;
-    grid-column: 1;
-    margin: 0;
+    grid-column: 1 / -1;
+    margin: 0 0 var(--space-xs) 0;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .page-resume #skills {
+  .page-resume .featured-project {
+    display: grid;
+    grid-template-columns: 30fr 70fr;
+    column-gap: var(--column-gap);
+    align-items: start;
+  }
+  .page-resume .featured-project > * { grid-column: 2; }
+  .page-resume .featured-project-media {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    margin: 0;
+  }
+  .page-resume .featured-project-media-link {
+    display: block;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 2mm;
+    overflow: hidden;
+  }
+  .page-resume .featured-project-media img { display: block; width: 100%; height: auto; }
+  .page-resume .featured-project-animation { display: none !important; }
+  .page-resume .featured-project-media .featured-project-still { display: block !important; }
+  .page-resume .featured-project-media figcaption {
+    margin-top: var(--space-xs);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-secondary);
+  }
+  .page-resume .featured-project-media figcaption a { color: inherit; }
+  .page-resume .featured-project p,
+  .page-resume .featured-project ul { margin-top: var(--space-xs); }
+  /* On paper the bullets carry the project; the intro stays on screen. */
+  .page-resume .featured-project-intro { display: none; }
+  .page-resume .featured-project code { font-size: 0.95em; }
+  .page-resume .featured-project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    max-width: none;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    text-align: left;
+  }
+
+  /* -------------------------------------------------------------------------
+     Left Column: Summary, Skills, Awards, Languages, References
+     ------------------------------------------------------------------------- */
+  .page-resume #summary {
     grid-row: 3;
     grid-column: 1;
     margin: 0;
@@ -192,7 +239,7 @@
     page-break-inside: avoid;
   }
 
-  .page-resume #awards {
+  .page-resume #skills {
     grid-row: 4;
     grid-column: 1;
     margin: 0;
@@ -200,7 +247,7 @@
     page-break-inside: avoid;
   }
 
-  .page-resume #languages {
+  .page-resume #awards {
     grid-row: 5;
     grid-column: 1;
     margin: 0;
@@ -208,8 +255,16 @@
     page-break-inside: avoid;
   }
 
-  .page-resume #references {
+  .page-resume #languages {
     grid-row: 6;
+    grid-column: 1;
+    margin: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .page-resume #references {
+    grid-row: 7;
     grid-column: 1;
     margin: 0;
     break-inside: avoid;
@@ -220,7 +275,7 @@
      Right Column: Experience, Extracurriculars, Education
      ------------------------------------------------------------------------- */
   .page-resume #experience {
-    grid-row: 2 / 5; /* Spans rows alongside Summary, Skills, Awards */
+    grid-row: 3 / 6; /* Spans rows alongside Summary, Skills, Awards */
     grid-column: 2;
     margin: 0;
     break-inside: auto;
@@ -228,7 +283,7 @@
   }
 
   .page-resume #extracurriculars {
-    grid-row: 5; /* Alongside Languages */
+    grid-row: 6; /* Alongside Languages */
     grid-column: 2;
     margin: 0;
     break-inside: avoid;
@@ -236,7 +291,7 @@
   }
 
   .page-resume #education {
-    grid-row: 6 / 8; /* Alongside References and beyond */
+    grid-row: 7 / 9; /* Alongside References and beyond */
     grid-column: 2;
     margin: 0;
     break-inside: auto;
@@ -259,6 +314,14 @@
     margin-bottom: var(--cv-item-spacing);
   }
   .page-resume .cv-item:last-child { margin-bottom: 0; }
+
+  /* The long current role may break between its bullets (each bullet stays
+     whole); kept unbroken, it would push the whole Summary/Experience row off
+     page 1 below the Featured Project band. */
+  .page-resume #experience .cv-item:first-of-type {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
 
   /* ==========================================================================
      Compact Header (Logo-free)

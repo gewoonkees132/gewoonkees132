@@ -57,6 +57,7 @@
             </div>
             <nav class="main-nav" aria-label="CV Sections">
                 <a href="#summary" class="active" aria-current="page">Summary</a>
+                <a href="#project">Project</a>
                 <a href="#experience">Experience</a>
                 <a href="#education">Education</a>
                 <a href="#skills">Skills</a>
@@ -95,7 +96,39 @@
                 <h2 id="summary-heading">Summary</h2>
                 <p itemprop="description">I solve what separates a design from a built structure. Trained as a building engineer, I've spent six years at Vertico taking robotic fabrication projects from first conversation to delivery, learning each engineering discipline the work demanded. Every project required the same translation: between architect and engineer, between design and machine, between what is and what is not yet possible. Closing those gaps is how the resource-efficient buildings we can only render today actually get built.</p>
             </section>
-            
+
+            <section id="project" aria-labelledby="project-heading">
+                <h2 id="project-heading">Featured Project</h2>
+                <article class="cv-item featured-project" itemscope itemtype="http://schema.org/SoftwareSourceCode">
+                    <h3 itemprop="name">ifc-sql: Building Data Pipeline &amp; MCP Server</h3>
+                    <div class="experience-header">
+                        <h4>Independent open-source project (MIT) · Python, PostgreSQL, MCP</h4>
+                        <span><time itemprop="dateCreated" datetime="2026-11">Nov 2026</time></span>
+                    </div>
+                    <figure class="featured-project-media">
+                        <a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener noreferrer" class="featured-project-media-link" aria-label="Open the ifc-sql live demo">
+                            <picture class="featured-project-animation">
+                                <source srcset="images/ifc-sql_rooms-counted-twice.webp" media="(prefers-reduced-motion: reduce)">
+                                <img src="images/ifc-sql_ask-claude.gif" width="1320" height="826" loading="lazy" decoding="async" alt="The ifc-sql demo in use: the cursor opens Ask Claude and types &quot;What does the door schedule say?&quot;; the answer, 14 doors of four types, lights the doors in four colours in the 3D Duplex Apartment model. Then &quot;Are any rooms counted twice?&quot; is typed, and the answer, yes, 21 of the 42 spaces are MEP spaces over a room, lights the rooms and their copies in two colours.">
+                            </picture>
+                            <img class="featured-project-still" src="images/ifc-sql_rooms-counted-twice.webp" width="1320" height="826" alt="The ifc-sql demo answering &quot;Are any rooms counted twice?&quot;: yes, 21 of the 42 spaces are MEP spaces over a room, lit in two colours in the 3D Duplex Apartment model.">
+                        </a>
+                        <figcaption>The <a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener noreferrer">live demo</a>: two questions typed into Ask Claude, answered by recorded calls to the MCP server and lit in 3D. Model: <a href="https://github.com/buildingsmart-community/Community-Sample-Test-Files" target="_blank" rel="noopener noreferrer">Duplex Apartment</a>, buildingSMART, CC BY 4.0.</figcaption>
+                    </figure>
+                    <p class="featured-project-intro" itemprop="description">Revit's IFC exports are valid but hard to query: one building arrives in three unit systems, names pack family, type, and element id into one string, and unset values are placeholders that look like data. Built an end-to-end pipeline that loads them into a normalised PostgreSQL database, measures their data quality, and lets an AI assistant such as Claude answer questions about them through a read-only MCP server.</p>
+                    <ul>
+                        <li><strong>Data Pipeline &amp; Modelling:</strong> Extract with IfcOpenShell, a pure transform, and a single-transaction load into 14 tables and 8 views in PostgreSQL 16, where keys, foreign keys, and CHECK constraints enforce the model. Units are normalised from metres, feet, and millimetres; ingest is idempotent by file hash, and schema changes run as Alembic migrations.</li>
+                        <li><strong>Data Quality &amp; Governance:</strong> 45 rules in a versioned YAML catalogue flag placeholders, missing fire ratings, and rooms counted twice, and say whether each gap lies in the model or the loader. Every run is recorded, so quality can be compared across exports over time.</li>
+                        <li><strong>AI through MCP:</strong> 11 read-only tools for Claude: nine with tested SQL for the common questions (takeoffs, schedules, data-quality reports, comparing two exports) and a guarded <code>run_sql</code> for the rest. Every query passes four independent safety layers, and anything that would change data is refused before it reaches the database.</li>
+                        <li><strong>Verifiable Answers:</strong> Each answer shows the tool, its parameters, and its SQL, and a three.js viewer highlights the elements it found. 1,650 tests at 100% branch coverage run against real PostgreSQL in CI, and acceptance tests pin the findings on five real Revit 2019–2022 project exports.</li>
+                    </ul>
+                    <p class="featured-project-links">
+                        <span>Live demo: <a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener noreferrer">gewoonkees132.github.io/Ifc_Sql_Mcp</a></span>
+                        <span>Code: <a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener noreferrer" itemprop="codeRepository">github.com/gewoonkees132/Ifc_Sql_Mcp</a></span>
+                    </p>
+                </article>
+            </section>
+
             <section id="experience" aria-labelledby="experience-heading">
                 <h2 id="experience-heading">Professional Experience</h2>
                 
