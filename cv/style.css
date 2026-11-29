@@ -397,7 +397,6 @@ main > section:nth-of-type(4) { --section-index: 4; }
 main > section:nth-of-type(5) { --section-index: 5; }
 main > section:nth-of-type(6) { --section-index: 6; }
 main > section:nth-of-type(7) { --section-index: 7; }
-main > section:nth-of-type(8) { --section-index: 8; }
 
 /* ==========================================================================
    4. Navigation (Sidebar & Mobile)
@@ -707,7 +706,7 @@ a:hover {
 }
 
 /* Text Links with underline animation */
-.main-content a:not(.brand-logo):not(.filter-pill):not(.project-card-button):not(.featured-project-media-link) {
+.main-content a:not(.brand-logo):not(.filter-pill):not(.project-card-button) {
   background-image: linear-gradient(var(--color-accent), var(--color-accent));
   background-position: 0% 100%;
   background-repeat: no-repeat;
@@ -715,7 +714,7 @@ a:hover {
   transition: background-size var(--duration-fast) var(--ease-out-expo);
 }
 
-.main-content a:not(.brand-logo):not(.filter-pill):not(.project-card-button):not(.featured-project-media-link):hover {
+.main-content a:not(.brand-logo):not(.filter-pill):not(.project-card-button):hover {
   background-size: 100% 1px;
 }
 
@@ -793,60 +792,6 @@ li::marker {
 .cv-item p,
 .cv-item ul {
   margin-block-start: var(--space-md);
-}
-
-/* Featured Project: the animated demo spans the full content width, like the
-   section rules, so its interface text stays legible. */
-.featured-project-media {
-  margin: var(--space-lg) 0 0;
-}
-
-.featured-project-media-link {
-  display: block;
-  border: var(--border-width) solid var(--color-border-light);
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-  transition:
-    box-shadow var(--duration-moderate) var(--ease-out-expo),
-    border-color var(--duration-fast) var(--ease-out-expo);
-}
-
-.featured-project-media-link:hover {
-  box-shadow: var(--shadow-card-hover);
-  border-color: var(--color-border);
-}
-
-.featured-project-media img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* The still stands in for the animation in print only. */
-.featured-project-media .featured-project-still {
-  display: none;
-}
-
-.featured-project-media figcaption {
-  margin-block-start: var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-/* A named font before the generic keeps browsers from shrinking monospace text. */
-.featured-project code {
-  font-family: ui-monospace, Consolas, "SF Mono", Menlo, monospace;
-  font-size: 0.9em;
-}
-
-.featured-project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-lg);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
 }
 
 /* Filter Pills */
