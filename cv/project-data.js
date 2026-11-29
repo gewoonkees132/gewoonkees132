@@ -175,7 +175,7 @@ export const projectData = {
     year: '2024',
     image: 'images/zaha-hadid-aevum.jpg',
     alt: 'A printed concrete corner node with internal voids for post-tensioning ducts.',
-    description: "The Aevum pavilion of Zaha Hadid Architects (ZHA) is held together by post-tensioning, and the structural input of Eckersley O'Callaghan (EOC) existed only as 2D drawings. Translated those drawings into 3D duct geometry and machine toolpaths, resolving the corner nodes where two ducts cross inside a single printed element. EOC approved the geometry; three weeks separated structural concept from fabrication on site.",
+    description: "The Aevum pavilion of Zaha Hadid Architects (ZHA) is held together by post-tensioning, and the structural input of Eckersley O'Callaghan (EOC) existed only as 2D drawings. Translated those drawings into 3D duct geometry and machine toolpaths, resolving the corner nodes where two ducts cross inside a single printed element. EOC approved the geometry.",
     impact: [
       'Resolved duct crossings in every corner node; one node carried three ducts',
       'Used non-planar, variable layer-height slicing to keep ducts aligned without supports',
@@ -215,7 +215,7 @@ export const projectData = {
     alt: "The Print board screen on example data: a strip of seven prints from 15 October 2026 over nine tiles. Pump pressure passes, extrusion temperature and evaporation rate are at risk, and ambient humidity is over its limit.",
     description: 'A 3D concrete printer logs 29 columns every second, and 25 log files held about 300,000 rows. That is too many for a person to read and too many for a language model to calculate on reliably. Directed AI agents to build a deterministic review tool instead. Its tested modules cut the logs into prints, derive the key values, judge each against limits the engineer sets, and find outliers and related values. The resulting summary is small enough for a person, or a language model, to read and reason about.',
     impact: [
-      'Gives every key value a verdict: Pass, Risk, or Over limit',
+      'Cut a print review from hours in Excel to minutes; the team uses it as its print dashboard',
       'Finds outlier prints and days by quartiles, with no limit set, and shows which values moved together',
       'Checked by 285 tests; an agent that built none of it recalculated the numbers from the raw logs with its own script'
     ],
@@ -310,7 +310,7 @@ export const projectData = {
     ],
     technologies: ['PostgreSQL', 'Python', 'MCP', 'IfcOpenShell', 'Three.js'],
     categories: ['software', 'ai'],
-    metrics: { primary: '45', secondary: 'Data-Quality Rules' },
+    metrics: { primary: '58,274', secondary: 'Data-Quality Findings' },
     gallery: [
       {
         src: 'images/ifc-sql_door-schedule.gif',
@@ -393,7 +393,7 @@ export const projectData = {
     alt: 'A Grasshopper interface visualizing simultaneous toolpaths for multiple non-planar geometries.',
     description: "Off-the-shelf slicers produce planar 3-axis toolpaths and choke on robot-scale instruction counts. Led development of Vertico's C# slicer for gantry, ABB, and KUKA systems, including an analytical OPW inverse-kinematics solver that simulates non-planar toolpaths of 65,000+ instructions in real time inside Rhino, where conventional tools crash. Now used by 40+ companies worldwide.",
     impact: [
-      'Slices for gantry, ABB, and KUKA printing systems at 40+ companies',
+      'Slices a project of 300+ prints in under 8 hours, where ABB RobotStudio or the Robots plugin for Grasshopper need about 10 minutes per print, 50+ hours in total',
       'Runs up to 32 slicing jobs in parallel on production batches',
       'Generates RAPID, KRL, and G-code directly, replacing ABB RobotStudio in the workflow'
     ],
@@ -611,12 +611,11 @@ export const projectData = {
   'vertico-hub-platform': {
     title: 'SaaS Licensing Infrastructure',
     subtitle: 'Vertico: Cloud Architecture',
-    year: '2023',
+    year: '2025',
     image: 'images/vertico-hub-platform_dashboard.jpg',
     alt: 'A web-based dashboard interface for managing software licenses and user subscriptions.',
-    description: 'Desktop Grasshopper plugins generate no recurring revenue without license infrastructure behind them. Built that system solo: a REST API on Google Cloud Run that validates each Rhino/Grasshopper session against a central database, with a web dashboard where administrators issue or revoke licenses and users manage their own. In production since September 2025, serving 7 licensed companies and about 25 users.',
+    description: 'Desktop Grasshopper plugins generate no recurring revenue without license infrastructure behind them. Built that system solo: a REST API on Google Cloud Run that validates each Rhino/Grasshopper session against a Firestore database, with a web dashboard where administrators issue or revoke licenses and users manage their own. In production since September 2025, serving 7 licensed companies and about 25 users.',
     impact: [
-      'Holds the licenses of 7 companies and about 25 users',
       'Validates every Grasshopper session through the Cloud Run API',
       'Sales issue licenses from the dashboard; customers activate instantly, with no manual key handling'
     ],
