@@ -1,0 +1,138 @@
+/* ==========================================================================
+   KEES LEEMEIJER - APPLICATION CV, PRINT ADDITIONS
+   ==========================================================================
+   The application CV prints through /cv/print.css: its page setup, header,
+   typography and entry styles. This file replaces one thing, the column
+   layout.
+
+   /cv/print.css places each section in a named grid row. That holds while
+   the experience column fits the rows beside it; this CV's experience is
+   longer, and a section then prints over the one above it. Here the summary
+   runs full width under the header, and two wrappers in cv.html (.cv-aside,
+   .cv-main) make the columns.
+   ========================================================================== */
+
+/* A real bottom margin. /cv/print.css sets no page margin and relies on its
+   entries not breaking to stay clear of the page number; here entries do
+   break, so the page keeps 13mm free at the foot for the number. */
+@page {
+  size: A4 portrait;
+  margin: 0 0 13mm 0;
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Nunito", sans-serif;
+    font-size: 7pt;
+    color: #6a737d;
+    vertical-align: middle;
+    margin: 0;
+  }
+}
+
+@media print {
+  /* No logo watermark: with full pages it would sit behind the text. The
+     cover letter and the portfolio have none either. */
+  html::before {
+    content: none !important;
+  }
+
+  /* The page address, shown on paper only. */
+  .print-only {
+    display: revert !important;
+  }
+
+  /* Entry animations start at opacity 0; paper must not wait for them. */
+  .main-content,
+  .main-content section,
+  .page-header h1,
+  .page-header .lead,
+  .header-portrait-container {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .page-resume.page-application .main-content {
+    display: block;
+    max-width: none;
+  }
+
+  /* Header: left-aligned, as on the cover letter and the portfolio. */
+  .page-resume.page-application .header-content-wrapper {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .page-resume.page-application .contact-info {
+    justify-content: flex-start;
+  }
+
+  /* Summary: full width under the header. */
+  .page-resume.page-application #summary {
+    margin: 0 0 var(--section-spacing) 0;
+  }
+
+  .page-resume.page-application #summary p {
+    max-width: none;
+  }
+
+  /* The two columns. The main column floats right and the side column runs
+     beside it, so each breaks over the pages on its own. (In a grid the two
+     cells break together, which leaves the side column half empty.) */
+  .page-resume.page-application .cv-columns {
+    display: block;
+  }
+
+  .page-resume.page-application .cv-columns::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+
+  .page-resume.page-application .cv-main {
+    display: block;
+    float: right;
+    width: calc(70% - var(--column-gap) * 0.7);
+  }
+
+  .page-resume.page-application .cv-aside {
+    display: block;
+    width: calc(30% - var(--column-gap) * 0.3);
+  }
+
+  /* /cv/print.css sets these margins by section id, hence !important. */
+  .page-resume.page-application .cv-columns section {
+    margin: 0 0 var(--section-spacing) 0 !important;
+  }
+
+  .page-resume.page-application .cv-columns section:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .page-resume.page-application .cv-columns section > h2 {
+    margin-top: 0;
+  }
+
+  /* The two long entries may continue on the next page, between two bullets;
+     a bullet itself never splits. The awards may split between two awards. */
+  .page-resume.page-application #experience .cv-item:not(.cv-item-compact),
+  .page-resume.page-application #awards {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .page-resume.page-application .cv-item > h3,
+  .page-resume.page-application .experience-header {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .page-resume.page-application .cv-columns p,
+  .page-resume.page-application .cv-columns ul {
+    max-width: none;
+  }
+
+  .page-resume.page-application .skills-list li {
+    margin-bottom: 2.5mm;
+  }
+}

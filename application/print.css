@@ -1,0 +1,598 @@
+/* ==========================================================================
+   KEES LEEMEIJER - APPLICATION PAGES, PRINT
+   ==========================================================================
+   Paper styles for the hub, the cover letter and the project sheets.
+   The CV page does not load this file: it prints through /cv/print.css,
+   with /application/cv-print.css for the few additions.
+
+   The header (portrait, name, headline, contact line, accent rule) matches
+   the CV print header, so the three PDFs read as one set.
+   ========================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 15mm 17mm 16mm 17mm;
+}
+
+/* The project sheets carry page numbers; a one-page letter does not. */
+@page sheets {
+  size: A4 portrait;
+  margin: 13mm 14mm 15mm 14mm;
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Nunito", sans-serif;
+    font-size: 7pt;
+    color: #6a737d;
+  }
+}
+
+@media print {
+  :root {
+    --color-text-primary: #2f363d;
+    --color-text-secondary: #6a737d;
+    --color-text-muted: #6a737d;
+    --color-accent: #0E8192;
+    --color-accent-contrast: #0a6b7a;
+    --color-border: #d1d5da;
+    --color-border-light: #e1e4e8;
+
+    --font-size-h1: 18pt;
+    --font-size-h2: 13pt;
+    --font-size-h3: 12pt;
+    --font-size-base: 10pt;
+    --font-size-sm: 8.75pt;
+    --font-size-xs: 7.5pt;
+
+    --line-height-tight: 1.15;
+    --line-height-snug: 1.35;
+    --line-height-base: 1.5;
+  }
+
+  *, *::before, *::after {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff !important;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+  }
+
+  /* Screen-only parts. /cv/style.css already hides the sidebar on paper. */
+  .sidebar-nav,
+  .mobile-header,
+  .skip-link,
+  .screen-only,
+  .doc-actions,
+  svg {
+    display: none !important;
+  }
+
+  .print-only {
+    display: revert !important;
+  }
+
+  .layout-container {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  /* Entry animations start at opacity 0; paper must not wait for them. */
+  .main-content,
+  .main-content section,
+  .page-header h1,
+  .page-header .lead,
+  .header-portrait-container {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+    background-image: none !important;
+  }
+
+  p, li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* ------------------------------------------------------------------------
+     Header, as on the CV
+     ------------------------------------------------------------------------ */
+  .page-header {
+    margin: 0 0 7mm 0 !important;
+    padding: 0 !important;
+  }
+
+  .header-content-wrapper {
+    display: grid !important;
+    grid-template-columns: auto 1fr !important;
+    grid-template-areas:
+      "portrait text"
+      "portrait contact" !important;
+    column-gap: 4mm !important;
+    row-gap: 1.5mm !important;
+    align-items: start !important;
+    justify-items: start !important;
+    text-align: left !important;
+    padding-bottom: 2mm !important;
+    border-bottom: 0.6pt solid var(--color-text-primary);
+  }
+
+  .header-portrait-container {
+    grid-area: portrait;
+    width: 20mm !important;
+    height: 20mm !important;
+    margin: 0 !important;
+  }
+
+  .header-portrait-container::before {
+    content: none !important;
+  }
+
+  .portrait-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 0.5pt solid var(--color-border);
+    filter: grayscale(20%) contrast(1.1);
+  }
+
+  .header-text-container {
+    grid-area: text;
+    align-self: center;
+  }
+
+  .page-header h1 {
+    font-size: var(--font-size-h1) !important;
+    line-height: var(--line-height-tight) !important;
+    margin: 0 0 0.75mm 0 !important;
+    background: none !important;
+    -webkit-text-fill-color: initial !important;
+    color: var(--color-text-primary) !important;
+  }
+
+  .page-header .lead {
+    font-size: 10.5pt !important;
+    font-weight: 500;
+    line-height: var(--line-height-tight) !important;
+    color: var(--color-text-primary) !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .contact-info {
+    grid-area: contact;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 0.75mm 4mm !important;
+    margin: 0.75mm 0 0 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+    font-size: var(--font-size-xs) !important;
+    line-height: var(--line-height-tight) !important;
+    color: var(--color-text-secondary) !important;
+  }
+
+  .contact-info li {
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap;
+  }
+
+  .contact-info a {
+    color: var(--color-text-secondary) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Cover letter: one page
+     ------------------------------------------------------------------------ */
+  .page-letter section {
+    margin: 0 !important;
+  }
+
+  .page-letter .letter {
+    max-width: none;
+    margin: 9mm 0 0 0;
+    font-size: 10.25pt;
+    line-height: 1.5;
+  }
+
+  .page-letter .letter p {
+    margin: 0 0 3.4mm 0;
+    max-width: none;
+    text-align: left;
+    hyphens: manual;
+  }
+
+  .page-letter .letter-date {
+    color: var(--color-text-secondary);
+    margin-bottom: 6mm !important;
+  }
+
+  .page-letter .letter-address {
+    margin: 0 0 8mm 0;
+    line-height: 1.35;
+  }
+
+  .page-letter .letter-subject {
+    margin-bottom: 5mm !important;
+  }
+
+  .page-letter .letter-closing {
+    margin-top: 6mm !important;
+    margin-bottom: 1.5mm !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     Hub (not one of the three uploads, but it should print cleanly)
+     ------------------------------------------------------------------------ */
+  .page-hub h2 {
+    font-size: var(--font-size-h2);
+    margin: 7mm 0 3mm 0;
+    padding-bottom: 1mm;
+    color: var(--color-text-primary);
+  }
+
+  .page-hub .application-pitch,
+  .page-hub p {
+    font-size: var(--font-size-base);
+    max-width: none;
+    margin: 0 0 2.5mm 0;
+  }
+
+  .fit-map th,
+  .fit-map td {
+    padding: 2.3mm 4mm 2.3mm 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .fit-map tbody th {
+    font-size: var(--font-size-sm);
+  }
+
+  .fit-map tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .fit-map .fit-gap th {
+    padding-left: 3mm;
+  }
+
+  .fit-evidence li {
+    margin-bottom: 1.3mm;
+  }
+
+  .fit-links {
+    display: none;
+  }
+
+  .page-hub .link-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+
+  .page-hub .link-list li {
+    padding: 3mm;
+    break-inside: avoid;
+  }
+
+  .page-hub .link-list h3 {
+    font-size: 10pt;
+  }
+
+  .page-hub .modal-stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4mm;
+    margin: 4mm 0 0 0;
+    padding: 3mm;
+  }
+
+  .page-hub .modal-stat-value {
+    font-size: 16pt;
+  }
+
+  .page-hub .live-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+
+  .page-hub .project-card {
+    opacity: 1;
+    animation: none;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .page-hub .project-image-container,
+  .page-hub .project-links {
+    display: none;
+  }
+
+  .page-hub .project-content {
+    padding: 3mm;
+  }
+
+  .fit-evidence .tech-tag {
+    font-size: 6.5pt;
+    padding: 0 1.2mm;
+  }
+
+  /* ------------------------------------------------------------------------
+     Project sheets
+     ------------------------------------------------------------------------ */
+  .page-sheets .main-content {
+    page: sheets;
+  }
+
+  .page-sheets h2 {
+    font-size: var(--font-size-h2);
+    margin: 0 0 2mm 0;
+    padding-bottom: 1mm;
+    color: var(--color-text-primary);
+  }
+
+  .page-sheets .application-ref {
+    font-size: var(--font-size-xs);
+    margin: 0 0 3mm 0;
+  }
+
+  .page-sheets .sheets-intro {
+    font-size: var(--font-size-base);
+    max-width: none;
+    margin: 0 0 4mm 0;
+  }
+
+  /* On paper the fit map stands where the list of projects stands on screen. */
+  .page-sheets .sheet-index {
+    display: none;
+  }
+
+  /* Page 1 closes with the fit map of the overview page; the sheets start on page 2. */
+  .page-sheets .sheets-fit {
+    margin: 5mm 0 0 0;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .page-sheets .sheets-fit h3 {
+    font-size: var(--font-size-h3);
+    margin: 0 0 1mm 0;
+  }
+
+  .page-sheets .sheets-fit .fit-map {
+    margin: 0;
+  }
+
+  /* Sized so that the seven rows close page 1. */
+  .page-sheets .sheets-fit .fit-map th,
+  .page-sheets .sheets-fit .fit-map td {
+    font-size: 8pt;
+    line-height: 1.3;
+    padding: 1.4mm 4mm 1.4mm 0;
+  }
+
+  .page-sheets .sheets-fit .fit-map thead th {
+    font-size: 6.75pt;
+    padding: 0 0 1mm 0;
+  }
+
+  .page-sheets .sheets-fit .fit-map .fit-gap th {
+    padding-left: 3mm;
+  }
+
+  .page-sheets .sheets-fit .fit-evidence {
+    padding-left: 3.5mm;
+  }
+
+  .page-sheets .sheets-fit .fit-evidence li {
+    margin-bottom: 0.7mm;
+    padding-left: 0.5mm;
+  }
+
+  .page-sheets .sheets-fit .fit-map caption {
+    font-size: var(--font-size-xs);
+    padding-bottom: 2mm;
+  }
+
+  /* A sheet never splits over two pages; short ones share a page. */
+  .page-sheets .sheet {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 8mm 0 0 0;
+    padding: 0;
+    border: none;
+  }
+
+  .page-sheets .sheets-fit + [data-sheets] .sheet:first-child {
+    margin-top: 0;
+  }
+
+  .page-sheets .sheet-header {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6mm;
+    margin: 0 0 4mm 0;
+    padding-bottom: 2.5mm;
+    border-bottom: 0.6pt solid var(--color-text-primary);
+  }
+
+  .page-sheets .sheet-title {
+    font-size: 15pt;
+    line-height: var(--line-height-tight);
+    margin: 0;
+  }
+
+  .page-sheets .sheet-subtitle {
+    font-size: var(--font-size-sm);
+    margin: 1mm 0 0 0;
+  }
+
+  .page-sheets .sheet-stats {
+    gap: 6mm;
+    flex-shrink: 0;
+  }
+
+  .page-sheets .sheet-stat dd {
+    font-size: 13pt;
+    color: var(--color-accent-contrast);
+  }
+
+  .page-sheets .sheet-stat dt {
+    font-size: 7pt;
+    white-space: nowrap;
+  }
+
+  .page-sheets .sheet-relevance {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-snug);
+    margin: 0 0 4mm 0;
+    padding: 2.5mm 3.5mm;
+    border-left: 2pt solid var(--color-accent);
+    background: rgba(14, 129, 146, 0.07);
+    border-radius: 0;
+  }
+
+  .page-sheets .sheet-relevance strong {
+    font-size: 7pt;
+    margin-bottom: 0.5mm;
+  }
+
+  .page-sheets .sheet-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    align-items: start;
+  }
+
+  .page-sheets .sheet-hero img {
+    max-height: 66mm;
+    width: 100%;
+    object-fit: contain;
+    object-position: left top;
+    border: 0.5pt solid var(--color-border-light);
+    border-radius: 0;
+    background: none;
+  }
+
+  .page-sheets .sheet-text p {
+    font-size: var(--font-size-sm);
+    line-height: 1.42;
+    margin: 0 0 2.5mm 0;
+    max-width: none;
+  }
+
+  .page-sheets .sheet-impact {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-snug);
+    margin: 0 0 2.5mm 0;
+    padding-left: 4mm;
+    max-width: none;
+  }
+
+  .page-sheets .sheet-impact li {
+    margin: 0 0 1mm 0;
+    padding: 0;
+  }
+
+  .page-sheets .sheet-tech {
+    display: block;
+    margin: 0 0 2.5mm 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
+  .page-sheets .sheet-tech .tech-tag {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+  }
+
+  .page-sheets .sheet-tech .tech-tag:not(:last-child)::after {
+    content: ", ";
+  }
+
+  .page-sheets .sheet-links {
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    line-height: var(--line-height-snug);
+    margin: 0;
+  }
+
+  .page-sheets .sheet-links a {
+    display: block;
+    margin: 0 !important;
+    color: var(--color-text-secondary) !important;
+  }
+
+  .page-sheets .sheet-links .link-address {
+    display: inline;
+  }
+
+  /* On paper: the first still images only; a GIF would print one frame. */
+  .page-sheets .sheet-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    margin: 4mm 0 0 0;
+  }
+
+  .page-sheets .sheet-figure {
+    display: none;
+    margin: 0;
+    break-inside: avoid;
+  }
+
+  .page-sheets .sheet-figure.print-pick {
+    display: block;
+  }
+
+  .page-sheets .sheet-figure img {
+    max-height: 56mm;
+    width: 100%;
+    object-fit: contain;
+    object-position: left top;
+    border: 0.5pt solid var(--color-border-light);
+    border-radius: 0;
+    background: none;
+  }
+
+  .page-sheets .sheet-figure figcaption {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-snug);
+    margin-top: 1.5mm;
+    color: var(--color-text-secondary);
+  }
+}

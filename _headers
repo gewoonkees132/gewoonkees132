@@ -1,0 +1,4 @@
+# Application pages and their PDFs: kept out of search engines.
+# The pages carry a robots meta tag; a PDF cannot, so the header covers both.
+/application/*
+  X-Robots-Tag: noindex, nofollow
