@@ -42,7 +42,7 @@
         return;
       }
 
-      this.sections = $$('main > section[id]');
+      this.sections = $$('main section[id]');
       this.currentSectionId = null;
 
       this.init();

@@ -14,6 +14,10 @@
  * - the sequence already played this session (sessionStorage),
  * - the expected markup is missing.
  *
+ * A page may set its own statements and its own session key on the
+ * .sidebar-identity element: data-intro-lines="One.|Two.|Three." and
+ * data-intro-key="some-key". Without them the defaults below apply.
+ *
  * Spec: docs/superpowers/specs/2026-06-12-sidebar-typewriter-intro-design.md
  * ============================================================================
  */
@@ -42,13 +46,18 @@
     var titleEl = identity.querySelector('.sidebar-identity-title');
     if (!nameEl || !titleEl) return;
 
+    // Per-page overrides (see the header comment).
+    var linesAttr = identity.getAttribute('data-intro-lines');
+    var lines = linesAttr ? linesAttr.split('|') : LINES;
+    var storageKey = identity.getAttribute('data-intro-key') || STORAGE_KEY;
+
     var sidebarVisible = window.matchMedia('(min-width: 62em)').matches;
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var played = false;
-    try { played = sessionStorage.getItem(STORAGE_KEY) === '1'; } catch (e) { /* storage blocked: treat as unplayed */ }
+    try { played = sessionStorage.getItem(storageKey) === '1'; } catch (e) { /* storage blocked: treat as unplayed */ }
 
     if (!sidebarVisible || reducedMotion || played) return;
-    try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) { /* storage blocked: may replay next load */ }
+    try { sessionStorage.setItem(storageKey, '1'); } catch (e) { /* storage blocked: may replay next load */ }
 
     // Settled (name + title) height, measured before anything is hidden.
     var settledHeight = identity.offsetHeight;
@@ -139,17 +148,17 @@
 
     function stack() {
       layer.innerHTML = '';
-      var lineEls = LINES.map(function () { return makeLine('identity-intro-line'); });
+      var lineEls = lines.map(function () { return makeLine('identity-intro-line'); });
       lineEls.forEach(function (el) { layer.appendChild(el); });
 
       var i = 0;
       (function nextLine() {
-        if (i >= LINES.length) {
+        if (i >= lines.length) {
           window.setTimeout(function () { clearStack(lineEls); }, STACK_HOLD_MS);
           return;
         }
         lineEls[i].appendChild(caret); // caret drops to the new line
-        typeInto(lineEls[i], LINES[i], function () {
+        typeInto(lineEls[i], lines[i], function () {
           i++;
           window.setTimeout(nextLine, LINE_PAUSE_MS);
         });

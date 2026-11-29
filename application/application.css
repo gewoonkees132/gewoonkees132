@@ -1,0 +1,522 @@
+/* ==========================================================================
+   KEES LEEMEIJER - APPLICATION PAGES
+   ==========================================================================
+   Additions on top of /cv/style.css for the pages under /application/.
+   Everything here uses the design tokens that /cv/style.css defines; this
+   file adds only the parts the CV and portfolio do not have:
+     1. the fit map (the posting set next to the work)
+     2. the document list and the live-work list
+     3. the cover letter
+     4. the project sheets (one full entry per project, printable)
+   Print rules for the letter, the hub and the sheets are in print.css next
+   to this file. The CV page prints through /cv/print.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Shared
+   -------------------------------------------------------------------------- */
+
+/* Shown on paper only (for example the page address in a PDF). */
+.print-only {
+  display: none !important;
+}
+
+.page-application .main-content {
+  max-width: 70rem;
+}
+
+.page-application .contact-info .contact-place {
+  color: var(--color-text-secondary);
+}
+
+/* The CV wraps its sections in two columns for paper; on screen the wrappers have no box. */
+.cv-columns,
+.cv-main,
+.cv-aside {
+  display: contents;
+}
+
+.application-ref {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-contrast);
+  margin-block-end: var(--space-sm);
+}
+
+.application-pitch {
+  font-size: var(--font-size-md);
+  max-width: 68ch;
+}
+
+/* Buttons: the three documents */
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  margin-block: var(--space-lg) 0;
+  padding: 0;
+  list-style: none;
+  max-width: none;
+}
+
+.doc-actions li {
+  margin: 0;
+  padding: 0;
+}
+
+.main-content a.doc-button {
+  display: inline-block;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--border-radius-full);
+  background-image: none;
+  color: var(--color-accent-contrast);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  transition: background-color var(--duration-fast) var(--ease-out-expo),
+              color var(--duration-fast) var(--ease-out-expo);
+}
+
+.main-content a.doc-button:hover,
+.main-content a.doc-button:focus-visible {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.main-content a.doc-button.is-primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.main-content a.doc-button.is-primary:hover,
+.main-content a.doc-button.is-primary:focus-visible {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* --------------------------------------------------------------------------
+   1. Fit map
+   -------------------------------------------------------------------------- */
+
+.fit-map {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: var(--space-lg) 0;
+}
+
+.fit-map caption {
+  text-align: left;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  padding-block-end: var(--space-md);
+}
+
+.fit-map th,
+.fit-map td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-lg) var(--space-lg) var(--space-lg) 0;
+  border-block-start: var(--border-width) solid var(--color-border-light);
+}
+
+.fit-map thead th {
+  border-block-start: none;
+  padding-block: 0 var(--space-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.fit-map tbody th {
+  width: 32%;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--color-text-primary);
+}
+
+.fit-map .fit-task-number {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-contrast);
+  margin-block-end: var(--space-xs);
+}
+
+.fit-map td {
+  padding-inline-end: 0;
+}
+
+.fit-evidence {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+
+.fit-evidence li {
+  padding: 0;
+  margin-block-end: var(--space-md);
+}
+
+.fit-evidence li:last-child {
+  margin-block-end: 0;
+}
+
+.fit-evidence strong {
+  color: var(--color-text-primary);
+}
+
+.fit-links {
+  display: block;
+  margin-block-start: var(--space-xs);
+  font-size: var(--font-size-sm);
+}
+
+.fit-links a + a {
+  margin-inline-start: var(--space-md);
+}
+
+/* The one row that states a gap */
+.fit-map .fit-gap th,
+.fit-map .fit-gap td {
+  background: var(--color-surface);
+}
+
+.fit-map .fit-gap th {
+  padding-inline-start: var(--space-lg);
+}
+
+.fit-map .fit-gap td {
+  padding-inline-end: var(--space-lg);
+}
+
+/* Narrow screens: each task stacks over its evidence. Screen only, because a
+   printed A4 page is narrower than this breakpoint and must keep the table. */
+@media screen and (max-width: 48em) {
+  .fit-map,
+  .fit-map caption,
+  .fit-map tbody,
+  .fit-map tr,
+  .fit-map th,
+  .fit-map td {
+    display: block;
+    width: 100%;
+  }
+
+  .fit-map thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .fit-map tbody th {
+    width: 100%;
+    padding-block-end: var(--space-sm);
+    padding-inline-end: 0;
+  }
+
+  .fit-map td {
+    border-block-start: none;
+    padding-block-start: 0;
+  }
+
+  .fit-map .fit-gap th,
+  .fit-map .fit-gap td {
+    padding-inline: var(--space-md);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Live work and documents
+   -------------------------------------------------------------------------- */
+
+.link-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 48em) {
+  .link-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+  }
+}
+
+.link-list li {
+  margin: 0;
+  padding: var(--space-lg);
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-surface-alt);
+}
+
+.link-list h3 {
+  font-size: var(--font-size-md);
+  margin-block: 0 var(--space-xs);
+}
+
+.link-list p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-block-end: var(--space-sm);
+}
+
+.link-list .link-row {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+}
+
+.link-list .link-row a + a {
+  margin-inline-start: var(--space-md);
+}
+
+/* --------------------------------------------------------------------------
+   3. Cover letter
+   -------------------------------------------------------------------------- */
+
+.letter {
+  max-width: 68ch;
+  margin-block-start: var(--space-2xl);
+}
+
+.letter p {
+  max-width: none;
+}
+
+.letter-date {
+  color: var(--color-text-secondary);
+  margin-block-end: var(--space-lg);
+}
+
+.letter-address {
+  font-style: normal;
+  line-height: var(--line-height-snug);
+  margin-block-end: var(--space-xl);
+}
+
+.letter-subject {
+  font-weight: var(--font-weight-bold);
+  margin-block-end: var(--space-lg);
+}
+
+.letter-closing {
+  margin-block-start: var(--space-xl);
+}
+
+.letter-signature {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The salary line exists only in the PDF that is uploaded (see build-pdfs.ps1). */
+.letter-salary[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. Project sheets
+   -------------------------------------------------------------------------- */
+
+.sheets-intro {
+  max-width: 68ch;
+}
+
+.sheet-index {
+  list-style: none;
+  counter-reset: sheet;
+  padding: 0;
+  margin: var(--space-lg) 0 0;
+  max-width: none;
+  display: grid;
+  gap: var(--space-xs) var(--space-xl);
+}
+
+@media (min-width: 48em) {
+  .sheet-index {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sheet-index li {
+  counter-increment: sheet;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+}
+
+.sheet-index li::before {
+  content: counter(sheet) ". ";
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet {
+  margin-block: var(--space-3xl) 0;
+  padding-block-start: var(--space-2xl);
+  border-block-start: var(--border-width) solid var(--color-border-light);
+  scroll-margin-top: var(--space-xl);
+}
+
+.sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+  margin-block-end: var(--space-lg);
+}
+
+.sheet-title {
+  font-size: var(--font-size-h3);
+  margin: 0;
+}
+
+.sheet-subtitle {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.sheet-stats {
+  display: flex;
+  gap: var(--space-xl);
+  margin: 0;
+}
+
+.sheet-stat {
+  margin: 0;
+  display: flex;
+  flex-direction: column-reverse; /* the number reads first, its label under it */
+}
+
+.sheet-stat dd {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-accent-contrast);
+}
+
+.sheet-stat dt {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.sheet-relevance {
+  max-width: none;
+  margin-block-end: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border-inline-start: var(--border-width-thick) solid var(--color-accent);
+  background: var(--color-accent-light);
+  border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+  font-size: var(--font-size-sm);
+}
+
+.sheet-relevance strong {
+  display: block;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-contrast);
+  margin-block-end: var(--space-2xs);
+}
+
+.sheet-body {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 62em) {
+  .sheet-body {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.sheet-hero {
+  margin: 0;
+}
+
+.sheet-hero img,
+.sheet-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--color-border-light);
+  border-radius: var(--border-radius-md);
+  background: var(--color-surface);
+}
+
+.sheet-text p {
+  max-width: none;
+}
+
+.sheet-impact {
+  max-width: none;
+  margin-block: var(--space-md);
+}
+
+.sheet-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+  margin-block: var(--space-md);
+}
+
+.sheet-links {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sheet-links a + a {
+  margin-inline-start: var(--space-md);
+}
+
+/* On paper the address of each link is printed in full. */
+.sheet-links .link-address {
+  display: none;
+}
+
+.sheet-gallery {
+  display: grid;
+  gap: var(--space-lg);
+  margin-block-start: var(--space-xl);
+}
+
+@media (min-width: 48em) {
+  .sheet-gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sheet-figure {
+  margin: 0;
+}
+
+.sheet-figure figcaption {
+  margin-block-start: var(--space-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+  color: var(--color-text-secondary);
+}
+
+.sheets-error {
+  padding: var(--space-lg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius-md);
+}

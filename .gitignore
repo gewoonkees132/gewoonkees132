@@ -1,3 +1,6 @@
 .vscode/
 cv/.superpowers/
 .superpowers/
+
+# Application PDFs that carry private details (salary); see application/build-pdfs.ps1
+application/*/private/
