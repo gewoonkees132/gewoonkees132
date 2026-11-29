@@ -1,22 +1,24 @@
-# Prints the three upload PDFs of an application from its pages: cover letter, CV and portfolio.
+# Prints the PDFs of an application from its pages: cover letter, CV and portfolio.
 #   - Starts the local server (application/serve.mjs, needs Node) and prints through headless Microsoft Edge with a
 #     throwaway profile, so the owner's own browser profile is never touched.
 #   - Writes the hosted set to application/<Application>/pdf/. These files are committed and linked from the hub page.
-#   - With -SalaryChf it also writes the cover letter that is uploaded, with the salary line, to
-#     application/<Application>/private/. That folder is in .gitignore: the salary never reaches the public repository.
-#   - Checks every file against the limits of the form and stops with an error when one is over.
+#   - With -SalaryChf it also writes the cover letter that is uploaded, with the salary line, and with -BirthDate
+#     the CV that is uploaded, with the date of birth. Both go to application/<Application>/private/. That folder is
+#     in .gitignore: the salary and the date of birth never reach the public repository.
+#   - Checks the letter and the CV against the limits of the form and stops with an error when one is over.
+#   - The portfolio is hosted only. The form shows no portfolio field for this posting, so the letter links to it.
 # Usage:  powershell -ExecutionPolicy Bypass -File application\build-pdfs.ps1 [-SalaryChf "120'000"]
-#         [-Application herzog-de-meuron] [-Reference B26-20] [-Port 8787]
-# Limits (Herzog & de Meuron form, read 29 November 2026): cover letter 2 MB, CV 2 MB, diplomas 2 MB, portfolio 15 MB,
-# and the posting asks for no more than 10 MB in total.
+#         [-BirthDate "1 January 2000"] [-Application herzog-de-meuron] [-Reference B26-20] [-Port 8787]
+# Limits (Herzog & de Meuron form, read 29 November 2026): three upload fields of 2 MB each (cover letter, CV,
+# diplomas and references) and no portfolio field. The posting asks for no more than 10 MB in total.
 param(
     [string]$Application = 'herzog-de-meuron',
     [string]$Reference = 'B26-20',
     [string]$SalaryChf = '',
+    [string]$BirthDate = '',
     [int]$Port = 8787,
     [double]$LetterMaxMb = 2,
     [double]$CvMaxMb = 2,
-    [double]$PortfolioMaxMb = 15,
     [double]$TotalMaxMb = 10
 )
 $ErrorActionPreference = 'Stop'
@@ -24,6 +26,10 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $appDir = Join-Path $PSScriptRoot $Application
 if (-not (Test-Path $appDir)) { throw "No application folder: $appDir" }
+# The CV page shows a date of birth only in this form, so any other form would print a CV without one.
+if ($BirthDate -and $BirthDate -notmatch '^[0-9]{1,2} [A-Za-z]+ [0-9]{4}$') {
+    throw '-BirthDate must be written as day, month name and year, for example "1 January 2000".'
+}
 $pdfDir = Join-Path $appDir 'pdf'
 $privateDir = Join-Path $appDir 'private'
 New-Item -ItemType Directory -Force $pdfDir | Out-Null
@@ -80,22 +86,29 @@ $problems = @()
 try {
     Wait-Server
 
+    # Upload names the form field a file goes into. The portfolio has none: it is hosted and linked, not uploaded.
     $documents = @(
-        @{ Label = 'Cover letter'; Url = "$base/letter.html";            File = "${name}_Cover-Letter.pdf"; MaxMb = $LetterMaxMb;    Pages = 1 },
-        @{ Label = 'CV';           Url = "$base/cv.html";                File = "${name}_CV.pdf";           MaxMb = $CvMaxMb;        Pages = 2 },
-        @{ Label = 'Portfolio';    Url = "$base/portfolio.html?print=1"; File = "${name}_Portfolio.pdf";    MaxMb = $PortfolioMaxMb; Pages = 0 }
+        @{ Label = 'Cover letter'; Upload = 'letter'; Url = "$base/letter.html";            File = "${name}_Cover-Letter.pdf"; MaxMb = $LetterMaxMb; Pages = 1 },
+        @{ Label = 'CV';           Upload = 'cv';     Url = "$base/cv.html";                File = "${name}_CV.pdf";           MaxMb = $CvMaxMb;     Pages = 2 },
+        @{ Label = 'Portfolio';    Upload = '';       Url = "$base/portfolio.html?print=1"; File = "${name}_Portfolio.pdf";    MaxMb = 0;            Pages = 0 }
     )
 
     $report = @()
-    $totalBytes = 0
+    # The size of the file that goes into each upload field: the hosted copy, unless a private copy replaces it below.
+    $uploadBytes = @{}
     foreach ($doc in $documents) {
         $out = Join-Path $pdfDir $doc.File
         Save-Pdf $doc.Url $out
         $bytes = (Get-Item $out).Length
         $pages = Get-PageCount $out
-        $totalBytes += $bytes
-        $report += [pscustomobject]@{ Document = $doc.Label; Pages = $pages; MB = [math]::Round($bytes / 1MB, 2); Limit = "$($doc.MaxMb) MB"; File = $out }
-        if ($bytes -gt $doc.MaxMb * 1MB) { $problems += "$($doc.Label) is $([math]::Round($bytes / 1MB, 2)) MB; the form allows $($doc.MaxMb) MB." }
+        if ($doc.Upload) {
+            $limit = "$($doc.MaxMb) MB"
+            $uploadBytes[$doc.Upload] = $bytes
+            if ($bytes -gt $doc.MaxMb * 1MB) { $problems += "$($doc.Label) is $([math]::Round($bytes / 1MB, 2)) MB; the form allows $($doc.MaxMb) MB." }
+        } else {
+            $limit = 'hosted, not uploaded'
+        }
+        $report += [pscustomobject]@{ Document = $doc.Label; Pages = $pages; MB = [math]::Round($bytes / 1MB, 2); Limit = $limit; File = $out }
         if ($doc.Pages -gt 0 -and $pages -gt $doc.Pages) { $problems += "$($doc.Label) has $pages pages; it should have $($doc.Pages)." }
     }
 
@@ -105,23 +118,43 @@ try {
         Save-Pdf ("$base/letter.html?salary=" + [uri]::EscapeDataString($SalaryChf)) $out
         $pages = Get-PageCount $out
         $bytes = (Get-Item $out).Length
+        $uploadBytes['letter'] = $bytes
         $report += [pscustomobject]@{ Document = 'Cover letter, upload (with salary)'; Pages = $pages; MB = [math]::Round($bytes / 1MB, 2); Limit = "$LetterMaxMb MB"; File = $out }
+        if ($bytes -gt $LetterMaxMb * 1MB) { $problems += "The upload cover letter is $([math]::Round($bytes / 1MB, 2)) MB; the form allows $LetterMaxMb MB." }
         if ($pages -gt 1) { $problems += "The upload cover letter has $pages pages; it should have 1." }
+    }
+
+    if ($BirthDate) {
+        New-Item -ItemType Directory -Force $privateDir | Out-Null
+        $out = Join-Path $privateDir "${name}_CV_upload.pdf"
+        Save-Pdf ("$base/cv.html?born=" + [uri]::EscapeDataString($BirthDate)) $out
+        $pages = Get-PageCount $out
+        $bytes = (Get-Item $out).Length
+        $uploadBytes['cv'] = $bytes
+        $report += [pscustomobject]@{ Document = 'CV, upload (with date of birth)'; Pages = $pages; MB = [math]::Round($bytes / 1MB, 2); Limit = "$CvMaxMb MB"; File = $out }
+        if ($bytes -gt $CvMaxMb * 1MB) { $problems += "The upload CV is $([math]::Round($bytes / 1MB, 2)) MB; the form allows $CvMaxMb MB." }
+        if ($pages -gt 2) { $problems += "The upload CV has $pages pages; it should have 2." }
     }
 
     $report | Format-Table Document, Pages, MB, Limit -AutoSize | Out-String | Write-Host
     $report | ForEach-Object { Write-Host $_.File }
 
+    # Only what is uploaded counts toward the total: one letter and one CV. The portfolio is not uploaded.
+    $totalBytes = $uploadBytes['letter'] + $uploadBytes['cv']
     $totalMb = [math]::Round($totalBytes / 1MB, 2)
-    $leftMb = [math]::Round($TotalMaxMb - $totalMb, 2)
     Write-Host ""
-    Write-Host "Letter, CV and portfolio together: $totalMb MB of $TotalMaxMb MB. Left for diplomas and certificates: $leftMb MB (the form allows 2 MB there)."
-    if ($totalBytes -gt $TotalMaxMb * 1MB) { $problems += "The three PDFs are $totalMb MB together; the posting asks for $TotalMaxMb MB in total." }
+    Write-Host "Letter and CV together: $totalMb MB of $TotalMaxMb MB; diplomas and references may add up to 2 MB."
+    if ($totalBytes -gt $TotalMaxMb * 1MB) { $problems += "The letter and CV are $totalMb MB together; the posting asks for $TotalMaxMb MB in total." }
 
     if (-not $SalaryChf) {
         Write-Host ""
         Write-Host "NOTE: the form has no salary field, so the uploaded cover letter must state the expected annual gross salary in CHF."
         Write-Host "      Run again with -SalaryChf ""<amount>"" to write that letter to $privateDir (not committed)."
+    }
+    if (-not $BirthDate) {
+        Write-Host ""
+        Write-Host "NOTE: the practice asks for a resume with date of birth, and the hosted CV shows only the nationality."
+        Write-Host "      Run again with -BirthDate ""<d Month yyyy>"" to write that CV to $privateDir (not committed)."
     }
 } finally {
     if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
