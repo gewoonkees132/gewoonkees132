@@ -107,7 +107,7 @@ export const projectData = {
     ],
     technologies: ['Structural Optimization', 'Ansys', 'LCA', 'Grasshopper', 'Concrete Shells'],
     categories: ['structural'],
-    metrics: { primary: '60–80%', secondary: 'Footprint Reduction' },
+    metrics: { primary: '60-80%', secondary: 'Footprint Reduction' },
     gallery: [
             {
         src: 'images/floor-optimization_concrete-shell.webp',
@@ -206,6 +206,94 @@ export const projectData = {
   // -------------------------------------------------------------------------
   // CATEGORY: SOFTWARE & TOOLS
   // -------------------------------------------------------------------------
+  'print-board': {
+    title: 'Print Board: AI-built Print Review',
+    subtitle: 'Vertico: Deterministic Data Analysis',
+    year: '2026',
+    url: 'https://print-board.keesdekiter.workers.dev/',
+    image: 'images/print-board_cover.webp',
+    alt: "The Print board screen on example data: a strip of seven prints from 15 October 2026 over nine tiles. Pump pressure passes, extrusion temperature and evaporation rate are at risk, and ambient humidity is over its limit.",
+    description: 'A 3D concrete printer logs 29 columns every second, and 25 log files held about 300,000 rows. That is too many for a person to read and too many for a language model to calculate on reliably. Directed AI agents to build a deterministic review tool instead. Its tested modules cut the logs into prints, derive the key values, judge each against limits the engineer sets, and find outliers and related values. The resulting summary is small enough for a person, or a language model, to read and reason about.',
+    impact: [
+      'Gives every key value a verdict: Pass, Risk, or Over limit',
+      'Finds outlier prints and days by quartiles, with no limit set, and shows which values moved together',
+      'Checked by 285 tests; an agent that built none of it recalculated the numbers from the raw logs with its own script'
+    ],
+    technologies: ['Claude Code', 'JavaScript', 'Statistics', 'Data Visualization', 'Cloudflare Workers'],
+    categories: ['software', 'ai'],
+    metrics: { primary: '300,000', secondary: 'Log Rows Reviewed' },
+    gallery: [
+      {
+        src: 'images/print-board_technology.gif',
+        caption: "AI agents built Print board's analysis as plain, tested modules. On the public example data the modules cut 23 MB of printer logs into prints, measure them, judge them against limits, and find outliers, with the same result every time."
+      },
+      {
+        src: 'images/print-board_workflow.gif',
+        caption: "Print board's own code turns 10 days of example logs (23.1 MB, 164,184 rows) into a 17 KB summary: verdicts, outliers, related values. A language model can read the summary in one go, and every number in it comes from the tool."
+      },
+      {
+        src: 'images/print-board_value.gif',
+        caption: "A real session: Claude reads Print board's 17 KB summary of 10 days of printing instead of the 23 MB of rows. It finds that on 15 October the pump ran slower and four values moved with it, checks every number, and Print board shows the same."
+      }
+    ]
+  },
+  'vasecreator-codesign': {
+    title: 'Vasecreator: AI Co-design',
+    subtitle: 'Independent Project: MCP Server, Live Preview',
+    year: '2026',
+    repo: 'https://github.com/gewoonkees132/Vasecreator',
+    image: 'images/vasecreator-codesign_cover.webp',
+    alt: "A knitted square clay planter in the Vasecreator app, with a History of AI steps and a person's step. Beside it are the person's request and Claude's tool call change_design, which sets the pattern to Knit.",
+    description: "Parametric design tools assume one person at the controls. Built an MCP server so an AI agent can design a clay pot together with that person. The server offers seven tools over HTTP on a Cloudflare Worker and keeps one room per pot, with a WebSocket so the browser shows each change as it is made. Every answer returns the corrections and print warnings, so the agent fixes its own work. Each author can take back their own changes without touching the other's.",
+    impact: [
+      'Answers both the 2025 and the 2026 protocol revisions with its seven MCP tools',
+      'Holds each pot in its own SQLite-backed room, where every step records who made it',
+      'Stores nothing about the person; a 20-check script tests the running server end to end'
+    ],
+    technologies: ['MCP', 'Cloudflare Workers', 'Durable Objects', 'WebSocket', 'JavaScript'],
+    categories: ['software', 'ai'],
+    metrics: { primary: '7', secondary: 'MCP Tools' },
+    gallery: [
+      {
+        src: 'images/vasecreator-codesign_workflow.gif',
+        caption: "A real session, replayed: a person asks Claude for a square planter, Claude designs it with the Vasecreator tools, and the pot changes live in the person's browser. The person drags the knit down; Claude reads that change and sees the real 3D view."
+      },
+      {
+        src: 'images/vasecreator-codesign_technology.gif',
+        caption: "How an AI agent reaches a live design: one real change_design call goes over MCP to a Cloudflare Worker, then to the pot's room, then to the person's browser. A correction and two warnings come back."
+      },
+      {
+        src: 'images/vasecreator-codesign_value.gif',
+        caption: "One sentence to a printable pot: Vasecreator warns that the rim would print badly, and Claude fixes it. The person changes the height, and Claude's undo takes back only its own step. The Print step shows the pot fits the bed."
+      }
+    ]
+  },
+  'agentic-mesh-audit': {
+    title: 'Agentic Mesh Audit',
+    subtitle: 'Vertico: Agentic Tooling',
+    year: '2026',
+    image: 'images/agentic-mesh-audit_issue-5.png',
+    alt: 'A GitHub issue titled "Inverted (inside-out) link meshes - flipped normals render grey/back-faced", authored by the AI agent, showing the matplotlib audit render and the affected-link table.',
+    description: "A robot-simulation library accretes models faster than anyone re-checks them, and one arm in Vertico's Robosim rendered gray and inside-out from a flipped-normal mesh. Set Opus 4.8 to run the audit end to end and in parallel, exporting each arm from Rhino over MCP. It caught the reported defect and a second, unreported one on a KUKA arm, and filed each as a GitHub issue.",
+    impact: [
+      'Confirmed both defects, on KUKA and ABB arms, with two geometry metrics',
+      'Audited all ten arms in parallel in 45 minutes, not days',
+      'Traced the root cause to the C# loader and filed two scoped issues'
+    ],
+    technologies: ['Opus 4.8', 'Rhino MCP', 'rhino3dm', 'matplotlib', 'Mesh Analysis'],
+    categories: ['software', 'ai'],
+    metrics: { primary: '2', secondary: 'Issues Filed' },
+    gallery: [
+      {
+        src: 'images/agentic-mesh-audit_issue-5.png',
+        caption: 'Autonomous output: GitHub issue #5 as the AI agent wrote it, with the root cause, the two affected links, and acceptance criteria, ready for a human to triage.'
+      },
+      {
+        src: 'images/agentic-mesh-audit_face-orientation.png',
+        caption: "Audit output: the agent's matplotlib face-orientation map of the ABB IRB 6720. Each link is shaded by its outward-facing fraction, and sublayer 1 (36% outward) is flagged as inside-out."
+      }
+    ]
+  },
   'ifc-sql': {
     title: 'ifc-sql: Ask Your Building Models',
     subtitle: 'Open Source: Data Pipeline & MCP Server',
@@ -251,94 +339,6 @@ export const projectData = {
       {
         src: 'images/ifc-sql_nine-questions.gif',
         caption: 'All nine demo questions, from what is loaded to takeoffs, missing fire ratings, and everything stored about one wall.'
-      }
-    ]
-  },
-  'agentic-mesh-audit': {
-    title: 'Agentic Mesh Audit',
-    subtitle: 'Vertico: Agentic Tooling',
-    year: '2026',
-    image: 'images/agentic-mesh-audit_issue-5.png',
-    alt: 'A GitHub issue titled "Inverted (inside-out) link meshes - flipped normals render grey/back-faced", authored by the AI agent, showing the matplotlib audit render and the affected-link table.',
-    description: "A robot-simulation library accretes models faster than anyone re-checks them, and one arm in Vertico's Robosim rendered gray and inside-out from a flipped-normal mesh. Set Opus 4.8 to run the audit end to end and in parallel, exporting each arm from Rhino over MCP. It caught the reported defect and a second, unreported one on a KUKA arm, and filed each as a GitHub issue.",
-    impact: [
-      'Confirmed both defects, on KUKA and ABB arms, with two geometry metrics',
-      'Audited all ten arms in parallel in 45 minutes, not days',
-      'Traced the root cause to the C# loader and filed two scoped issues'
-    ],
-    technologies: ['Opus 4.8', 'Rhino MCP', 'rhino3dm', 'matplotlib', 'Mesh Analysis'],
-    categories: ['software', 'ai'],
-    metrics: { primary: '2', secondary: 'Issues Filed' },
-    gallery: [
-      {
-        src: 'images/agentic-mesh-audit_issue-5.png',
-        caption: 'Autonomous output: GitHub issue #5 as the AI agent wrote it, with the root cause, the two affected links, and acceptance criteria, ready for a human to triage.'
-      },
-      {
-        src: 'images/agentic-mesh-audit_face-orientation.png',
-        caption: "Audit output: the agent's matplotlib face-orientation map of the ABB IRB 6720. Each link is shaded by its outward-facing fraction, and sublayer 1 (36% outward) is flagged as inside-out."
-      }
-    ]
-  },
-  'vasecreator-codesign': {
-    title: 'Vasecreator: AI Co-design',
-    subtitle: 'Independent Project: MCP Server, Live Preview',
-    year: '2026',
-    repo: 'https://github.com/gewoonkees132/Vasecreator',
-    image: 'images/vasecreator-codesign_cover.webp',
-    alt: "A knitted square clay planter in the Vasecreator app, with a History of AI steps and a person's step. Beside it are the person's request and Claude's tool call change_design, which sets the pattern to Knit.",
-    description: "Parametric design tools assume one person at the controls. Built an MCP server so an AI agent can design a clay pot together with that person. The server offers seven tools over HTTP on a Cloudflare Worker and keeps one room per pot, with a WebSocket so the browser shows each change as it is made. Every answer returns the corrections and print warnings, so the agent fixes its own work. Each author can take back their own changes without touching the other's.",
-    impact: [
-      'Answers both the 2025 and the 2026 protocol revisions with its seven MCP tools',
-      'Holds each pot in its own SQLite-backed room, where every step records who made it',
-      'Stores nothing about the person; a 20-check script tests the running server end to end'
-    ],
-    technologies: ['MCP', 'Cloudflare Workers', 'Durable Objects', 'WebSocket', 'JavaScript'],
-    categories: ['software', 'ai'],
-    metrics: { primary: '7', secondary: 'MCP Tools' },
-    gallery: [
-      {
-        src: 'images/vasecreator-codesign_workflow.gif',
-        caption: "A real session, replayed: a person asks Claude for a square planter, Claude designs it with the Vasecreator tools, and the pot changes live in the person's browser. The person drags the knit down; Claude reads that change and sees the real 3D view."
-      },
-      {
-        src: 'images/vasecreator-codesign_technology.gif',
-        caption: "How an AI agent reaches a live design: one real change_design call goes over MCP to a Cloudflare Worker, then to the pot's room, then to the person's browser. A correction and two warnings come back."
-      },
-      {
-        src: 'images/vasecreator-codesign_value.gif',
-        caption: "One sentence to a printable pot: Vasecreator warns that the rim would print badly, and Claude fixes it. The person changes the height, and Claude's undo takes back only its own step. The Print step shows the pot fits the bed."
-      }
-    ]
-  },
-  'print-board': {
-    title: 'Print Board: AI-built Print Review',
-    subtitle: 'Vertico: Deterministic Data Analysis',
-    year: '2026',
-    url: 'https://print-board.keesdekiter.workers.dev/',
-    image: 'images/print-board_cover.webp',
-    alt: "The Print board screen on example data: a strip of seven prints from 15 October 2026 over nine tiles. Pump pressure passes, extrusion temperature and evaporation rate are at risk, and ambient humidity is over its limit.",
-    description: 'A 3D concrete printer logs 29 columns every second, and 25 log files held about 300,000 rows. That is too many for a person to read and too many for a language model to calculate on reliably. Directed AI agents to build a deterministic review tool instead. Its tested modules cut the logs into prints, derive the key values, judge each against limits the engineer sets, and find outliers and related values. The resulting summary is small enough for a person, or a language model, to read and reason about.',
-    impact: [
-      'Gives every key value a verdict: Pass, Risk, or Over limit',
-      'Finds outlier prints and days by quartiles, with no limit set, and shows which values moved together',
-      'Checked by 285 tests; an agent that built none of it recalculated the numbers from the raw logs with its own script'
-    ],
-    technologies: ['Claude Code', 'JavaScript', 'Statistics', 'Data Visualization', 'Cloudflare Workers'],
-    categories: ['software', 'ai'],
-    metrics: { primary: '300,000', secondary: 'Log Rows Reviewed' },
-    gallery: [
-      {
-        src: 'images/print-board_technology.gif',
-        caption: "AI agents built Print board's analysis as plain, tested modules. On the public example data the modules cut 23 MB of printer logs into prints, measure them, judge them against limits, and find outliers, with the same result every time."
-      },
-      {
-        src: 'images/print-board_workflow.gif',
-        caption: "Print board's own code turns 10 days of example logs (23.1 MB, 164,184 rows) into a 17 KB summary: verdicts, outliers, related values. A language model can read the summary in one go, and every number in it comes from the tool."
-      },
-      {
-        src: 'images/print-board_value.gif',
-        caption: "A real session: Claude reads Print board's 17 KB summary of 10 days of printing instead of the 23 MB of rows. It finds that on 15 October the pump ran slower and four values moved with it, checks every number, and Print board shows the same."
       }
     ]
   },
@@ -388,7 +388,7 @@ export const projectData = {
   'vertico-slicer': {
     title: 'Vertico Slicer Plugin',
     subtitle: 'Vertico: Software Development',
-    year: '2021–present',
+    year: '2021-present',
     image: 'images/vertico-slicer_toolpath-simulation.gif',
     alt: 'A Grasshopper interface visualizing simultaneous toolpaths for multiple non-planar geometries.',
     description: "Off-the-shelf slicers produce planar 3-axis toolpaths and choke on robot-scale instruction counts. Led development of Vertico's C# slicer for gantry, ABB, and KUKA systems, including an analytical OPW inverse-kinematics solver that simulates non-planar toolpaths of 65,000+ instructions in real time inside Rhino, where conventional tools crash. Now used by 40+ companies worldwide.",
@@ -424,7 +424,7 @@ export const projectData = {
   'bl-sprinkler-inspecties': {
     title: 'B&L Sprinkler Inspecties',
     subtitle: 'B&L Duikbedrijf Zuid: Brand & Website',
-    year: '2018–2026',
+    year: '2018-2026',
     url: 'https://sprinklertankinspectie.com/',
     image: 'images/bl-sprinkler_desktop.webp',
     alt: 'The B&L Sprinkler Inspecties homepage: the B&L logo in the header above a navy hero with the tagline and a free-quote button.',
@@ -502,7 +502,7 @@ export const projectData = {
   'burnout-help': {
     title: 'Burnout Help',
     subtitle: 'Fysio Jaap: Brand, Website & SEO',
-    year: '2025–2026',
+    year: '2025-2026',
     url: 'https://burnout-help.nl/',
     image: 'images/burnout-help_desktop.webp',
     alt: 'The Burnout Help homepage: an illustrated avatar and the Burnout Help name in the sidebar, the headline "Voel je je overspannen?" on warm cream, a Start zelfreflectie button, and a practice summary panel.',
@@ -786,7 +786,7 @@ export const projectData = {
     ],
     technologies: ['3DCP', 'Robotics', 'End-Effector Design', 'Toolpath Generation', 'Post-Processing'],
     categories: ['fabrication'],
-    metrics: { primary: 'TRL 3→6', secondary: 'Process Maturity' }
+    metrics: { primary: 'TRL 3 to 6', secondary: 'Process Maturity' }
   },
   'algorithmic-timber-milling': {
     title: 'Algorithmic Timber Milling',
