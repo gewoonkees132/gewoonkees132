@@ -45,7 +45,7 @@
                     <div class="scroll-progress-container" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="scroll-progress-bar"></div>
                     </div>
-                    <div class="sidebar-identity" data-intro-lines="I model data.|I build pipelines.|I give agents tools." data-intro-key="kees-intro-application">
+                    <div class="sidebar-identity" data-intro-lines="I structure design data.|I build tested pipelines.|I give AI agents tools." data-intro-key="kees-intro-application">
                         <p class="sidebar-identity-name">Kees Leemeijer</p>
                         <p class="sidebar-identity-title">Computational Engineer: Data, Automation &amp; AI</p>
                     </div>
@@ -87,7 +87,7 @@
 
             <section id="summary" aria-labelledby="summary-heading">
                 <h2 id="summary-heading">Summary</h2>
-                <p itemprop="description">I build the software and data systems that turn a design into something a machine can make. Trained as a building engineer, I have spent six years at Vertico, a robotic 3D concrete printing company, taking that work from first conversation to delivery: a slicer that compiles geometry into robot code for 40+ companies, a licensing API in production, and a review tool that turns 300,000 rows of printer logs into verdicts. In my own time I build open-source data tools for building models. I learned each discipline as the work demanded it.</p>
+                <p itemprop="description">I build the pipelines, data models and AI tools that carry design and production data to the people and machines that use them. Trained in building technology at TU Delft's faculty of architecture, I have spent six years at Vertico, a robotic 3D concrete printing company, where the slicer I led compiles design geometry into robot code at 40+ companies. In my own time I built ifc-sql, which turns Revit IFC exports into a tested PostgreSQL model that Claude can query over MCP. I learned each discipline as the work demanded it.</p>
             </section>
 
             <!-- Two wrappers for paper only: on screen they have no box (display: contents). -->
@@ -104,12 +104,12 @@
                     </div>
                     <p itemprop="description">First hire after founding. Set Vertico's technical direction across R&amp;D, software, materials, and delivery as the team grew from 3 to 14+, and now lead a three-person team.</p>
                     <ul>
-                        <li><strong>Slicer &amp; Data Standard:</strong> Led development of the custom C# slicer for gantry, ABB, and KUKA systems, now used by 40+ companies worldwide. Defined its robot-agnostic toolpath format, with a compiler per robot model that writes RAPID, KRL, or G-code. Uniform data lets up to 32 jobs slice in parallel: a project of 300+ prints takes under 8 hours, where other tools need 50+.</li>
-                        <li><strong>Cloud API &amp; Licensing:</strong> Built the licensing system solo: a REST API on Google Cloud Run with a Firestore database that validates each Rhino/Grasshopper session, and a web dashboard for issuing and revoking licenses. In production since September 2025, serving 7 companies and about 25 users.</li>
-                        <li><strong>Print Data &amp; AI Tooling:</strong> Directed AI agents to build Print Board, a deterministic review tool for printer logs of 29 columns per second, checked by 285 tests. The team uses it as its print dashboard to spot anomalies and see when parts need replacing; a review that took hours in Excel now takes minutes. Set an AI agent to audit ten robot models in Rhino over MCP: 45 minutes, two defects filed as GitHub issues.</li>
-                        <li><strong>Automated Design-to-Fabrication:</strong> Built a pipeline that takes load inputs from a web form, generates load-specific foundation geometry, and writes the ABB RAPID print code with no engineer in between. Built an analytical inverse-kinematics solver (OPW) in Rhino/Grasshopper that simulates non-planar toolpaths of 65,000+ instructions in real time.</li>
-                        <li><strong>Project Delivery:</strong> Owned 20+ built projects end to end, from sales and pricing through design-to-fabrication. On a Zaha Hadid Architects collaboration I translated Eckersley O'Callaghan's structural input into 3D geometry and machine toolpaths, approved by their engineers under a tight deadline.</li>
-                        <li><strong>Process, Materials &amp; Training:</strong> Core developer of Vertico's set-on-demand printing system; directed materials R&amp;D with SIKA, CUGLA, and Heidelberg. Trained 20+ companies and universities in parametric design, slicing, and robotic fabrication.</li>
+                        <li><strong>Slicer &amp; Data Standard:</strong> Led development of the C# slicer for gantry, ABB, and KUKA systems. Defined its robot-agnostic toolpath format, with a compiler per robot model that writes RAPID, KRL, or G-code. Uniform data lets up to 32 jobs slice in parallel: a project of 300+ prints takes under 8 hours, where other tools need 50+ hours.</li>
+                        <li><strong>Cloud API &amp; Licensing:</strong> Built the licensing system alone: a REST API on Google Cloud Run with a Firestore database that validates each Rhino and Grasshopper session, and a web dashboard where administrators issue and revoke licenses. In production since September 2025 for 7 companies and about 25 users.</li>
+                        <li><strong>Print Data &amp; AI Tooling:</strong> Directed AI agents to build Print Board, a deterministic review tool for 300,000 rows of printer logs, too many for a language model to calculate on reliably. Checked by 285 tests. The team uses it as its print dashboard to spot anomalies and see when parts need replacing; a review that took hours in Excel now takes minutes.</li>
+                        <li><strong>AI Agents over MCP:</strong> Set an AI agent to audit ten robot models in Rhino over MCP: in 45 minutes it confirmed two defects, traced their root cause to the C# loader, and filed two GitHub issues.</li>
+                        <li><strong>Design-to-Fabrication Pipeline:</strong> Built a pipeline that takes load inputs from a web form, generates load-specific foundation geometry, and writes the ABB RAPID print code with no engineer in between.</li>
+                        <li><strong>Project Delivery &amp; Training:</strong> Owned 20+ built projects end to end, from sales and pricing through design-to-fabrication. For the Aevum pavilion of Zaha Hadid Architects, translated Eckersley O'Callaghan's 2D structural drawings into 3D geometry and machine toolpaths, which their engineers approved. Trained 20+ companies and universities in parametric design, slicing, and robotic fabrication.</li>
                     </ul>
                 </article>
 
@@ -120,7 +120,7 @@
                         <span itemprop="startDate" content="2025">2025 - Present</span>
                     </div>
                     <ul>
-                        <li><strong>ifc-sql (open source):</strong> Built a pipeline that loads Revit IFC exports into a normalized PostgreSQL database of 14 tables and 8 views, measures their defects with 45 data-quality rules, and gives Claude a read-only MCP server. Covered by 1,650 tests at 100% branch coverage.</li>
+                        <li><strong>ifc-sql (open source):</strong> Built a pipeline that loads Revit IFC exports into a normalized PostgreSQL database: four exports that declared meters, feet, and millimeters became 14 tables and 8 views in one unit system. Its 45 data-quality rules recorded 58,274 findings. Claude reads the data through a read-only MCP server, in a suite of 1,650 tests at 100% branch coverage.</li>
                         <li><strong>Vasecreator:</strong> Built a parametric design web app for 3D-printable clay pots, and an MCP server of seven tools on a Cloudflare Worker through which an AI agent designs a pot together with a person. Each pot is held in its own SQLite-backed room.</li>
                     </ul>
                 </article>
@@ -131,7 +131,7 @@
                         <h4 itemprop="name">TU Delft, Research Unit Building Physics</h4>
                         <span><span itemprop="startDate" content="2019-09">Sep 2019</span> - <span itemprop="endDate" content="2020-08">Aug 2020</span></span>
                     </div>
-                    <p itemprop="description">Built a beginner-friendly tool (Excel front-end, VBA backend) over an expert single-room heat-load model, converting inputs like U-values and glazing g-value into an automated PDF performance report. Adopted into the BSc Bouwkunde curriculum, where 360+ students each year use it.</p>
+                    <p itemprop="description">Built an Excel and VBA tool over an expert single-room heat-load model that turns inputs such as U-values and glazing g-value into an automated PDF report. Adopted into the BSc Bouwkunde curriculum, where 360+ students use it each year.</p>
                 </article>
 
                 <article class="cv-item cv-item-compact" itemprop="workExperience" itemscope itemtype="http://schema.org/OrganizationRole">
@@ -140,7 +140,7 @@
                         <h4 itemprop="name">TU Delft, Department of Architectural Engineering</h4>
                         <span><span itemprop="startDate" content="2019-01">Jan 2019</span> - <span itemprop="endDate" content="2019-08">Aug 2019</span></span>
                     </div>
-                    <p itemprop="description">Supported the MSc graduation coordinator across day-to-day duties for 110+ students and 10+ teaching staff, and assisted a Building Technology curriculum change from hand-drawing to computational design.</p>
+                    <p itemprop="description">Supported the MSc graduation coordinator for 110+ students and 10+ teaching staff, and assisted the Building Technology curriculum change from hand-drawing to computational design.</p>
                 </article>
 
                 <article class="cv-item cv-item-compact" itemprop="workExperience" itemscope itemtype="http://schema.org/OrganizationRole">
@@ -149,7 +149,7 @@
                         <h4 itemprop="name">Flex Delft (for TU Delft, Dept. of Architectural Engineering)</h4>
                         <span><span itemprop="startDate" content="2019-03">Mar 2019</span> - <span itemprop="endDate" content="2019-04">Apr 2019</span></span>
                     </div>
-                    <p itemprop="description">Co-authored the course content for TU Delft's "Zero-Energy Design" MOOC, a 7-week course, free on edX, that reaches 30,000+ learners a year.</p>
+                    <p itemprop="description">Co-authored the course content of TU Delft's "Zero-Energy Design" MOOC, a 7-week course, free on edX, that reaches 30,000+ learners a year.</p>
                 </article>
 
                 <article class="cv-item cv-item-compact" itemprop="workExperience" itemscope itemtype="http://schema.org/OrganizationRole">
@@ -158,7 +158,7 @@
                         <h4 itemprop="name">Bentvelsen Fleer Architecture, Amsterdam</h4>
                         <span><span itemprop="startDate" content="2017-08">Aug 2017</span> - <span itemprop="endDate" content="2018-02">Feb 2018</span></span>
                     </div>
-                    <p itemprop="description">Produced VR-based 3D solar studies that let clients and the municipality experience the impact of a proposed building-height increase, breaking a standstill on a project where 2D drawings had failed to convey it.</p>
+                    <p itemprop="description">Produced VR solar studies that let clients and the municipality experience a proposed building-height increase, breaking a standstill on a project where 2D drawings had failed to convey it.</p>
                 </article>
 
                 <article class="cv-item cv-item-compact" itemprop="workExperience" itemscope itemtype="http://schema.org/OrganizationRole">
@@ -167,7 +167,7 @@
                         <h4 itemprop="name">B&amp;L Duikbedrijf Zuid, Sint Michielsgestel</h4>
                         <span><span itemprop="startDate" content="2015-02">Feb 2015</span> - <span itemprop="endDate" content="2018-01">Jan 2018</span></span>
                     </div>
-                    <p itemprop="description">Created 3D models and technical drawings for underwater interventions, authored TB67B inspection reports, and established operational standards for invoicing and calculations.</p>
+                    <p itemprop="description">Created 3D models and technical drawings for underwater interventions, wrote TB67B inspection reports, and set operational standards for invoicing and calculations.</p>
                 </article>
             </section>
 
@@ -180,7 +180,7 @@
                         <span>Sep 2018 - Sep 2020</span>
                     </div>
                     <p><strong>Track:</strong> Building Technology | <strong>GPA:</strong> 8.3 | <strong>Thesis Grade:</strong> 8.0</p>
-                    <p><strong>Thesis:</strong> <em>Fabrication-Aware Structural Optimization of Floor Slabs.</em> Developed a derivative-free optimization method coupling FEA (ULS/SLS), casting constraints, and life-cycle assessment to shape variable-thickness, thin-shell concrete floors. The optimized floors cut total environmental footprint by 60.1% to 79.8% versus conventional office flooring.</p>
+                    <p><strong>Thesis:</strong> <em>Fabrication-Aware Structural Optimization of Floor Slabs.</em> Developed a derivative-free, surrogate-based optimization method coupling FEA (ULS/SLS), casting constraints, and life-cycle assessment to shape variable-thickness, thin-shell concrete floors. The optimized floors cut total environmental footprint by 60.1% to 79.8% against conventional office floors.</p>
                 </article>
                 <article class="cv-item" itemprop="alumniOf" itemscope itemtype="http://schema.org/EducationalOrganization">
                     <h3 itemprop="name">Delft University of Technology (TU Delft)</h3>
@@ -198,9 +198,9 @@
                 <h2 id="skills-heading">Technical Skills</h2>
                 <ul class="skills-list">
                     <li itemprop="knowsAbout"><strong>Data &amp; Databases:</strong> SQL, PostgreSQL, SQLite, Firestore, Data Modeling, Data-Quality Rules</li>
-                    <li itemprop="knowsAbout"><strong>AI &amp; Agents:</strong> MCP Servers, Claude Code, Agentic Workflows, Automated Testing</li>
                     <li itemprop="knowsAbout"><strong>Cloud &amp; APIs:</strong> REST APIs, Google Cloud Run, Cloudflare Workers, Durable Objects, WebSocket</li>
-                    <li itemprop="knowsAbout"><strong>Programming:</strong> Python, C#, JavaScript, RAPID (ABB)</li>
+                    <li itemprop="knowsAbout"><strong>AI &amp; Agents:</strong> MCP Servers, Claude Code, Agentic Workflows</li>
+                    <li itemprop="knowsAbout"><strong>Programming &amp; Testing:</strong> Python, C#, JavaScript, RAPID (ABB), Automated Testing</li>
                     <li itemprop="knowsAbout"><strong>Building Data &amp; BIM:</strong> IFC (IfcOpenShell), Autodesk Revit, Rhino, Grasshopper, Rhino.Inside, Dynamo</li>
                     <li itemprop="knowsAbout"><strong>Analysis &amp; Optimization:</strong> FEA (Karamba, Ansys, Diana), Multi-objective Optimization (RBFMOpt, CMA-ES), LCA</li>
                     <li itemprop="knowsAbout"><strong>Robotics &amp; Fabrication:</strong> ABB, KUKA, G-code Generation</li>
@@ -208,10 +208,10 @@
             </section>
 
             <section id="awards" aria-labelledby="awards-heading">
-                <h2 id="awards-heading">Awards &amp; Honours</h2>
+                <h2 id="awards-heading">Awards &amp; Honors</h2>
                 <article class="cv-item" itemprop="award" itemscope itemtype="http://schema.org/Award">
                      <h3 itemprop="name">"Bridges for Coffee": Best Collaborative Hack, AECtech+ Barcelona <span class="award-year">2024</span></h3>
-                     <p itemprop="description">Built an automated pipeline generating a 3D-printable footbridge from two map points; top entry of 30+ professionals at a 24-hour hackathon with McNeel/Rhino and BIG.</p>
+                     <p itemprop="description">Built an automated pipeline that generates a 3D-printable footbridge from two map points; top entry of 30+ professionals at a 24-hour hackathon with McNeel/Rhino and BIG.</p>
                 </article>
                 <article class="cv-item" itemprop="award" itemscope itemtype="http://schema.org/Award">
                      <h3 itemprop="name">edX Prize for Exceptional Contributions in Online Teaching <span class="award-year">2020</span></h3>
@@ -219,7 +219,7 @@
                 </article>
                 <article class="cv-item" itemprop="award" itemscope itemtype="http://schema.org/Award">
                      <h3 itemprop="name">Stichting Hoogbouw Award, Most Innovative Highrise Design <span class="award-year">2017</span></h3>
-                     <p itemprop="description">Structural lead on a 169 m timber diagrid high-rise; best of 15 teams in TU Delft's MEGA course.</p>
+                     <p itemprop="description">One of two structural engineers on a 169 m timber diagrid high-rise; best of 15 teams in TU Delft's MEGA course.</p>
                 </article>
             </section>
 

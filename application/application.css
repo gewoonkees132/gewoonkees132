@@ -621,3 +621,7 @@
   margin: 0;
   background-image: none;
 }
+
+.page-application .modal-stats + .application-pitch {
+  margin-block-start: var(--space-xl);
+}

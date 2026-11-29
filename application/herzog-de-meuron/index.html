@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Application of Kees Leemeijer for Data Engineer &amp; AI Specialist (100%), Herzog &amp; de Meuron, Basel. Reference B26-20.">
+    <meta name="description" content="Kees Leemeijer's application for Data Engineer &amp; AI Specialist (100%), Herzog &amp; de Meuron, Basel, reference B26-20: each key task next to the work that answers it, with demos and code.">
     <meta name="author" content="Kees Leemeijer">
     <meta name="theme-color" content="#0E8192">
     <meta name="color-scheme" content="light">
@@ -42,7 +42,7 @@
                     <div class="scroll-progress-container" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="scroll-progress-bar"></div>
                     </div>
-                    <div class="sidebar-identity" data-intro-lines="I model data.|I build pipelines.|I give agents tools." data-intro-key="kees-intro-application">
+                    <div class="sidebar-identity" data-intro-lines="I structure design data.|I build tested pipelines.|I give AI agents tools." data-intro-key="kees-intro-application">
                         <p class="sidebar-identity-name">Kees Leemeijer</p>
                         <p class="sidebar-identity-title">Computational Engineer: Data, Automation &amp; AI</p>
                     </div>
@@ -50,6 +50,7 @@
             </div>
             <nav class="main-nav" aria-label="Application sections">
                 <a href="#application" class="active" aria-current="page">Application</a>
+                <a href="#how">How I work</a>
                 <a href="#fit">Fit</a>
                 <a href="#live">Live work</a>
                 <a href="#documents">Documents</a>
@@ -81,26 +82,36 @@
 
             <section id="application" aria-labelledby="application-heading">
                 <h2 id="application-heading">Application</h2>
-                <p class="application-ref">Herzog &amp; de Meuron, Basel. Reference B26-20</p>
-                <p class="application-pitch">This page belongs to my application for <strong>Data Engineer &amp; AI Specialist (100%)</strong> in the Data and Automation team. For six years I have built the software and data systems behind robotic fabrication at Vertico. My degree is in building technology, from the faculty of architecture at TU Delft.</p>
-                <p class="application-pitch">Below, each key task of the position stands next to something I built, with the demo or the code one click away.</p>
+                <p class="application-ref">Data Engineer &amp; AI Specialist (100%), Data and Automation team. Herzog &amp; de Meuron, Basel, reference B26-20</p>
+                <p class="application-pitch">I am an engineer trained in building technology who builds the pipelines, data models and AI tools that carry design and production data to the people and machines that use them. I have built them for six years at Vertico, a robotic 3D concrete printing company, and in my own time I build open-source data tools for building models.</p>
+                <div class="modal-stats" role="list" aria-label="Four numbers from the work">
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">40+</span><span class="modal-stat-label">Companies using the slicer</span></div>
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">300,000</span><span class="modal-stat-label">Printer log rows reviewed</span></div>
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">45</span><span class="modal-stat-label">Data-quality rules</span></div>
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">1,650</span><span class="modal-stat-label">Tests at 100% branch coverage</span></div>
+                </div>
+                <p class="application-pitch">Below, each of the five key tasks stands next to work I built, with the demo or the code one click away.</p>
                 <ul class="doc-actions">
                     <li><a class="doc-button is-primary" href="/application/herzog-de-meuron/letter.html">Cover letter</a></li>
                     <li><a class="doc-button" href="/application/herzog-de-meuron/cv.html">CV</a></li>
-                    <li><a class="doc-button" href="/application/herzog-de-meuron/portfolio.html">Portfolio: 7 projects</a></li>
+                    <li><a class="doc-button" href="/application/herzog-de-meuron/portfolio.html">Portfolio: seven projects</a></li>
                 </ul>
-                <div class="modal-stats" role="list" aria-label="Four numbers from the work">
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">40+</span><span class="modal-stat-label">Companies use the slicer</span></div>
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">300,000</span><span class="modal-stat-label">Log rows reviewed</span></div>
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">45</span><span class="modal-stat-label">Data-quality rules</span></div>
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">1,650</span><span class="modal-stat-label">Tests, 100% branch coverage</span></div>
-                </div>
+            </section>
+
+            <section id="how" aria-labelledby="how-heading">
+                <h2 id="how-heading">How I work</h2>
+                <ul class="qualities">
+                    <li><strong>One data standard under many machines:</strong> Defined the robot-agnostic toolpath format of the slicer at Vertico. Uniform data lets up to 32 jobs slice in parallel: a project of 300+ prints takes under 8 hours, where other tools need about 10 minutes per print, 50+ hours in total. <a href="/application/herzog-de-meuron/portfolio.html#vertico-slicer">Slicer</a></li>
+                    <li><strong>Data quality measured, code tested:</strong> In ifc-sql, my open-source pipeline, 45 data-quality rules recorded 58,274 findings in four Revit exports. A suite of 1,650 tests covers the pipeline and its MCP server at 100% branch coverage. <a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a></li>
+                    <li><strong>AI where it is reliable:</strong> Directed AI agents to build Print Board at Vertico, a deterministic review tool for 300,000 rows of printer logs: too many for a language model to calculate on reliably. Claude reads its summary, and every number in it comes from tested code. <a href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Live, on example data</a></li>
+                    <li><strong>Ownership from concept to production:</strong> Built the licensing system at Vertico alone; it has been in production since September 2025 for 7 companies and about 25 users. Owned 20+ built projects there end to end, from sales and pricing through design-to-fabrication. <a href="/application/herzog-de-meuron/portfolio.html#vertico-hub-platform">Licensing system</a></li>
+                </ul>
             </section>
 
             <section id="fit" aria-labelledby="fit-heading">
                 <h2 id="fit-heading">The position, and what I built</h2>
                 <table class="fit-map">
-                    <caption>The five key tasks are from the posting, shortened. Work marked "at Vertico" was done in employment; the rest is my own.</caption>
+                    <caption>The posting's five key tasks and two profile lines, shortened. Each line is one result, tagged Vertico for work done in employment or Own work for my own.</caption>
                     <thead>
                         <tr>
                             <th scope="col">The position asks</th>
@@ -109,14 +120,14 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 1</span>Design, build and own data pipelines, platforms and integrations</th>
+                            <th scope="row"><span class="fit-task-number">Task 1</span>Design, build and own data pipelines, platforms and integrations, from concept to ongoing improvement</th>
                             <td>
                                 <ul class="fit-evidence">
-                                    <li><strong>Slicer, at Vertico.</strong> Compiles design geometry into robot code for gantry, ABB and KUKA systems. In use at 40+ companies since 2021.
+                                    <li><strong>Slicer</strong><span class="tech-tag">Vertico</span> Compiles design geometry into robot code for gantry, ABB and KUKA systems at 40+ companies, in use since 2021.
                                         <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#vertico-slicer">Project</a></span></li>
-                                    <li><strong>ifc-sql.</strong> Loads Revit IFC exports into a normalized PostgreSQL database.
+                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Loads Revit IFC exports into a normalized PostgreSQL database.
                                         <span class="fit-links"><a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Live viewer</a><a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a><a href="/application/herzog-de-meuron/portfolio.html#ifc-sql">Project</a></span></li>
-                                    <li><strong>Licensing system, at Vertico.</strong> A REST API on Google Cloud Run with a Firestore database, checked by every Rhino and Grasshopper session. In production since September 2025 for 7 companies.
+                                    <li><strong>Licensing system</strong><span class="tech-tag">Vertico</span> Validates every Rhino and Grasshopper session through a REST API on Google Cloud Run, against a Firestore database.
                                         <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#vertico-hub-platform">Project</a></span></li>
                                 </ul>
                             </td>
@@ -125,51 +136,63 @@
                             <th scope="row"><span class="fit-task-number">Task 2</span>Develop data models; improve data quality, consistency and accessibility</th>
                             <td>
                                 <ul class="fit-evidence">
-                                    <li><strong>ifc-sql.</strong> Four exports that declared meters, feet and millimeters became 14 tables and 8 views in one unit system. 45 data-quality rules recorded 58,274 findings on the four models.
+                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Four exports that declared meters, feet and millimeters became 14 tables and 8 views in one unit system.
                                         <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#ifc-sql">Project</a></span></li>
-                                    <li><strong>Robot code standard, at Vertico.</strong> One robot-agnostic toolpath format, with a compiler per robot model that writes RAPID, KRL or G-code. Uniform data lets up to 32 jobs slice in parallel: a project of 300+ prints takes under 8 hours. Other tools need about 10 minutes per print, 50+ hours in total.
-                                        <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#vertico-slicer">Project</a></span></li>
+                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Its data-quality rules flag placeholders that look like data, missing fire ratings and rooms counted twice.</li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 3</span>Build API connections; apply AI, agents and MCP where they add value</th>
+                            <th scope="row"><span class="fit-task-number">Task 3</span>Build API connections; apply AI, agents and MCP where they offer practical value</th>
                             <td>
                                 <ul class="fit-evidence">
-                                    <li><strong>Vasecreator.</strong> An MCP server with seven tools on a Cloudflare Worker. Through it an AI agent designs a clay pot together with a person, and each change shows live in the browser.
-                                        <span class="fit-links"><a href="https://vasecreator.com/" target="_blank" rel="noopener">Live app</a><a href="https://github.com/gewoonkees132/Vasecreator" target="_blank" rel="noopener">Code</a><a href="/application/herzog-de-meuron/portfolio.html#vasecreator-codesign">Project</a></span></li>
-                                    <li><strong>ifc-sql.</strong> A read-only MCP server: Claude answers questions about a building model with tested SQL tools, behind four separately tested layers.
+                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Through a read-only MCP server, Claude found all 14 doors in a model, lit them in 3D and exported a door schedule to Excel.
                                         <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#ifc-sql">Project</a></span></li>
-                                    <li><strong>Agentic Mesh Audit, at Vertico.</strong> An AI agent audited ten robot models in Rhino over MCP in 45 minutes and filed two defects as GitHub issues.
+                                    <li><strong>Vasecreator</strong><span class="tech-tag">Own work</span> Its MCP server of seven tools, on a Cloudflare Worker, lets an AI agent and a person design a clay pot together.
+                                        <span class="fit-links"><a href="https://vasecreator.com/" target="_blank" rel="noopener">Live app</a><a href="https://github.com/gewoonkees132/Vasecreator" target="_blank" rel="noopener">Code</a><a href="/application/herzog-de-meuron/portfolio.html#vasecreator-codesign">Project</a></span></li>
+                                    <li><strong>Agentic Mesh Audit</strong><span class="tech-tag">Vertico</span> An AI agent audited ten robot models in Rhino over MCP in 45 minutes and filed two defects as GitHub issues.
                                         <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#agentic-mesh-audit">Project</a></span></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 4</span>Shape the data roadmap; set pragmatic standards and drive their adoption</th>
+                            <th scope="row"><span class="fit-task-number">Task 4</span>Help shape the data maturity roadmap; set pragmatic standards and governance and drive their adoption</th>
                             <td>
                                 <ul class="fit-evidence">
-                                    <li><strong>Technical direction, at Vertico.</strong> First hire after founding. Set the direction across R&amp;D, software, materials and delivery while the team grew from 3 to 14+, and now lead a team of three.
+                                    <li><strong>Toolpath format</strong><span class="tech-tag">Vertico</span> A compiler per robot model writes RAPID, KRL or G-code from the one format.
+                                        <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#vertico-slicer">Project</a></span></li>
+                                    <li><strong>Technical direction</strong><span class="tech-tag">Vertico</span> As first hire, set the direction across R&amp;D, software, materials and delivery while the team grew from 3 to 14+; now lead a team of three.
                                         <span class="fit-links"><a href="/application/herzog-de-meuron/cv.html#experience">CV</a></span></li>
-                                    <li><strong>Adoption.</strong> Trained 20+ companies and universities in parametric design, slicing and robotic fabrication.</li>
+                                    <li><strong>Adoption</strong><span class="tech-tag">Vertico</span> Trained 20+ companies and universities in parametric design, slicing and robotic fabrication.</li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 5</span>Evaluate emerging technology; deliver sustainable, maintainable solutions</th>
+                            <th scope="row"><span class="fit-task-number">Task 5</span>Evaluate emerging technology; turn complex requirements into sustainable, maintainable data solutions</th>
                             <td>
                                 <ul class="fit-evidence">
-                                    <li><strong>Print Board, at Vertico.</strong> 300,000 rows of printer logs are too many for a language model to calculate on reliably. Directed AI agents to build a deterministic review tool instead, checked by 285 tests. The team uses it as its print dashboard: a review that took hours in Excel takes minutes.
+                                    <li><strong>Print Board</strong><span class="tech-tag">Vertico</span> Checked by 285 tests; an agent that built none of it recalculated the numbers from the raw logs with its own script.
                                         <span class="fit-links"><a href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Live, on example data</a><a href="/application/herzog-de-meuron/portfolio.html#print-board">Project</a></span></li>
-                                    <li><strong>ifc-sql.</strong> The pipeline and the MCP server are covered by 1,650 tests at 100% branch coverage.</li>
+                                    <li><strong>Print Board</strong><span class="tech-tag">Vertico</span> The team uses it as its print dashboard to spot anomalies and see when parts need replacing.</li>
+                                    <li><strong>Vasecreator</strong><span class="tech-tag">Own work</span> Answers both the 2025 and the 2026 revisions of MCP.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><span class="fit-task-number">Profile</span>Familiarity with Revit or Rhino, an advantage</th>
+                            <td>
+                                <ul class="fit-evidence">
+                                    <li><strong>Rhino and Grasshopper</strong><span class="tech-tag">Vertico</span> The slicer runs in Grasshopper, and its inverse-kinematics solver simulates toolpaths of 65,000+ instructions in real time in Rhino.
+                                        <span class="fit-links"><a href="/application/herzog-de-meuron/portfolio.html#vertico-slicer">Project</a></span></li>
+                                    <li><strong>Revit</strong><span class="tech-tag">Own work</span> ifc-sql is built on Revit's IFC exports; see tasks 1 to 3.</li>
                                 </ul>
                             </td>
                         </tr>
                         <tr class="fit-gap">
-                            <th scope="row"><span class="fit-task-number">Profile</span>Microsoft Azure; Microsoft Fabric an advantage</th>
+                            <th scope="row"><span class="fit-task-number">Profile</span>Experience with Microsoft Azure; Microsoft Fabric an advantage</th>
                             <td>
                                 <ul class="fit-evidence">
-                                    <li><strong>Not yet.</strong> I have not worked in Azure or Fabric. I built the same patterns on Google Cloud Run, Cloudflare Workers and PostgreSQL.</li>
+                                    <li><strong>Gap</strong> Microsoft Azure and Fabric are new to me. I have built the same patterns on Google Cloud Run, Cloudflare Workers and PostgreSQL.</li>
                                 </ul>
                             </td>
                         </tr>
@@ -189,7 +212,7 @@
                             <div class="project-content">
                                 <h3 class="project-title">ifc-sql: Ask Your Building Models</h3>
                                 <p class="project-meta">Open Source: Data Pipeline &amp; MCP Server</p>
-                                <p class="project-description">The 3D viewer and the nine demo questions, on a public building model.</p>
+                                <p class="project-description">The 3D viewer and its nine demo questions, on a public building model.</p>
                                 <div class="project-tech"><span class="tech-tag">PostgreSQL</span><span class="tech-tag">Python</span><span class="tech-tag">MCP</span><span class="tech-tag">IfcOpenShell</span><span class="tech-tag">Three.js</span></div>
                                 <p class="project-links"><a class="modal-live-link" href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Open viewer</a><a class="modal-live-link" href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a></p>
                             </div>
@@ -204,7 +227,7 @@
                             <div class="project-content">
                                 <h3 class="project-title">Print Board: AI-built Print Review</h3>
                                 <p class="project-meta">Vertico: Deterministic Data Analysis</p>
-                                <p class="project-description">The print review tool on public example data.</p>
+                                <p class="project-description">The review tool on public example data: 10 days of printer logs.</p>
                                 <div class="project-tech"><span class="tech-tag">Claude Code</span><span class="tech-tag">JavaScript</span><span class="tech-tag">Statistics</span><span class="tech-tag">Data Visualization</span><span class="tech-tag">Cloudflare Workers</span></div>
                                 <p class="project-links"><a class="modal-live-link" href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Open board</a></p>
                             </div>
@@ -219,7 +242,7 @@
                             <div class="project-content">
                                 <h3 class="project-title">Vasecreator: AI Co-design</h3>
                                 <p class="project-meta">Independent Project: MCP Server, Live Preview</p>
-                                <p class="project-description">The parametric design app whose MCP server lets an AI agent design with you.</p>
+                                <p class="project-description">The design app behind the MCP server, where each change shows live in the browser.</p>
                                 <div class="project-tech"><span class="tech-tag">MCP</span><span class="tech-tag">Cloudflare Workers</span><span class="tech-tag">Durable Objects</span><span class="tech-tag">WebSocket</span><span class="tech-tag">JavaScript</span></div>
                                 <p class="project-links"><a class="modal-live-link" href="https://vasecreator.com/" target="_blank" rel="noopener">Open app</a><a class="modal-live-link" href="https://github.com/gewoonkees132/Vasecreator" target="_blank" rel="noopener">Code</a></p>
                             </div>
