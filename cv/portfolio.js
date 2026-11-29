@@ -466,8 +466,15 @@
           const btn = e.target.closest('.filter-pill');
           if (btn && !this.isFiltering) {
             this.filter(btn);
+            // Keep the filter in the address, so a category can be linked to (portfolio.html#ai)
+            const name = btn.dataset.filter;
+            history.replaceState(null, '', name === 'all' ? location.pathname + location.search : `#${name}`);
           }
         });
+
+        // Open on the category the address names
+        const linked = this.filterBtns.find(btn => btn.dataset.filter === location.hash.slice(1));
+        if (linked && linked.dataset.filter !== 'all') this.filter(linked);
       }
     }
 
