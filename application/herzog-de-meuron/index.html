@@ -89,6 +89,12 @@
                     <li><a class="doc-button" href="/application/herzog-de-meuron/cv.html">CV</a></li>
                     <li><a class="doc-button" href="/application/herzog-de-meuron/portfolio.html">Portfolio: 7 projects</a></li>
                 </ul>
+                <div class="modal-stats" role="list" aria-label="Four numbers from the work">
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">40+</span><span class="modal-stat-label">Companies use the slicer</span></div>
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">300,000</span><span class="modal-stat-label">Log rows reviewed</span></div>
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">45</span><span class="modal-stat-label">Data-quality rules</span></div>
+                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">1,650</span><span class="modal-stat-label">Tests, 100% branch coverage</span></div>
+                </div>
             </section>
 
             <section id="fit" aria-labelledby="fit-heading">
@@ -173,36 +179,51 @@
 
             <section id="live" aria-labelledby="live-heading">
                 <h2 id="live-heading">Live work</h2>
-                <ul class="link-list">
-                    <li class="live-card">
-                        <a class="live-card-media" href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-                            <img src="/cv/images/ifc-sql_cover.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async">
-                        </a>
-                        <div class="live-card-body">
-                            <h3>ifc-sql</h3>
-                            <p>The 3D viewer and the nine demo questions, on a public building model.</p>
-                            <p class="link-row"><a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Open viewer</a><a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a></p>
-                        </div>
+                <ul class="live-grid">
+                    <li>
+                        <article class="project-card">
+                            <div class="project-image-container">
+                                <img class="project-image" src="/cv/images/ifc-sql_cover.webp" alt="The 3D Duplex Apartment model in the ifc-sql viewer, its external walls lit by type: brick in orange, concrete foundations in blue, a party wall in green." width="1600" height="1000" loading="lazy" decoding="async">
+                                <span class="project-year">2026</span>
+                            </div>
+                            <div class="project-content">
+                                <h3 class="project-title">ifc-sql: Ask Your Building Models</h3>
+                                <p class="project-meta">Open Source: Data Pipeline &amp; MCP Server</p>
+                                <p class="project-description">The 3D viewer and the nine demo questions, on a public building model.</p>
+                                <div class="project-tech"><span class="tech-tag">PostgreSQL</span><span class="tech-tag">Python</span><span class="tech-tag">MCP</span><span class="tech-tag">IfcOpenShell</span><span class="tech-tag">Three.js</span></div>
+                                <p class="project-links"><a class="modal-live-link" href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Open viewer</a><a class="modal-live-link" href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a></p>
+                            </div>
+                        </article>
                     </li>
-                    <li class="live-card">
-                        <a class="live-card-media" href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-                            <img src="/cv/images/print-board_cover.webp" alt="" width="1320" height="826" loading="lazy" decoding="async">
-                        </a>
-                        <div class="live-card-body">
-                            <h3>Print Board</h3>
-                            <p>The print review tool on public example data.</p>
-                            <p class="link-row"><a href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Open board</a></p>
-                        </div>
+                    <li>
+                        <article class="project-card">
+                            <div class="project-image-container">
+                                <img class="project-image" src="/cv/images/print-board_cover.webp" alt="The Print board screen on example data: a strip of seven prints from 15 October 2026 over nine tiles. Pump pressure passes, extrusion temperature and evaporation rate are at risk, and ambient humidity is over its limit." width="1320" height="826" loading="lazy" decoding="async">
+                                <span class="project-year">2026</span>
+                            </div>
+                            <div class="project-content">
+                                <h3 class="project-title">Print Board: AI-built Print Review</h3>
+                                <p class="project-meta">Vertico: Deterministic Data Analysis</p>
+                                <p class="project-description">The print review tool on public example data.</p>
+                                <div class="project-tech"><span class="tech-tag">Claude Code</span><span class="tech-tag">JavaScript</span><span class="tech-tag">Statistics</span><span class="tech-tag">Data Visualization</span><span class="tech-tag">Cloudflare Workers</span></div>
+                                <p class="project-links"><a class="modal-live-link" href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Open board</a></p>
+                            </div>
+                        </article>
                     </li>
-                    <li class="live-card">
-                        <a class="live-card-media" href="https://vasecreator.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-                            <img src="/cv/images/vasecreator-codesign_cover.webp" alt="" width="1320" height="826" loading="lazy" decoding="async">
-                        </a>
-                        <div class="live-card-body">
-                            <h3>Vasecreator</h3>
-                            <p>The parametric design app whose MCP server lets an AI agent design with you.</p>
-                            <p class="link-row"><a href="https://vasecreator.com/" target="_blank" rel="noopener">Open app</a><a href="https://github.com/gewoonkees132/Vasecreator" target="_blank" rel="noopener">Code</a></p>
-                        </div>
+                    <li>
+                        <article class="project-card">
+                            <div class="project-image-container">
+                                <img class="project-image" src="/cv/images/vasecreator-codesign_cover.webp" alt="A knitted square clay planter in the Vasecreator app, with a History of AI steps and a person&#x27;s step. Beside it are the person&#x27;s request and Claude&#x27;s tool call change_design, which sets the pattern to Knit." width="1320" height="826" loading="lazy" decoding="async">
+                                <span class="project-year">2026</span>
+                            </div>
+                            <div class="project-content">
+                                <h3 class="project-title">Vasecreator: AI Co-design</h3>
+                                <p class="project-meta">Independent Project: MCP Server, Live Preview</p>
+                                <p class="project-description">The parametric design app whose MCP server lets an AI agent design with you.</p>
+                                <div class="project-tech"><span class="tech-tag">MCP</span><span class="tech-tag">Cloudflare Workers</span><span class="tech-tag">Durable Objects</span><span class="tech-tag">WebSocket</span><span class="tech-tag">JavaScript</span></div>
+                                <p class="project-links"><a class="modal-live-link" href="https://vasecreator.com/" target="_blank" rel="noopener">Open app</a><a class="modal-live-link" href="https://github.com/gewoonkees132/Vasecreator" target="_blank" rel="noopener">Code</a></p>
+                            </div>
+                        </article>
                     </li>
                 </ul>
             </section>
