@@ -307,6 +307,61 @@
     font-size: 10pt;
   }
 
+  .page-hub h2.application-statement {
+    font-size: 15pt;
+    max-width: none;
+    margin: 2mm 0 3mm 0;
+    padding: 0;
+    border: none;
+  }
+
+  .proof-strip {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4mm;
+    margin: 4mm 0 0 0;
+    padding: 3mm 0;
+  }
+
+  .proof dd {
+    font-size: 16pt;
+  }
+
+  .proof dt {
+    font-size: 8pt;
+  }
+
+  .qualities {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4mm 6mm;
+  }
+
+  .quality {
+    padding-top: 2mm;
+    break-inside: avoid;
+  }
+
+  .page-hub .quality h3 {
+    font-size: 10pt;
+    margin: 0 0 1mm 0;
+  }
+
+  .quality .quality-proof {
+    display: none;
+  }
+
+  .work-tag {
+    font-size: 6.5pt;
+    padding: 0 1.5mm;
+  }
+
+  .page-hub .live-card-media {
+    display: none;
+  }
+
+  .page-hub .live-card-body {
+    padding: 0;
+  }
+
   /* ------------------------------------------------------------------------
      Project sheets
      ------------------------------------------------------------------------ */
