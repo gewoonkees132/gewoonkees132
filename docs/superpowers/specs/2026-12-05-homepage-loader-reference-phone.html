@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loader on a phone: what does the bird do?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2EEE5;--ink:#1f2328;--mute:#76736c;--line:#ddd6c8;--card:#fbf9f4;--accent:#0E8192}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:24px 28px 48px}
+.page{max-width:1180px;margin:0 auto}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.head h1{font-size:24px;font-weight:800;line-height:1.2}
+.head p{font-size:14px;line-height:1.6;color:#45464a;max-width:880px;margin-top:6px}
+.wrap{display:grid;grid-template-columns:400px minmax(0,1fr);gap:34px;align-items:start;margin-top:18px}
+.phone{width:380px;height:780px;border-radius:46px;background:#1f2328;padding:10px;box-shadow:0 20px 50px rgba(40,34,20,.18)}
+.scr{width:360px;height:760px;border-radius:37px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:34px 20px 16px;position:relative}
+.scr .q{text-align:center;flex:none;display:flex;flex-direction:column;align-items:center}
+#klogo{width:30px;height:36px;display:block;margin-bottom:10px;overflow:visible}
+.scr .q .kick{font-size:9px;margin-bottom:3px}
+.scr .q h2{font-size:22px;font-weight:800;line-height:1.15}
+.scr .fade{transition:opacity .8s ease}
+.scr.pre .fade{opacity:0}
+#art{width:320px;height:566px;display:block;overflow:visible;margin-top:12px;touch-action:none;flex:none}
+.under{flex:none;margin-top:auto}
+.skip{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.replay{position:absolute;top:14px;right:22px;font:inherit;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:none;border:0;cursor:pointer}
+.toast{position:absolute;left:50%;bottom:44px;transform:translate(-50%,8px);background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;padding:7px 13px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.side h3{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.side .blk2{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.side .blk2:first-child{border-top:0;padding-top:0;margin-top:0}
+.side p,.side li{font-size:13px;line-height:1.55;color:#45464a}
+.side ul{padding-left:16px}
+.side li+li{margin-top:4px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;color:#45464a}
+.opt b{display:block;font-size:14px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.opt b em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-left:8px}
+.opt span{display:block;font-size:12.5px;line-height:1.5}
+.opt.on{background:var(--card);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+svg text{font-family:Nunito,system-ui,sans-serif}
+.face{fill:#E7E0D2}
+.labn{font-size:12px;font-weight:700;fill:#8a867d}
+.labo{font-size:13.5px;font-weight:800;fill:var(--ink)}
+.cap{font-size:11px;font-weight:600;fill:#8a867d}
+.dotsel{fill:#0E8192}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div class="kick">Loader, round 9, phones</div>
+    <h1>On a phone: what does the bird do?</h1>
+    <p>On phones the four pictures stack, one above the other, and the open one is taller. Here are three ways the bird can live in that stack, with the same drawing, the same motion and all five head moves. Switch on the right, then try it inside the phone.</p>
+  </div>
+  <div class="wrap">
+    <div class="phone"><div class="scr pre" id="screen">
+      <button class="replay" id="replay">Replay</button>
+      <div class="q">
+        <svg id="klogo" viewBox="0 0 52.16 61.46" aria-label="K"></svg>
+        <div class="kick fade">Kees Leemeijer</div><h2 class="fade">What brings you here?</h2>
+      </div>
+      <svg id="art" viewBox="-10 -64 340 601" aria-label="Four ways in"></svg>
+      <div class="under fade"><div class="skip">Skip, show me everything</div></div>
+      <div class="toast" id="toast"></div>
+    </div></div>
+    <div class="side">
+      <div class="blk2">
+        <h3>Where the bird lives</h3>
+        <div class="opts" id="opts"></div>
+      </div>
+      <div class="blk2">
+        <h3>Try it like a finger</h3>
+        <ul>
+          <li>This is a phone, so hovering does nothing.</li>
+          <li>Tap a picture to open it; tap the open one to go in.</li>
+          <li>Press and hold to rest a finger on the screen: hold above the bird and it stretches up, hold behind it and it looks back, hold on the bird and it turns to look at you. A quick tap on the bird does that too.</li>
+        </ul>
+      </div>
+      <div class="blk2">
+        <h3>Next</h3>
+        <p>After this: the moment you pick, as one smooth move into the homepage, so it feels like you never leave the page.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const n2 = v => +(+v).toFixed(2);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clamp01 = v => clamp(v, 0, 1);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeSine = t => .5 - .5 * Math.cos(Math.PI * clamp01(t));
+const backOut = t => { if (t <= 0) return 0; if (t >= 1) return 1; const c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+function rrect(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  const X = n2(x), Y = n2(y), R = n2(r), W = n2(x + w), H = n2(y + h);
+  return `M${n2(x + r)},${Y}H${n2(x + w - r)}A${R},${R} 0 0 1 ${W},${n2(y + r)}V${n2(y + h - r)}A${R},${R} 0 0 1 ${n2(x + w - r)},${H}H${n2(x + r)}A${R},${R} 0 0 1 ${X},${n2(y + h - r)}V${n2(y + r)}A${R},${R} 0 0 1 ${n2(x + r)},${Y}Z`;
+}
+// A critically damped spring (implicit, stable at any step). s = {x, v}.
+function spring(s, target, omega, dt) {
+  const f = 1 + 2 * dt * omega, oo = omega * omega, hoo = dt * oo, hhoo = dt * hoo, inv = 1 / (f + hhoo);
+  const x = (f * s.x + dt * s.v + hhoo * target) * inv;
+  s.v = (s.v + hoo * (target - s.x)) * inv; s.x = x;
+  return s.x;
+}
+const S0 = (x = 0) => ({ x, v:0 });
+// An underdamped spring (zeta < 1 overshoots a little).
+function spring2(s, target, omega, zeta, dt) { s.v += (-2 * zeta * omega * s.v - omega * omega * (s.x - target)) * dt; s.x += s.v * dt; return s.x; }
+const QS = new URLSearchParams(location.search);
+let seed = 7; const rnd = QS.has('sim') ? () => (seed = (seed * 16807) % 2147483647) / 2147483647 : Math.random;
+
+const INK = '#1f2328', BG = '#F2EEE5', TEAL = '#0E8192', FAR = '#0A5F6B';
+const K_ARM = 'M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z';
+const DIRS = [
+  { lab:['Photography'], one:'Photography' },
+  { lab:['How I work', 'with AI'], one:'How I work with AI' },
+  { lab:['Websites', 'I built'], one:'Websites I built' },
+  { lab:['About me'], one:'About me' }
+];
+
+/* ---------- Geometry for the birds ---------- */
+const D2R = Math.PI / 180;
+const pc = (C, R, deg) => [C[0] + R * Math.cos(deg * D2R), C[1] + R * Math.sin(deg * D2R)];
+const angOf = (C, Q) => Math.atan2(Q[1] - C[1], Q[0] - C[0]) / D2R;
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+const P = p => `${n2(p[0])},${n2(p[1])}`;
+const norm = a => ((a % 360) + 360) % 360;
+const angDist = (a, b) => { const d = Math.abs(norm(a) - norm(b)); return Math.min(d, 360 - d); };
+const tdir = a => [-Math.sin(a * D2R), Math.cos(a * D2R)]; // the clockwise tangent at angle a (y points down)
+// The angle of the tangent point on circle (C, R) seen from the outside point Q; s picks the side.
+function tanAng(Q, C, R, s) { const d = dist(Q, C); return angOf(C, Q) + s * Math.acos(Math.min(1, R / d)) / D2R; }
+// The shared outer tangent of two circles: the normal angle on the side nearest `near`.
+function extTan(C1, r1, C2, r2, near) {
+  const d = dist(C1, C2), b = angOf(C1, C2), a = Math.acos(clamp((r1 - r2) / d, -1, 1)) / D2R;
+  return angDist(b + a, near) < angDist(b - a, near) ? b + a : b - a;
+}
+// A clockwise arc (angle increasing) on circle (C, R), from the current point at a0 to a1.
+function arcCW(C, R, a0, a1) { const span = norm(a1 - a0); return `A${n2(R)},${n2(R)} 0 ${span > 180 ? 1 : 0} 1 ${P(pc(C, R, a1))}`; }
+function rotPt(p, c, deg) { const a = deg * D2R, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; }
+
+/* ---------- Three birds ----------
+   Every bird: feet (or seat) at (0,0), facing right, the same rig and the same motion.
+   The body is redrawn each frame from the head's current position: tail point, wing root,
+   head circle, breast, belly. The wing is one shape that folds on the back and turns about
+   its root to fly. The beak and eye ride on the head; the head turns about its center. */
+function makeBird(sp) {
+  const Ch = sp.head, Rh = sp.rh;
+  const WS = sp.ws, WT = sp.wt;
+  const chord = dist(WS, WT), u = [(WT[0] - WS[0]) / chord, (WT[1] - WS[1]) / chord];
+  let v = [u[1], -u[0]]; const toBody = [sp.pivot[0] - WS[0], sp.pivot[1] - WS[1]];
+  if (v[0] * toBody[0] + v[1] * toBody[1] < 0) v = [-v[0], -v[1]];
+  const F = (a, b) => [WS[0] + u[0] * a * chord + v[0] * b * chord, WS[1] + u[1] * a * chord + v[1] * b * chord];
+  const WING = sp.wingPath ? sp.wingPath : `M${P(WT)}L${P(WS)}C${P(F(...sp.edge[0]))} ${P(F(...sp.edge[1]))} ${P(WT)}Z`;
+  const T = sp.tail0 || add(WS, u, chord * sp.tau); // the body's own tail point, hidden under the wing
+  function body(h) {
+    // Back: tail point, wing root, then the tangent onto the head.
+    let d = `M${P(T)}`, aQ;
+    if (dist(WS, h) > Rh + .02) { d += `L${P(WS)}`; aQ = tanAng(WS, h, Rh, 1); }
+    else aQ = tanAng(T, h, Rh, 1);
+    d += `L${P(pc(h, Rh, aQ))}`;
+    if (sp.belly) {
+      const Cb = sp.belly.c, Rb = sp.belly.r, th = extTan(h, Rh, Cb, Rb, 0), dl = sp.bulge;
+      const a1 = th - dl, a2 = th + dl, A = pc(h, Rh, a1), B = pc(Cb, Rb, a2), k = dist(A, B) * sp.breastK;
+      d += arcCW(h, Rh, aQ, a1) + `C${P(add(A, tdir(a1), k))} ${P(add(B, tdir(a2), -k))} ${P(B)}`;
+      const aL = tanAng(T, Cb, Rb, -1);
+      d += arcCW(Cb, Rb, a2, aL);
+      if (sp.under) { const L = pc(Cb, Rb, aL), m = [(L[0] + T[0]) / 2, (L[1] + T[1]) / 2], n = [T[1] - L[1], L[0] - T[0]], nl = Math.hypot(n[0], n[1]); d += `Q${P(add(m, n, -sp.under / nl))} ${P(T)}`; }
+      d += 'Z';
+    } else {
+      const f = sp.front, A = pc(h, Rh, f.a);
+      d += arcCW(h, Rh, aQ, f.a) + `C${P(add(A, tdir(f.a), f.k))} ${P(add(f.end, f.endH))} ${P(f.end)}Z`;
+    }
+    return d;
+  }
+  const g2 = sp.gap * 2;
+  /* The head turns like a ball: yaw 0 is profile, 90 faces you, 180 looks back (through -90, the back of the head).
+     The beak and the two eyes sit on the ball; their across-positions are drawn in a little when the face turns
+     toward you, so the front view stays compact. The front beak is a small triangle pointing down, cut out by a gap. */
+  const cphi = Math.cos(sp.eyeLat * D2R), eyY = Rh * Math.sin(sp.eyeLat * D2R);
+  function feats(yaw, lead) {
+    const ys = Math.sin(yaw * D2R), yc = Math.cos(yaw * D2R), sq = 1 - .45 * Math.abs(ys), bk = sp.beak;
+    const xb = (Rh + bk.gap) * yc * sq, lx = bk.len * yc * sq, by = bk.dy;
+    const prof = [[xb, by - bk.hh], [xb + lx, by + (bk.tip || 0)], [xb, by + bk.hh]];
+    const fy = Rh * .14, fw = Math.min(bk.hh * 1.2, Rh * .26), fl = Math.min(bk.len * .8, Rh * .42), front = [[fw, fy], [0, fy + fl], [-fw, fy]];
+    const w = Math.pow(clamp01(ys), 1.5);
+    const beak = prof.map((q, i) => [lerp(q[0], front[i][0], w), lerp(q[1], front[i][1], w)]);
+    const eyes = [sp.eyeLon, -sp.eyeLon].map(L => { const t = (yaw + L) * D2R; return { x:Rh * cphi * Math.cos(t) * sq + lead[0], y:eyY + lead[1], z:cphi * Math.sin(t) }; });
+    return { beak, back:ys < -.02, eyes, w };
+  }
+  const EYE = (() => { const e = feats(0, [0, 0]).eyes[0]; return [Ch[0] + e.x, Ch[1] + e.y]; })();
+  return {
+    key:sp.key, name:sp.name, short:sp.short, note:sp.note,
+    Ch, WS, EYE, HEAD_Y:Ch[1], pivot:sp.pivot,
+    build(g, gap = BG) {
+      g.innerHTML = '';
+      const cut = { stroke:gap, 'stroke-width':g2, 'stroke-linejoin':'round', 'paint-order':'stroke' };
+      const bcut = Object.assign({ fill:INK }, cut, { 'stroke-width':g2 * .8 });
+      const far = el('path', { d:WING, fill:FAR }, g);
+      const tail = sp.tailPart ? el('path', { d:sp.tailPart.d, fill:TEAL }, g) : null;
+      const legs = sp.legs ? el('path', { stroke:INK, 'stroke-width':sp.legs.w, 'stroke-linecap':'round', 'stroke-linejoin':'round', fill:'none' }, g) : null;
+      const headB = el('g', {}, g), beakB = el('path', bcut, headB); // the beak when it is behind the head
+      const bodyP = el('path', { fill:TEAL }, g);
+      const wing = el('path', Object.assign({ d:WING, fill:INK }, cut), g);
+      const headT = el('g', {}, g), beakF = el('path', bcut, headT);
+      const eyes = [0, 1].map(() => el('ellipse', { fill:INK }, headT));
+      return { far, tail, legs, body:bodyP, wing, headB, beakB, headT, beakF, eyes };
+    },
+    // s: wing, far, farOp, head (roll, deg, + beak down), yaw (deg), lead ([x,y] eye shift), hx, hy, blink (0..1), leg (0 out, 1 tucked), tail (deg, + lifts)
+    pose(Pt, s) {
+      const [wx, wy] = WS;
+      Pt.wing.setAttribute('transform', `rotate(${n2(s.wing)},${n2(wx)},${n2(wy)})`);
+      Pt.far.setAttribute('transform', `translate(3.4,-1.4) rotate(${n2(s.far)},${n2(wx)},${n2(wy)}) translate(${n2(wx)},${n2(wy)}) scale(.92) translate(${n2(-wx)},${n2(-wy)})`);
+      Pt.far.style.opacity = n2(s.farOp);
+      const h = [Ch[0] + s.hx, Ch[1] + s.hy];
+      Pt.body.setAttribute('d', body(h));
+      const ht = `translate(${n2(s.hx)},${n2(s.hy)}) rotate(${n2(s.head)},${Ch[0]},${Ch[1]})`;
+      Pt.headT.setAttribute('transform', ht); Pt.headB.setAttribute('transform', ht);
+      const Fh = feats(s.yaw || 0, s.lead || [0, 0]);
+      const bd = 'M' + Fh.beak.map(q => P([Ch[0] + q[0], Ch[1] + q[1]])).join('L') + 'Z';
+      Pt.beakF.setAttribute('d', Fh.back ? 'M0,0' : bd); Pt.beakB.setAttribute('d', Fh.back ? bd : 'M0,0');
+      Pt.beakF.setAttribute('stroke-width', n2(g2 * .8 * (1 - .6 * Fh.w))); // a thinner cut when the beak sits on the face
+      Fh.eyes.forEach((e, i) => {
+        const E = Pt.eyes[i], vis = clamp01(e.z / .3);
+        E.setAttribute('cx', n2(Ch[0] + e.x)); E.setAttribute('cy', n2(Ch[1] + e.y));
+        E.setAttribute('rx', n2(sp.eyeR * Math.sqrt(vis))); E.setAttribute('ry', n2(sp.eyeR * s.blink));
+        E.style.display = e.z > .02 ? '' : 'none';
+      });
+      if (Pt.tail) Pt.tail.setAttribute('transform', `rotate(${n2(s.tail || 0)},${sp.tailPart.pivot[0]},${sp.tailPart.pivot[1]})`);
+      if (Pt.legs) {
+        const L = sp.legs, k = s.leg;
+        let d = '';
+        L.hips.forEach((hp, i) => {
+          const ft = [lerp(L.feet[i][0], hp[0] - 1.8, k), lerp(L.feet[i][1], hp[1] + 1.6, k)];
+          d += `M${P(hp)}L${P(ft)}`;
+          if (L.toe) d += `l${n2(L.toe * (1 - k))},${n2(-.15 * L.toe * (1 - k))}`;
+        });
+        Pt.legs.setAttribute('d', d);
+        Pt.legs.style.opacity = k > .92 ? 0 : 1;
+      }
+    }
+  };
+}
+
+// A. Round 8, refined: the same proportions, cleaner joins.
+const A_HEAD = [5.4, -24.3], A_RH = 6.3, A_WS = pc(A_HEAD, A_RH + .95, 168);
+// B. Closer to L2: the logo's head, comma body and wedge wing (logo points scaled .36 about its seat).
+// Raised onto A's legs: shifted up 4.6 and left 3.5 so the feet stand under the body's weight.
+const B_DX = -3.5, B_DY = -4.2;
+const L2 = (x, y) => [n2((x - 72) * .36 + B_DX), n2((y - 119.6) * .36 + B_DY)];
+const B_WING = (() => {
+  const p = [[21.2, 118.26], [75.97, 61.31], [76.21, 61.06], [76.59, 61.01], [76.88, 61.19], [77.69, 61.69], [78.84, 63.0], [79.22, 63.43], [89.85, 75.43], [89.36, 93.81], [78.95, 105.76], [64.12, 122.79], [42.12, 119.49], [21.72, 119.48], [21.08, 119.48], [20.76, 118.72], [21.2, 118.26]].map(q => P(L2(...q)));
+  return `M${p[0]}L${p[1]}C${p[2]} ${p[3]} ${p[4]}C${p[5]} ${p[6]} ${p[7]}C${p[8]} ${p[9]} ${p[10]}C${p[11]} ${p[12]} ${p[13]}C${p[14]} ${p[15]} ${p[16]}Z`;
+})();
+// C. Songbird: slimmer, a small head, a long beak and a long tail of its own.
+const C_HEAD = [7.4, -25.6], C_RH = 5.0, C_WS = pc(C_HEAD, C_RH + 1.05, 158), C_WT = [-15.4, -11.2];
+const C_U = (() => { const d = dist(C_WS, C_WT); return [(C_WT[0] - C_WS[0]) / d, (C_WT[1] - C_WS[1]) / d]; })();
+const C_TAIL = (() => {
+  const n = [-C_U[1], C_U[0]].map(q => q * (C_U[0] < 0 ? -1 : 1)); // perpendicular, toward the belly
+  const top = add(C_WS, C_U, 10.5), tip = add(C_WT, C_U, 9), bot = add(add(top, n, 4.2), C_U, -1.2);
+  return { d:`M${P(top)}L${P(tip)}L${P(bot)}Z`, pivot:add(add(top, n, 2), C_U, -.5) };
+})();
+
+const VARIANTS = {
+  refined:makeBird({
+    key:'refined', name:'A', short:'Round 8, refined',
+    note:'Round 8, cleaned up. The wing now starts at the shoulder instead of inside the head, it is a little slimmer and fuller toward the front, the eye is a touch bigger, and the feet get small toes.',
+    head:A_HEAD, rh:A_RH, ws:A_WS, wt:[-19.4, -6.9], tau:.8, edge:[[.05, .36], [.5, .34]],
+    belly:{ c:[2.4, -13.1], r:8.8 }, bulge:9, breastK:.4, under:0,
+    eyeLon:68, eyeLat:-11, eyeR:1.42, beak:{ gap:1.2, len:5.0, hh:1.9, dy:.1 }, gap:1.1,
+    legs:{ w:1.35, hips:[[-.3, -5.4], [2.9, -5.7]], feet:[[-.9, -.7], [3.2, -.7]], toe:1.6 }, pivot:[0, -9]
+  }),
+  l2:makeBird({
+    key:'l2', name:'B', short:'Closer to L2',
+    note:'Your pick. Drawn from your L2 logo: the big round head, the comma body that ends in a point, the long wedge wing and the larger eye. It stands on the legs and small toes from A.',
+    head:[10.3 + B_DX, -23.0 + B_DY], rh:8.0, ws:L2(75.97, 61.31), wt:L2(21.2, 118.26), wingPath:B_WING, tail0:[-9.7 + B_DX, -.08 + B_DY],
+    front:{ a:5, k:9.6, end:L2(75.61, 119.03), endH:[10.2, -1.26] },
+    eyeLon:68, eyeLat:-16, eyeR:1.45, beak:{ gap:1.15, len:3.4, hh:1.55, dy:.1 }, gap:1.2,
+    legs:{ w:1.35, hips:[[-.8, -5.6], [2.4, -5.8]], feet:[[-1.4, -.7], [2.7, -.7]], toe:1.6 }, pivot:[3 + B_DX, -11 + B_DY]
+  }),
+  song:makeBird({
+    key:'song', name:'C', short:'Songbird',
+    note:'A slimmer songbird: a smaller head, a longer, finer beak, longer legs and a long tail of its own that lifts when it lands and when it crouches to fly.',
+    head:C_HEAD, rh:C_RH, ws:C_WS, wt:C_WT, tau:.62, edge:[[.06, .3], [.55, .26]],
+    belly:{ c:[1.6, -14.3], r:7.0 }, bulge:8, breastK:.42, under:0,
+    eyeLon:67, eyeLat:-11.5, eyeR:1.25, beak:{ gap:1.05, len:5.8, hh:1.3, dy:.2, tip:.3 }, gap:1.0,
+    legs:{ w:1.2, hips:[[.3, -7.6], [3.0, -7.8]], feet:[[-.2, -.6], [3.4, -.6]], toe:1.7 }, tailPart:C_TAIL, pivot:[1, -12]
+  })
+};
+
+
+/* ---------- Settings: Kees's values, all five head moves on ---------- */
+const SET = { speed:.85, mode:'ledge', eyes:'on', tilt:'on', crane:'on', back:'on', you:'on' };
+if (QS.has('mode')) SET.mode = QS.get('mode');
+const ON = k => SET[k] === 'on';
+let BIRD = VARIANTS.l2;
+const MODES = [
+  ['ledge', 'On the open picture', 'my pick', 'Like on a desktop: it stands on top of the open picture. The stack opens a ledge above that picture for it, and when you tap another picture it hops up or down to it. The same bird and the same idea on every screen.'],
+  ['label', 'Beside the label', '', 'Smaller, standing next to the open picture\'s name, as the marker for where you are (it replaces the teal dot). It hops along the names as you tap.'],
+  ['top', 'On top, watching', '', 'It lands on the first picture and stays there. It turns its head to whatever you tap and peeks down at it. The calmest of the three; it never flies after landing.']
+];
+
+/* ---------- The stack (units are about one screen pixel) ---------- */
+const SW = 320, GAPP = 6, H_OPEN = 178, H_NAR = 58, H_EQ = (H_OPEN + 3 * H_NAR) / 4, LAB = 19, LAB_C = 44, LEDGE = 56;
+const RADIUS = 10, DIP = 3.2, TOP_FEET = -60;
+let BIRD_SCALE = 1.2;
+const IMG = location.protocol === 'file:' ? 'img/' : '/files/';
+const PICS = [
+  [['r7-photo-1.jpg', 'Juvenile robin'], ['r7-photo-2.jpg', 'New York, Brooklyn Bridge'], ['r7-photo-3.jpg', 'Sagrada Familia, interior']],
+  [['r7-ai-1.jpg', 'Print Board'], ['r7-ai-2.jpg', 'ifc-sql'], ['r7-ai-3.jpg', 'Vasecreator']],
+  [['r7-web-1.jpg', 'L2. Photography'], ['r7-web-2.jpg', 'B&L Sprinkler Inspecties'], ['r7-web-3.jpg', 'Burnout Help']],
+  [['r7-about-1.jpg', 'Kees Leemeijer']]
+];
+const PIC_AR = { 'r7-about-1.jpg':640 / 450, 'r7-photo-1.jpg':640 / 427, 'r7-photo-2.jpg':640 / 427, 'r7-photo-3.jpg':640 / 960 };
+const FOCUS = { 'r7-photo-1.jpg':[.47, .62], 'r7-photo-2.jpg':[.63, .45], 'r7-photo-3.jpg':[.5, .5], 'r7-ai-1.jpg':[.3, .45], 'r7-ai-2.jpg':[.36, .55], 'r7-ai-3.jpg':[.62, .5], 'r7-web-1.jpg':[.47, .45], 'r7-web-2.jpg':[.3, .4], 'r7-web-3.jpg':[.33, .35], 'r7-about-1.jpg':[.52, .3] };
+function cover(im, src, x, y, w, h, z = 1) {
+  const ar = PIC_AR[src] || 1.6, [fx, fy] = FOCUS[src] || [.5, .5];
+  const iw = Math.max(w, h * ar) * z, ih = iw / ar;
+  const ix = clamp(x + w / 2 - fx * iw, x + w - iw, x), iy = clamp(y + h / 2 - fy * ih, y + h - ih, y);
+  im.setAttribute('x', n2(ix)); im.setAttribute('y', n2(iy)); im.setAttribute('width', n2(iw)); im.setAttribute('height', n2(ih));
+}
+const SLIDE = 4800, XFADE = .3, FLAP_HZ = 3;
+
+class Loader {
+  constructor(svg, kSvg) {
+    this.svg = svg;
+    this.blocks = DIRS.map((d, k) => ({ k, hS:S0(H_EQ), ledS:S0(0), labS:S0(LAB), top0:0, H:H_EQ, rise:0, dip:0, v:0, target:0, cur:0 }));
+    this.openK = -1; this.ready = false; this.intro = null; this.ptr = null; this.ptrMovedAt = 0; this.keySug = null; this.force = null; this.pickK = null;
+    this.sug = { k:null, since:0 }; this.ptrClearAt = null; this.virtUntil = -1;
+    this.bird = {
+      x:0, y:0, vx:0, vy:0, k:null, fl:null, crouch:null, face:1, faceS:S0(1), landT:-1e9,
+      pitchS:S0(), headS:S0(), hxS:S0(), hyS:S0(), wingS:S0(), farS:S0(), yawS:S0(), leadX:S0(), leadY:S0(), yawLast:0, glanceT:-1e9, youT:null, att:S0(), flapS:S0(), legS:S0(), tailS:S0(),
+      blinkAt:1500, blinkN:0, lookAt:0, lookT:0, backUntil:0, ruffleAt:9000, ruffleT:-1e9, phase:0, behindT:null, sniffT:-1e9
+    };
+    const defs = el('defs', {}, svg);
+    const duo = el('filter', { id:'duo', 'color-interpolation-filters':'sRGB' }, defs);
+    el('feColorMatrix', { type:'matrix', values:'.3 .55 .15 0 0 .3 .55 .15 0 0 .3 .55 .15 0 0 0 0 0 1 0' }, duo);
+    const ct = el('feComponentTransfer', {}, duo);
+    el('feFuncR', { type:'table', tableValues:'.353 .922' }, ct); el('feFuncG', { type:'table', tableValues:'.333 .898' }, ct); el('feFuncB', { type:'table', tableValues:'.298 .851' }, ct);
+    this.blocks.forEach(b => {
+      const g = b.g = el('g', { 'data-k':b.k }, svg);
+      b.mv = el('g', {}, g);
+      b.face = el('path', { class:'face' }, b.mv);
+      const cp = el('clipPath', { id:'pic' + b.k }, defs); b.clip = el('path', {}, cp);
+      b.duoG = el('g', { 'clip-path':`url(#pic${b.k})` }, b.mv);
+      b.duo = el('image', { href:IMG + PICS[b.k][0][0], preserveAspectRatio:'none', filter:'url(#duo)' }, b.duoG);
+      b.picG = el('g', { 'clip-path':`url(#pic${b.k})` }, b.mv);
+      b.pics = PICS[b.k].map(([src]) => el('image', { href:IMG + src, preserveAspectRatio:'none' }, b.picG));
+      b.lab = el('g', { 'pointer-events':'none' }, b.mv);
+      b.labN = el('text', { class:'labn', x:2, y:0 }, b.lab); b.labN.textContent = DIRS[b.k].one;
+      b.labO = el('g', {}, b.lab);
+      b.dot = el('circle', { class:'dotsel', cx:4, cy:-4.5, r:3 }, b.labO);
+      b.labOt = el('text', { class:'labo', x:12, y:0 }, b.labO); b.labOt.textContent = DIRS[b.k].one;
+      b.cap = el('text', { class:'cap', x:12, y:0 }, b.labO);
+      b.slideT0 = 0; b.capIdx = -1;
+    });
+    const B = this.bird;
+    B.wrap = el('g', { style:'pointer-events:none;opacity:0' }, svg);
+    B.pos = el('g', {}, B.wrap); B.sq = el('g', {}, B.pos); B.pitch = el('g', {}, B.sq);
+    B.parts = BIRD.build(B.pitch);
+    kSvg.innerHTML = '';
+    el('rect', { width:13.44, height:61.46, rx:3.66, fill:'#ddd6c8' }, kSvg);
+    const bar = el('rect', { width:13.44, height:61.46, rx:3.66, fill:INK, style:'transform-box:fill-box;transform-origin:50% 100%' }, kSvg);
+    const arm = el('path', { d:K_ARM, fill:INK, style:'transform-box:fill-box;transform-origin:0 50%' }, kSvg);
+    this.kp = { bar, arm };
+    this.layout(0, true);
+  }
+  setMode(m) {
+    SET.mode = m; BIRD_SCALE = m === 'label' ? .8 : 1.2;
+    const B = this.bird;
+    if (this.ready) {
+      // Move the bird to its place for the new mode at once.
+      B.fl = null; B.crouch = null; B.k = m === 'top' ? 0 : Math.max(0, this.openK); B.landT = -1e9;
+      B.face = m === 'label' ? 1 : -1; B.faceS = S0(B.face); B.legS = S0(0); B.wingS = S0(0);
+    }
+  }
+  measure() { this.blocks.forEach(b => { b.labW = b.labOt.getBBox().width || 80; }); }
+  hasBird(b) {
+    const B = this.bird, here = B.k === b.k || (B.fl && B.fl.k === b.k) || (B.crouch && B.k === b.k);
+    if (SET.mode === 'ledge') return here || (b.k === this.openK && !this.ready);
+    if (SET.mode === 'top') return b.k === 0;
+    return false;
+  }
+  labelBird(b) { const B = this.bird; return SET.mode === 'label' && (B.k === b.k || (B.fl && B.fl.k === b.k)); }
+  layout(dt, snap) {
+    let y = 0;
+    this.blocks.forEach(b => {
+      const HT = this.openK < 0 ? H_EQ : b.k === this.openK ? H_OPEN : H_NAR;
+      const LT = this.hasBird(b) ? LEDGE : 0, BT = this.labelBird(b) ? LAB_C : LAB;
+      if (snap) { b.hS = S0(HT); b.ledS = S0(LT); b.labS = S0(BT); }
+      else { spring(b.hS, HT, 7.5, dt); spring(b.ledS, LT, 7.5, dt); spring(b.labS, BT, 7.5, dt); }
+      y += b.ledS.x; b.top0 = y; b.H = b.hS.x; y += b.H; b.lab0 = y; b.labH = b.labS.x; y += b.labH + GAPP;
+    });
+  }
+  openness(b) { return clamp01((b.H - H_NAR) / (H_OPEN - H_NAR)); }
+  top(b) { return b.top0 + b.dip; }
+  perch(b) {
+    if (SET.mode === 'top') { const b0 = this.blocks[0]; return [SW * .76, this.top(b0)]; }
+    if (SET.mode === 'label') return [13, b.lab0 + b.dip + b.labH - 5];
+    return [SW * .72, this.top(b)];
+  }
+  // In "watching" mode the bird looks at the picture you last tapped for a few seconds.
+  virtualPtr(now) {
+    if (SET.mode !== 'top' || now > this.virtUntil || this.openK < 0) return null;
+    const b = this.blocks[this.openK]; return { x:SW * .42, y:b.top0 + b.H * .5 };
+  }
+  drawBlock(b, now) {
+    const o = this.openness(b), H = b.H, y0 = b.top0, e = backOut(b.rise);
+    b.mv.setAttribute('transform', `translate(0,${n2(26 * (1 - e) + b.dip)})`);
+    b.mv.style.opacity = n2(clamp01(b.rise * 1.6));
+    b.face.setAttribute('d', rrect(0, y0, SW, H, RADIUS));
+    b.clip.setAttribute('d', rrect(0, y0, SW, H, RADIUS));
+    const fadeO = clamp01((o - .3) / .5);
+    b.picG.style.opacity = n2(fadeO);
+    b.picG.style.display = fadeO > 0 ? '' : 'none';
+    let ci = b.cur;
+    if (fadeO > 0) {
+      const n = b.pics.length, t = now - b.slideT0;
+      const i = (b.cur + Math.floor(t / SLIDE)) % n, f = (t % SLIDE) / SLIDE, nx = (i + 1) % n;
+      const xf = n > 1 ? easeSine((f - (1 - XFADE)) / XFADE) : 0;
+      b.pics.forEach((im, j) => {
+        let op = 0, life = 0;
+        if (j === i) { op = 1; life = f; } else if (j === nx && n > 1) { op = xf; life = 0; }
+        im.style.opacity = op;
+        if (op > 0) cover(im, PICS[b.k][j][0], 0, y0, SW, H, 1.06 - .06 * easeSine(life));
+        if (j === nx && n > 1) im.parentNode.appendChild(im);
+      });
+      ci = xf > .5 ? nx : i;
+      if (b.k === this.openK) b.shown = ci;
+    }
+    if (b.duoSrc !== b.cur) { b.duoSrc = b.cur; b.duo.setAttribute('href', IMG + PICS[b.k][b.cur][0]); }
+    cover(b.duo, PICS[b.k][b.cur][0], 0, y0, SW, H);
+    if (ci !== b.capIdx) { b.capIdx = ci; b.cap.textContent = PICS[b.k][ci][1]; }
+    // The name under each picture: muted when narrow; ink, a teal dot and the caption when open.
+    const lb = this.labelBird(b), base = b.lab0 + b.labH - 5;
+    b.lab.setAttribute('transform', `translate(0,${n2(base)})`);
+    b.labN.style.opacity = n2(1 - clamp01((o - .1) / .3));
+    b.labO.style.opacity = n2(clamp01((o - .5) / .4));
+    const k = clamp01((b.labH - LAB) / (LAB_C - LAB)); // 1 when the bird stands beside this name
+    b.dot.style.opacity = n2(1 - k);
+    const lx = lerp(12, 34, k);
+    b.labOt.setAttribute('x', n2(lx)); b.labOt.setAttribute('y', n2(lerp(0, -16, k)));
+    b.cap.setAttribute('x', n2(lerp(lx + b.labW + 8, 34, k))); b.cap.setAttribute('y', n2(lerp(0, 0, k)));
+    b.labN.setAttribute('x', 2);
+    b.g.style.visibility = b.rise > 0 ? 'visible' : 'hidden';
+  }
+  setOpen(k, now) {
+    if (k === this.openK) return;
+    if (this.openK >= 0) { const ob = this.blocks[this.openK]; if (ob.shown != null) ob.cur = ob.shown; }
+    this.openK = k;
+    this.blocks[k].slideT0 = now; this.blocks[k].capIdx = -1; this.blocks[k].shown = this.blocks[k].cur;
+    if (SET.mode === 'top' && this.ready) { this.virtUntil = now + 4200; this.ptrMovedAt = now; }
+  }
+  bandAt(q) { return this.blocks.find(b => q.y >= b.top0 - 2 && q.y <= b.lab0 + b.labH + GAPP / 2); }
+  onBirdPt(q) { const B = this.bird; return Math.hypot(q.x - (B.x + BIRD.Ch[0] * .65 * B.face), q.y - (B.y + BIRD.HEAD_Y * .7 * BIRD_SCALE / 1.3)) < 27 * BIRD_SCALE / 1.3; }
+  tap(q, now) {
+    if (!this.ready) return;
+    if (this.onBirdPt(q)) { this.ptr = q; this.ptrMovedAt = now; this.ptrClearAt = now + 3200; return; }
+    const b = this.bandAt(q); if (!b) return;
+    if (b.k === this.openK) { toast('Opens ' + DIRS[b.k].one + '. Next we design this moment.'); return; }
+    this.keySug = b.k;
+  }
+  startTrip(k, now) {
+    const B = this.bird, to = this.perch(this.blocks[k]);
+    if (Math.abs(to[0] - B.x) > 3) B.face = to[0] > B.x ? 1 : -1;
+    B.crouch = { t0:null, k };
+  }
+  launch(k, now, mode) {
+    const B = this.bird, fromK = B.k, re = mode === 're', intro = mode === 'intro';
+    if (fromK != null) { const ob = this.blocks[fromK]; ob.target = 0; ob.v -= 26; }
+    const to = this.perch(this.blocks[k]), dx = to[0] - B.x, dy = to[1] - B.y, d = Math.hypot(dx, dy);
+    const hop = !re && !intro && fromK != null && Math.abs(k - fromK) === 1;
+    const dur = (hop ? clamp(520 + d * 1.6, 600, 1400) : clamp(520 + d * 2.3, 800, 1800)) / SET.speed;
+    let apex = hop ? Math.min(26, 10 + d * .14) : Math.min(58, 22 + d * .22);
+    apex = Math.max(6, Math.min(apex, Math.min(B.y, to[1]) - TOP_FEET));
+    const K = 4 * apex + 1.4 * Math.max(0, -dy);
+    const m0 = re ? [B.vx * dur, B.vy * dur] : intro ? [dx * .5, -20] : [dx * .25, -K];
+    B.k = null; B.crouch = null;
+    B.fl = { p0:[B.x, B.y], k, t0:now, dur, hop, re:re || intro, m0, k1:K * .75 };
+    if (Math.abs(dx) > 3) B.face = dx > 0 ? 1 : -1;
+  }
+  land(k, now) {
+    const B = this.bird, b = this.blocks[k];
+    B.fl = null; B.k = k; B.landT = now; B.vx = B.vy = 0; b.v += 44; b.target = DIP;
+    B.lookAt = now + 2600 + rnd() * 2000;
+    if (SET.mode === 'label') B.face = 1;
+    if (this.openK < 0) this.setOpen(k, now);
+  }
+  think(now) {
+    const B = this.bird, s = this.keySug;
+    if (s !== this.sug.k) this.sug = { k:s, since:now };
+    if (s != null && this.openK >= 0) this.setOpen(s, now);
+    if (SET.mode === 'top') { this.keySug = null; return; }
+    if (s == null) return;
+    if (B.k != null && !B.crouch && s !== B.k) this.startTrip(s, now);
+    else if (B.fl && s !== B.fl.k && (now - B.fl.t0) / B.fl.dur < .8) this.launch(s, now, 're');
+  }
+  drawBird(now, dt) {
+    const B = this.bird, Pt = B.parts, p = this.ptr || this.virtualPtr(now);
+    let pitchT = 0, headT = 0, yawT = 0, youT = null, hxT = 0, hyT = 0, wingT = 0, legT = 0, tailT = 0, sx = 1, sy = 1, wingW = 10, pitchW = 6, flying = false;
+    // Attention: grows when the pointer moves near, fades slowly when it leaves.
+    const near = p && Math.abs(p.x - B.x) < 280 && p.y > B.y - 160;
+    spring(B.att, near ? 1 : 0, near ? 4.5 : 1.4, dt);
+    const att = clamp01(B.att.x);
+    if (B.crouch) {
+      [B.x, B.y] = this.perch(this.blocks[B.k]);
+      // Turn around first if needed, then crouch and go.
+      if (B.crouch.t0 == null && Math.abs(B.faceS.x - B.face) < .25) B.crouch.t0 = now;
+      const c = B.crouch.t0 == null ? 0 : easeSine((now - B.crouch.t0) / 260);
+      sy = 1 - .08 * c; sx = 1 + .04 * c; pitchT = 11 * c; wingT = 14 * c; wingW = 14; tailT = 9 * c;
+      if (B.crouch.t0 != null && now - B.crouch.t0 >= 260) this.launch(B.crouch.k, now);
+    }
+    if (B.fl) {
+      const f = B.fl, to = this.perch(this.blocks[f.k]);
+      const t = clamp01((now - f.t0) / f.dur);
+      const u = f.re ? t + t * t - t * t * t : easeSine(t);
+      const du = f.re ? 1 + 2 * t - 3 * t * t : Math.PI / 2 * Math.sin(Math.PI * t);
+      const m1 = [(to[0] - f.p0[0]) * .25, f.k1], m0 = f.m0;
+      const u2 = u * u, u3 = u2 * u;
+      const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+      const d00 = 6 * u2 - 6 * u, d10 = 3 * u2 - 4 * u + 1, d01 = -6 * u2 + 6 * u, d11 = 3 * u2 - 2 * u;
+      B.x = h00 * f.p0[0] + h10 * m0[0] + h01 * to[0] + h11 * m1[0];
+      B.y = h00 * f.p0[1] + h10 * m0[1] + h01 * to[1] + h11 * m1[1];
+      B.vx = (d00 * f.p0[0] + d10 * m0[0] + d01 * to[0] + d11 * m1[0]) * du / f.dur;
+      B.vy = (d00 * f.p0[1] + d10 * m0[1] + d01 * to[1] + d11 * m1[1]) * du / f.dur;
+      // Wingbeats in bursts with glides between, then a flare to land.
+      const ms = now - f.t0;
+      const flapOn = f.hop ? t < .32 : t < .72 && ms % 1000 < 640;
+      spring(B.flapS, flapOn ? 1 : 0, 9, dt);
+      B.phase += 2 * Math.PI * FLAP_HZ * dt;
+      const fa = clamp01(B.flapS.x), flare = easeSine((t - .8) / .2);
+      wingT = lerp(lerp(40, 48, fa) + 64 * fa * Math.sin(B.phase), 104, flare);
+      B.farT = lerp(lerp(54, 60, fa) + 56 * fa * Math.sin(B.phase - .55), 120, flare);
+      const climb = clamp(Math.atan2(B.vy, Math.abs(B.vx) + 1e-6) * 180 / Math.PI * .25, -9, 9);
+      pitchT = lerp(13 + climb, -12, flare); pitchW = 8; wingW = 34;
+      // The tail (songbird) trails a little flatter than the body and fans down for the flare.
+      tailT = lerp(-.45 * pitchT + 3, -10, flare);
+      legT = t > .12 && t < .8 ? 1 : 0;
+      if (t < .78 && Math.abs(B.vx) > .03) B.face = B.vx > 0 ? 1 : -1;
+      flying = true;
+      if (t >= 1) this.land(f.k, now);
+    } else if (B.k != null && !B.crouch) {
+      [B.x, B.y] = this.perch(this.blocks[B.k]);
+      const since = now - B.landT;
+      if (since < 380) { const q = since / 380, s = Math.sin(Math.PI * q) * (1 - q * .5); sy = 1 - .07 * s; sx = 1 + .035 * s; }
+      if (since < 300) tailT = 14; // the tail lifts as it lands, then settles on its spring
+      const hx = B.x + BIRD.Ch[0] * BIRD_SCALE * B.face, hy = B.y + BIRD.HEAD_Y * BIRD_SCALE;
+      const still = p ? now - this.ptrMovedAt : 0;
+      // The pointer resting on the bird itself.
+      const onBird = !!p && Math.hypot(p.x - (B.x + BIRD.Ch[0] * .65 * B.face), p.y - (B.y + BIRD.HEAD_Y * .7)) < 27;
+      // Turn the body only when the pointer stays behind; with "looks back", the head turns to it first.
+      let behind = false;
+      if (p && !onBird) {
+        const side = p.x > B.x + 8 ? 1 : p.x < B.x - 8 ? -1 : B.face;
+        if (side !== B.face) {
+          if (B.behindT == null) B.behindT = now;
+          const held = now - B.behindT;
+          behind = held > 140;
+          if (held > (ON('back') ? 1000 : 450)) { B.face = side; B.behindT = null; behind = false; }
+        } else B.behindT = null;
+      } else B.behindT = null;
+      // "Looks at you": rest the pointer on the bird and it turns its face to you, then tilts its head one way and the other.
+      if (ON('you') && onBird) { if (B.youT == null) B.youT = now; } else B.youT = null;
+      youT = B.youT != null && now - B.youT > 380 ? now - B.youT - 380 : null;
+      if (youT != null) {
+        yawT = 90;
+        const c = youT % 4200;
+        headT = c < 420 ? 0 : c < 1250 ? 15 : c < 2100 ? -11 : c < 3300 ? 4 : 0;
+      } else if (p && att > .02) {
+        // Look at the pointer with the head (over the shoulder when it is behind).
+        const lookBack = behind && ON('back'), sg = lookBack ? -1 : 1, dxs = (p.x - hx) * B.face;
+        const a = Math.atan2(p.y - hy, Math.max(10, sg * dxs)) * 180 / Math.PI;
+        if (lookBack) yawT = -180;
+        headT = sg * clamp(a * .6, -26, 28) * att;
+        const dd = Math.hypot(p.x - hx, p.y - hy);
+        if (still > 800) {
+          const k = easeSine((still - 800) / 500);
+          if (ON('tilt')) {
+            // A clear tilt with a little overshoot, a second look the other way, then a smaller tilt.
+            const c = (still - 800) % 5200;
+            headT += sg * (c < 1500 ? -20 : c < 2500 ? 9 : c < 4200 ? -13 : -4) * k;
+            hyT -= .9 * k; hxT += .6 * k;
+          } else { headT -= sg * 11 * k; hyT -= .7 * k; hxT += .5 * k; }
+        }
+        // Craning: a pointer held above the bird makes it stretch up for a better look.
+        if (ON('crane') && !lookBack && p.y < hy - 12 && Math.abs(p.x - hx) < 120 && still > 300) {
+          const k = easeSine((still - 300) / 650);
+          hyT -= 3.2 * k; hxT += .9 * k; headT -= 6 * k;
+        }
+        // Close and still: two small lean-in bobs for a closer look.
+        if (still > 700 && dd < 70 && !lookBack) {
+          if (now - B.sniffT > 2600) B.sniffT = now;
+          const st = now - B.sniffT;
+          if (st < 880) { const bob = Math.max(0, Math.sin(st / 220 * Math.PI)); hxT += 2.2 * bob; pitchT += 8 * bob; }
+        }
+      } else {
+        // Nothing to watch: look around now and then, sometimes back over the shoulder, sometimes at you.
+        if (now > B.lookAt) {
+          B.lookAt = now + 2400 + rnd() * 2600;
+          const r = rnd();
+          if (r < .2) { B.backUntil = now + 1400; B.lookT = 0; }
+          else if (ON('you') && r < .34) { B.glanceT = now; B.lookT = 0; }
+          else B.lookT = [-12, -5, 7, 14, 0][Math.floor(rnd() * 5)];
+        }
+        headT = B.lookT;
+        if (now < B.backUntil) yawT = -180;
+        const gt = now - B.glanceT;
+        if (gt >= 0 && gt < 2000) { yawT = 90; headT = gt > 520 && gt < 1350 ? 13 : 0; }
+      }
+      // Just landed: peek down at the block it chose.
+      if (since > 420 && since < 1650 && youT == null && !(p && att > .5 && still < 800)) { pitchT += 13; headT = lerp(headT, 24, .85); hxT += .6; yawT = 0; }
+      // Thinking about going: lean a little toward it.
+      if (this.sug.k != null && this.sug.k !== B.k) pitchT += 6;
+      // Rarely: settle the wing (and flick the tail).
+      if (now > B.ruffleAt) { B.ruffleAt = now + 9000 + rnd() * 6000; B.ruffleT = now; }
+      if (now - B.ruffleT < 380) { wingT = 11; wingW = 16; tailT = 8; }
+      // A perched tail stays level while the body pitches.
+      tailT -= .5 * B.pitchS.x;
+      sy *= 1 + .012 * Math.sin(now / 3200 * Math.PI * 2);
+    }
+    spring(B.pitchS, pitchT, pitchW, dt);
+    // With "tilts" on, the head roll overshoots a little, which reads as playful; otherwise it eases in and out.
+    if (ON('tilt')) spring2(B.headS, headT, 7.5, .55, dt); else spring(B.headS, headT, 6.5, dt);
+    spring(B.yawS, yawT, 8.5, dt);
+    spring(B.hxS, hxT, 9, dt); spring(B.hyS, hyT, 9, dt);
+    spring(B.wingS, wingT, wingW, dt);
+    spring(B.farS, flying ? B.farT : wingT, wingW, dt);
+    spring(B.legS, legT, 12, dt);
+    spring(B.faceS, B.face, 11, dt);
+    spring(B.tailS, tailT, 10, dt);
+    // The eyes lead: they move toward where the head is going (and toward the pointer), and settle as the head arrives.
+    let lx = 0, ly = 0;
+    if (ON('eyes')) {
+      lx = clamp(-(yawT - B.yawS.x) * .014, -1, 1); ly = clamp((headT - B.headS.x) * .05, -.9, .9);
+      if (p && att > .02 && youT == null) {
+        const dx = (p.x - (B.x + BIRD.Ch[0] * BIRD_SCALE * B.face)) * B.face, dy = p.y - (B.y + BIRD.HEAD_Y * BIRD_SCALE), dl = Math.hypot(dx, dy) || 1;
+        lx += .45 * att * dx / dl * (Math.cos(B.yawS.x * D2R) < 0 ? -1 : 1); ly += .45 * att * dy / dl;
+      }
+      // A big head turn gets a blink, as animals do.
+      if (Math.abs(yawT - B.yawLast) > 60 && now - B.blinkAt > 500) { B.blinkAt = now + 40; B.blinkN = 0; }
+    }
+    B.yawLast = yawT;
+    spring(B.leadX, lx, 20, dt); spring(B.leadY, ly, 20, dt);
+    // Blink now and then, sometimes twice.
+    if (now > B.blinkAt + 130) { if (B.blinkN > 0) { B.blinkN--; B.blinkAt = now + 120; } else { B.blinkAt = now + 2600 + rnd() * 3200; B.blinkN = rnd() < .2 ? 1 : 0; } }
+    const bt = (now - B.blinkAt) / 130, blink = bt >= 0 && bt < 1 ? 1 - .88 * Math.sin(Math.PI * bt) : 1;
+    BIRD.pose(Pt, { wing:B.wingS.x, far:B.farS.x, farOp:clamp01((B.farS.x - 14) / 22), head:B.headS.x, yaw:B.yawS.x, lead:[B.leadX.x, B.leadY.x], hx:B.hxS.x, hy:B.hyS.x, blink, leg:clamp01(B.legS.x), tail:B.tailS.x });
+    const fv = Math.abs(B.faceS.x) < .06 ? .06 * Math.sign(B.faceS.x || 1) : B.faceS.x;
+    B.pos.setAttribute('transform', `translate(${n2(B.x)},${n2(B.y)}) scale(${n2(fv * BIRD_SCALE)},${BIRD_SCALE})`);
+    B.sq.setAttribute('transform', `scale(${sx.toFixed(3)},${sy.toFixed(3)})`);
+    B.pitch.setAttribute('transform', `rotate(${n2(B.pitchS.x)},${BIRD.pivot[0]},${BIRD.pivot[1]})`);
+  }
+  setPre(on) { document.getElementById('screen').classList.toggle('pre', on); }
+  play(now) {
+    this.ready = false; this.openK = -1; this.keySug = null; this.ptr = null;
+    Object.assign(this.bird, { k:null, fl:null, crouch:null }); this.bird.wrap.style.opacity = 0;
+    this.blocks.forEach(b => { Object.assign(b, { rise:0, dip:0, v:0, target:0, cur:0, shown:null }); });
+    this.layout(0, true);
+    this.kp.bar.style.transform = 'scaleY(0)'; this.kp.arm.style.opacity = 0;
+    this.setPre(true);
+    this.intro = now;
+  }
+  step(now, dt) {
+    if (this.ptrClearAt != null && now > this.ptrClearAt && !this.down) { this.ptr = null; this.ptrClearAt = null; }
+    if (this.intro != null) {
+      const t = now - this.intro, p = this.kp;
+      const bt = clamp01(t / 900), be = bt < .5 ? 4 * bt * bt * bt : 1 - Math.pow(-2 * bt + 2, 3) / 2;
+      p.bar.style.transform = `scaleY(${be.toFixed(4)})`;
+      const at = clamp01((t - 950) / 450), ae = 1 - Math.pow(1 - at, 3);
+      p.arm.style.opacity = ae; p.arm.style.transform = `translateX(${(-10 * (1 - ae)).toFixed(2)}px) scaleX(${(.55 + .45 * ae).toFixed(3)})`;
+      if (t > 1300) this.setPre(false);
+      this.blocks.forEach(b => { b.rise = clamp01((t - 1450 - b.k * 160) / 900); });
+      if (t > 2700 && !this.ready) {
+        this.ready = true; this.bird.wrap.style.opacity = 1;
+        const B = this.bird;
+        B.x = SW + 50; B.y = -56; B.face = -1; B.faceS = S0(-1); B.flapS = S0(1); B.legS = S0(1); B.wingS = S0(40);
+        this.launch(0, now, 'intro');
+      }
+      if (t > 3200) this.intro = null;
+    }
+    this.layout(dt);
+    this.blocks.forEach(b => { const a = -140 * (b.dip - b.target) - 17 * b.v; b.v += a * dt; b.dip += b.v * dt; this.drawBlock(b, now); });
+    if (this.ready) { this.think(now); this.drawBird(now, dt); }
+  }
+}
+
+/* ---------- Page ---------- */
+let toastT = null;
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+const svg = document.getElementById('art');
+let LIVE = null;
+function toArt(e) {
+  const m = svg.getScreenCTM(); if (!m) return null;
+  const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  return { x:pt.x, y:pt.y };
+}
+function setPtr(q, now) {
+  const o = LIVE.ptr;
+  if (!q) { LIVE.ptr = null; return; }
+  if (!o || Math.hypot(q.x - o.x, q.y - o.y) > 1.5) LIVE.ptrMovedAt = now;
+  LIVE.ptr = q;
+}
+// Touch-like input: the pointer only exists while pressed, and a short press is a tap.
+svg.addEventListener('pointerdown', e => { if (!LIVE) return; const q = toArt(e); LIVE.down = { t:NOW, q, moved:false }; setPtr(q, NOW); LIVE.ptrClearAt = null; });
+svg.addEventListener('pointermove', e => { if (!LIVE || !LIVE.down) return; const q = toArt(e); if (Math.hypot(q.x - LIVE.down.q.x, q.y - LIVE.down.q.y) > 8) LIVE.down.moved = true; setPtr(q, NOW); });
+window.addEventListener('pointerup', () => {
+  if (!LIVE || !LIVE.down) return; const d = LIVE.down; LIVE.down = null;
+  LIVE.ptrClearAt = NOW + 500;
+  if (!d.moved && NOW - d.t < 400) LIVE.tap(d.q, NOW);
+});
+document.getElementById('replay').addEventListener('click', () => LIVE.play(NOW));
+
+function drawOpts() {
+  const host = document.getElementById('opts');
+  MODES.forEach(([k, t, tag, d]) => {
+    const b = document.createElement('button'); b.className = 'opt' + (SET.mode === k ? ' on' : '');
+    b.innerHTML = `<b>${t}${tag ? `<em>${tag}</em>` : ''}</b><span>${d}</span>`;
+    host.appendChild(b);
+    b.addEventListener('click', () => {
+      LIVE.setMode(k); host.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b));
+      if (window.brainstorm) window.brainstorm.send({ type:'phone', choice:'phone-' + k, mode:k });
+    });
+  });
+}
+
+let NOW = 0, last = 0;
+function frame(now) { const dt = Math.min(.04, (now - last) / 1000); last = now; NOW = now; LIVE.step(now, dt); requestAnimationFrame(frame); }
+document.fonts.ready.then(() => {
+  drawOpts();
+  LIVE = new Loader(svg, document.getElementById('klogo'));
+  LIVE.setMode(SET.mode);
+  LIVE.measure();
+  if (QS.has('sim')) {
+    // Fake clock: ?sim=<ms>. Taps: &taps=<ms>:<x>:<y>. Holds: &hold=<ms>:<x>:<y>:<dur>.
+    const sim = +QS.get('sim');
+    const taps = (QS.get('taps') || '').split(',').filter(Boolean).map(s => s.split(':').map(Number));
+    const holds = (QS.get('hold') || '').split(',').filter(Boolean).map(s => s.split(':').map(Number));
+    document.head.insertAdjacentHTML('beforeend', '<style>.fade,.toast{transition:none!important}</style>');
+    LIVE.play(0);
+    for (let t = 0; t <= sim; t += 16) {
+      NOW = t;
+      taps.forEach(([ms, x, y]) => { if (ms > t - 16 && ms <= t) { setPtr({ x, y }, t); LIVE.ptrClearAt = t + 500; LIVE.tap({ x, y }, t); } });
+      holds.forEach(([ms, x, y, dur]) => { if (ms > t - 16 && ms <= t) { setPtr({ x, y }, t); LIVE.ptrClearAt = t + dur; } });
+      LIVE.step(t, .016);
+    }
+  } else {
+    last = performance.now(); NOW = last;
+    LIVE.play(NOW);
+    requestAnimationFrame(frame);
+  }
+});
+</script>
+</body>
+</html>

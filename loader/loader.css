@@ -1,0 +1,84 @@
+/* The homepage loader (loader.js). Everything is scoped under .kl-loader, the bird's layer
+   .kl-birds, and .kl-l (the path's letters while the bird walks on them). */
+.kl-loader, .kl-birds {
+  --kl-bg:#F2EEE5; --kl-ink:#1f2328; --kl-mute:#76736c; --kl-line:#ddd6c8; --kl-card:#fbf9f4;
+  --kl-teal:#0E8192; --kl-blk:#E7E0D2; --kl-label:#8a867d;
+}
+.kl-loader {
+  position:fixed; inset:0; z-index:1000; display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:28px 16px 20px; overflow:hidden; background:var(--kl-bg); color:var(--kl-ink);
+  font-family:Nunito, system-ui, sans-serif; -webkit-font-smoothing:antialiased; outline:none;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+}
+.kl-loader *, .kl-loader *::before, .kl-loader *::after { box-sizing:border-box; }
+.kl-loader.kl-moving { background:transparent; pointer-events:none; }
+.kl-backdrop { position:absolute; inset:0; z-index:-1; background:var(--kl-bg); pointer-events:none; }
+.kl-loader.kl-going .kl-choice { cursor:default; }
+
+/* The K, the kicker and the question */
+.kl-top { flex:none; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.kl-k { display:block; width:38px; height:45px; margin-bottom:12px; overflow:visible; transform-origin:0 0; }
+.kl-k-bg { fill:var(--kl-line); }
+.kl-k-bar, .kl-k-arm { fill:var(--kl-ink); transform-box:fill-box; }
+.kl-k-bar { transform-origin:50% 100%; }
+.kl-k-arm { transform-origin:0 50%; }
+.kl-kick { margin:0 0 4px; font-size:9.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--kl-teal); }
+.kl-q { margin:0; font-size:24px; font-weight:800; line-height:1.15; color:var(--kl-ink); }
+
+/* The row (or the stack): the drawing, with the real buttons on top of it */
+.kl-stage { position:relative; flex:1; min-height:0; width:100%; }
+.kl-art { position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; pointer-events:none; }
+.kl-face { fill:var(--kl-blk); }
+.kl-choices { position:absolute; inset:0; pointer-events:none; }
+.kl-ready .kl-choices { pointer-events:auto; }
+.kl-moving .kl-choices { pointer-events:none; }
+.kl-choice {
+  position:absolute; left:0; top:0; margin:0; padding:0; border:0; border-radius:10px; background:none;
+  font:inherit; color:inherit; text-align:left; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent;
+}
+/* Focus always sits on the open block, which is its own focus mark (wide, in color, the teal dot). */
+.kl-choice:focus-visible { outline:none; }
+.kl-n, .kl-o { position:absolute; left:0; top:0; pointer-events:none; transform-origin:0 0; }
+.kl-n { font-size:13px; font-weight:700; line-height:1.2; color:var(--kl-label); text-wrap:balance; }
+.kl-n-t { display:inline; }
+.kl-o { padding-left:13px; font-size:15px; font-weight:800; line-height:1.2; color:var(--kl-ink); white-space:nowrap; }
+.kl-dot { position:absolute; left:0; top:8px; width:7px; height:7px; border-radius:50%; background:var(--kl-teal); }
+.kl-cap { display:block; margin-top:3px; overflow:hidden; text-overflow:ellipsis; font-size:12px; font-weight:600; line-height:1.2; color:var(--kl-label); }
+
+/* Skip and the key hint */
+.kl-under { flex:none; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.kl-skip {
+  margin:-6px -10px; padding:6px 10px; border:0; border-radius:6px; background:none; cursor:pointer;
+  font:inherit; font-size:9.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--kl-mute);
+}
+.kl-skip:hover { color:var(--kl-teal); }
+.kl-skip:focus-visible { outline:2px solid var(--kl-teal); outline-offset:2px; }
+.kl-keys { margin:0; font-size:10.5px; color:var(--kl-mute); }
+.kl-keys kbd { font:inherit; font-size:9.5px; font-weight:700; padding:1px 5px; border:1px solid var(--kl-line); border-radius:4px; background:var(--kl-card); color:#55534e; }
+@media (hover:none) { .kl-keys { display:none; } }
+
+/* Phones: the stack (5.6) */
+.kl-loader.kl-stack { padding:34px 20px 16px; }
+.kl-stack .kl-k { width:30px; height:36px; margin-bottom:10px; }
+.kl-stack .kl-kick { margin-bottom:3px; font-size:9px; }
+.kl-stack .kl-q { font-size:22px; }
+.kl-stack .kl-stage { margin-top:6px; }
+.kl-stack .kl-keys { display:none; }
+.kl-stack .kl-under { padding-top:4px; }
+.kl-stack .kl-skip { padding:12px 16px; margin:-12px -16px; }
+.kl-stack .kl-n { font-size:12px; white-space:nowrap; }
+.kl-stack .kl-o { display:flex; align-items:baseline; padding-left:12px; font-size:13.5px; }
+.kl-stack .kl-dot { left:1px; top:6px; width:6px; height:6px; }
+.kl-stack .kl-o-t { flex:none; }
+.kl-stack .kl-cap { display:block; flex:0 1 auto; min-width:0; margin:0 0 0 8px; white-space:nowrap; font-size:11px; }
+@media (max-height:620px) { .kl-loader.kl-stack { padding-top:20px; } }
+
+/* The move into the homepage */
+.kl-clone { position:absolute; left:0; top:0; overflow:hidden; pointer-events:none; }
+.kl-clone img { position:absolute; display:block; max-width:none; }
+
+/* The bird after the pick: above the page, never in the way of clicks */
+.kl-birds { position:fixed; left:0; top:0; width:100vw; height:100vh; overflow:visible; pointer-events:none; z-index:1001; }
+.kl-l { display:inline-block; }
+
+.kl-sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
