@@ -28,7 +28,7 @@ styles of it, 3, labels from dots; "implement".
 
 Goals
 - At rest the pictures run to the menu button's left edge, 62 px from the right edge (now 224 px).
-  The rail keeps only a dot per item, down the button's middle, and a teal dash where you are.
+  The rail keeps only a dot per item, 34 px from the edge, and a teal dash where you are.
 - Pointing at the rail or the menu button opens it: the pictures make room and the labels unroll.
 - Every item the column has today stays reachable, by pointer, touch, keys and screen reader.
 
@@ -58,10 +58,10 @@ Anti-goals (a failure even if it works)
 ## 4. The design
 
 **At rest.** `--right` goes from 224 px to 62 px on desktop: the pictures end at the menu button's
-left edge. The rail shows a 4 px grey dot per item, its centre on the button's centre line (43 px
-from the edge), on the rows the pills sit on today (32 px tall, 40 px apart). Kees, after the first
+left edge. The rail shows a 4 px grey dot per item, its centre 34 px from the window's edge, on the rows the pills sit on today (32 px tall, 40 px apart). Kees, after the first
 build: "proportionally it feels a bit crampt, is it possible to align it with the menu?" (the
-first build had the dots at the edge, 24 px in, and the pictures at 52 px). The current item
+first build had the dots at the edge, 24 px in, and the pictures at 52 px). The dots then ran down
+the button's centre line (43 px), "a bit to far"; of 30, 34 and 38 px Kees picked 34. The current item
 shows a teal dash (14 x 2 px) in place of its dot. Actions (Next items, and on Home "What do you
 want to see next?") show a ring instead of a dot. The group labels (Explore, Themes, Projects,
 Next) are hidden.
