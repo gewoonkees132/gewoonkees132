@@ -7,7 +7,8 @@
 
 import { ease2 } from './trail.js';
 
-export const REST = 52, OPEN = 224, ZONE = 236;   // the pictures' right edge at rest and open; the open rail's strip
+// The pictures' right edge at rest (the menu button's left edge) and open; the open rail's strip.
+export const REST = 62, OPEN = 240, ZONE = 252;
 export const OPEN_AFTER = 120, CLOSE_AFTER = 500;  // the history trail's hover delays
 const W_HOVER = 9 / 1.3, W_MOVE = 9;               // the trail's speeds: opening on hover, the dash's slide (1 s)
 const LAG = 0.035;                                 // each item unrolls this much later than the one above it

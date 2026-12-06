@@ -1,7 +1,8 @@
 /* The homepage: the look of draft/index.html (spec section 6), in the CV's cool grays (round 10). */
 :root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#ffffff; --accent:#0E8192; --gap:10px;
-        --top:72px; --right:52px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); --soft:cubic-bezier(.65,0,.35,1); }
-/* --right is the pictures' right edge at rest: the Explore rail's dots (home/rail.js widens it to 224 px as the rail opens). */
+        --top:72px; --right:62px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); --soft:cubic-bezier(.65,0,.35,1); }
+/* --right is the pictures' right edge at rest: the menu button's left edge, the Explore rail's dots under its middle
+   (home/rail.js widens it to 240 px as the rail opens). */
 * { box-sizing:border-box; margin:0; padding:0; }
 [hidden] { display:none !important; }
 html, body { height:100%; overflow:hidden; color:var(--ink); font-family:"Nunito", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -50,7 +51,8 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 @property --hc { syntax:'<color>'; inherits:false; initial-value:#586069; }
 .rail-mark { display:none; }
 @media (min-width: 761px) {
-  .toggles { --o:0; padding:2px 0 8px; pointer-events:none; }
+  /* The dots run down the menu button's middle: 24 px margin + half the 38 px button - half a dot. */
+  .toggles { --o:0; right:calc(var(--left) + 17px); padding:2px 0 8px; pointer-events:none; }
   .toggles.live .pill { pointer-events:auto; }
   .toggles .tg-label { margin:0 22px 2px 0; opacity:clamp(0, calc((var(--o) - .45) / .55), 1); }
   .toggles .pill { --e:0; --t:0; --hc:#586069; position:relative; height:32px; line-height:32px; padding:0 22px 0 0; border:0; border-radius:0; background:none; box-shadow:none;

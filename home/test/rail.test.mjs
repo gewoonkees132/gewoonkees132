@@ -4,9 +4,9 @@ import { REST, OPEN, ZONE, OPEN_AFTER, CLOSE_AFTER, unrolled, labelAlpha, edge, 
 
 const box = { width: 1440, top: 72, bottom: 840 };
 
-test('the pictures run to the dots at rest and make room for the open rail', () => {
-  assert.equal(REST, 52); assert.equal(OPEN, 224);
-  assert.equal(edge(0), REST); assert.equal(edge(1), OPEN); assert.equal(edge(0.5), 138);
+test('the pictures run to the menu button\'s left edge at rest and make room for the open rail', () => {
+  assert.equal(REST, 62); assert.equal(OPEN, 240);
+  assert.equal(edge(0), REST); assert.equal(edge(1), OPEN); assert.equal(edge(0.5), 151);
 });
 
 test('the trail\'s delays: open 120 ms after the pointer arrives, close 500 ms after it leaves', () => {
@@ -33,11 +33,11 @@ test('a label fades in as it unrolls, and is whole before it has fully unrolled'
   assert.ok(labelAlpha(0.4) > 0 && labelAlpha(0.4) < 1);
 });
 
-test('the rail\'s strip: the right 52 px at rest, 236 px open, between the bars only', () => {
-  assert.equal(ZONE, 236);
-  assert.ok(onRail(1440 - 52, 300, 0, box)); assert.ok(onRail(1439, 300, 0, box));
-  assert.ok(!onRail(1440 - 53, 300, 0, box), 'the pictures are not the rail');
-  assert.ok(onRail(1440 - 236, 300, 1, box)); assert.ok(!onRail(1440 - 237, 300, 1, box));
+test('the rail\'s strip: the right 62 px at rest, 252 px open, between the bars only', () => {
+  assert.equal(ZONE, 252);
+  assert.ok(onRail(1440 - 62, 300, 0, box)); assert.ok(onRail(1439, 300, 0, box));
+  assert.ok(!onRail(1440 - 63, 300, 0, box), 'the pictures are not the rail');
+  assert.ok(onRail(1440 - 252, 300, 1, box)); assert.ok(!onRail(1440 - 253, 300, 1, box));
   assert.ok(onRail(1430, 60, 0, box)); assert.ok(!onRail(1430, 59, 0, box), 'the top bar');
   assert.ok(onRail(1430, 848, 0, box)); assert.ok(!onRail(1430, 849, 0, box), 'the history trail\'s bar');
 });

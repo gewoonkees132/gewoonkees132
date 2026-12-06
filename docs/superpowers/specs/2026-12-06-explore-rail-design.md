@@ -27,8 +27,8 @@ styles of it, 3, labels from dots; "implement".
 ## 2. Goals, non-goals, anti-goals
 
 Goals
-- At rest the pictures run to 52 px from the right edge (now 224 px). The rail keeps only a dot
-  per item and a teal dash where you are.
+- At rest the pictures run to the menu button's left edge, 62 px from the right edge (now 224 px).
+  The rail keeps only a dot per item, down the button's middle, and a teal dash where you are.
 - Pointing at the rail or the menu button opens it: the pictures make room and the labels unroll.
 - Every item the column has today stays reachable, by pointer, touch, keys and screen reader.
 
@@ -57,15 +57,18 @@ Anti-goals (a failure even if it works)
 
 ## 4. The design
 
-**At rest.** `--right` goes from 224 px to 52 px on desktop. The rail shows a 4 px grey dot per
-item, right-aligned 24 px from the edge, on the rows the pills sit on today (32 px tall, 40 px
-apart). The current item shows a teal dash (14 x 2 px) in place of its dot. Actions (Next items,
-and on Home "What do you want to see next?") show a ring instead of a dot. The group labels
-(Explore, Themes, Projects, Next) are hidden.
+**At rest.** `--right` goes from 224 px to 62 px on desktop: the pictures end at the menu button's
+left edge. The rail shows a 4 px grey dot per item, its centre on the button's centre line (43 px
+from the edge), on the rows the pills sit on today (32 px tall, 40 px apart). Kees, after the first
+build: "proportionally it feels a bit crampt, is it possible to align it with the menu?" (the
+first build had the dots at the edge, 24 px in, and the pictures at 52 px). The current item
+shows a teal dash (14 x 2 px) in place of its dot. Actions (Next items, and on Home "What do you
+want to see next?") show a ring instead of a dot. The group labels (Explore, Themes, Projects,
+Next) are hidden.
 
-**Opening.** 120 ms after the pointer enters the rail's strip (the right 52 px, between the top
+**Opening.** 120 ms after the pointer enters the rail's strip (the right 62 px, between the top
 bar and the bottom bar) or the menu button, the rail opens; 500 ms after it leaves the open rail
-(the right 236 px), it closes. Opening moves the pictures' right edge from 52 px to 224 px and
+(the right 252 px), it closes. Opening moves the pictures' right edge from 62 px to 240 px and
 unrolls each label leftward from its dot (clipped from the right, fading in), top to bottom with
 the mockup's stagger. The motion is the trail's `ease2`, at the trail's hover speed.
 
