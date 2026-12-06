@@ -298,7 +298,7 @@ async function start() {
   const first = SIM || isFirstVisit(hash0, storage());
   // The rail first, so it sees the first render. Without it the column stays dots, the app works on.
   try {
-    rail = mountRail({ nav: $('toggles'), button: $('menu'), stage: $('stage'), blocked: () => loaderOpen() || isLightboxOpen() || !!(trail && trail.listOpen()) });
+    rail = mountRail({ nav: $('toggles'), stage: $('stage'), blocked: () => loaderOpen() || isLightboxOpen() || !!(trail && trail.listOpen()) });
   } catch (err) { console.warn('The Explore rail did not start.', err); }
   // Any failure up to the first render (the data, a view that cannot be built, its markup) leaves
   // the static Home on the stage and the page without the app's keys: never a blank stage (R11).

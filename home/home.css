@@ -1,7 +1,7 @@
 /* The homepage: the look of draft/index.html (spec section 6), in the CV's cool grays (round 10). */
 :root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#ffffff; --accent:#0E8192; --gap:10px;
         --top:72px; --right:62px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); --soft:cubic-bezier(.65,0,.35,1); }
-/* --right is the pictures' right edge at rest: the menu button's left edge, the Explore rail's dots 34 px from the
+/* --right is the pictures' right edge at rest: full screen's left edge, the Explore rail's dots 34 px from the
    window's edge (home/rail.js widens it to 240 px as the rail opens). */
 * { box-sizing:border-box; margin:0; padding:0; }
 [hidden] { display:none !important; }
@@ -25,7 +25,6 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .topbar .right { margin-left:auto; display:flex; gap:8px; align-items:center; flex:none; }
 .iconbtn { width:38px; height:38px; border-radius:9px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; box-shadow:0 1px 2px rgba(0,0,0,.05); }
 .iconbtn svg { width:16px; height:16px; stroke:var(--ink); fill:none; stroke-width:1.8; }
-.iconbtn svg .rail-fill { fill:var(--accent); stroke:none; }
 
 .toggles { position:fixed; top:var(--top); right:var(--left); width:184px; max-height:calc(100% - var(--top) - var(--bottom));
            overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:2px 4px 8px 0; z-index:20; }
@@ -178,7 +177,7 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
 /* ---------- phone ---------- */
 @media (max-width: 760px) {
   :root { --top:64px; --right:12px; --left:12px; --bottom:64px; --gap:8px; }
-  .caption, .trail, #fs, #menu { display:none; }
+  .caption, .trail, #fs { display:none; }
   .toggles { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-height:none; flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:2px; }
   .tg-label { display:none; }
   .stage { scroll-snap-type:none; }

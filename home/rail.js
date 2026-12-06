@@ -1,13 +1,12 @@
 // The Explore rail (docs/superpowers/specs/2026-12-06-explore-rail-design.md): on desktop the
-// column on the right is a dot per item at rest, and a teal dash where you are. Pointing at it or
-// at the menu button, Tab, a tap or M opens it: the pictures make room and the labels unroll to the
-// left of their dots. The numbers are the approved mockup's
+// column on the right is a dot per item at rest, and a teal dash where you are. Pointing at it,
+// Tab, a tap or M opens it: the pictures make room and the labels unroll to the left of their dots. The numbers are the approved mockup's
 // (2026-12-06-explore-rail-styles-reference.html, style 3 "Labels from dots", 1 s).
 // The column's markup stays render.js's; home.css draws the rail from the custom properties set here.
 
 import { ease2 } from './trail.js';
 
-// The pictures' right edge at rest (the menu button's left edge) and open; the open rail's strip.
+// The pictures' right edge at rest (full screen's left edge) and open; the open rail's strip.
 export const REST = 62, OPEN = 240, ZONE = 252;
 export const OPEN_AFTER = 120, CLOSE_AFTER = 500;  // the history trail's hover delays
 const W_HOVER = 9 / 1.3, W_MOVE = 9;               // the trail's speeds: opening on hover, the dash's slide (1 s)
@@ -30,13 +29,10 @@ export function onRail(x, y, o, { width, top, bottom }) {
   return x >= width - lerp(REST, ZONE, o) && y >= top - 12 && y <= bottom + 8;
 }
 
-// The rail is open when kept open (the button, M, a tap), pointed at or holding keyboard focus.
+// The rail is open when kept open (M, a tap), pointed at or holding keyboard focus.
 export const wants = ({ kept, hover, focus }) => !!(kept || hover || focus);
 
-// The menu button's glyph: a panel whose divider moves left as the rail opens, its column filling teal.
-export const divider = (o) => lerp(15.5, 12.5, o);
-
-export function mountRail({ nav, button, stage, blocked = () => false, phone = '(max-width: 760px)' }) {
+export function mountRail({ nav, stage, blocked = () => false, phone = '(max-width: 760px)' }) {
   const phoneQuery = matchMedia(phone);
   const isPhone = () => phoneQuery.matches;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,7 +43,6 @@ export function mountRail({ nav, button, stage, blocked = () => false, phone = '
   const mark = document.createElement('i');
   mark.className = 'rail-mark';
   mark.setAttribute('aria-hidden', 'true');
-  const fill = button.querySelector('.rail-fill'), line = button.querySelector('.rail-line');
 
   // ---------- open or closed ----------
   // A change waits the trail's delays, except a kept rail, a key and keyboard focus: at once.
@@ -55,7 +50,7 @@ export function mountRail({ nav, button, stage, blocked = () => false, phone = '
     const w = !isPhone() && wants({ kept, hover, focus });
     clearTimeout(timer); timer = 0;
     if (w === open) return;
-    const set = () => { timer = 0; open = w; button.setAttribute('aria-expanded', String(open)); kick(); };
+    const set = () => { timer = 0; open = w; kick(); };
     if (now) set(); else timer = setTimeout(set, w ? OPEN_AFTER : CLOSE_AFTER);
   }
   function keep(v, by = 'mouse') { kept = v; keptBy = v ? by : ''; want(true); }
@@ -68,20 +63,17 @@ export function mountRail({ nav, button, stage, blocked = () => false, phone = '
   // the pictures never move under them (the loader measures the tiles it lands on).
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || blocked()) return;
-    const on = !isPhone() && (button.contains(e.target) || onRail(e.clientX, e.clientY, O.o, { width: width(), ...box }));
+    const on = !isPhone() && onRail(e.clientX, e.clientY, O.o, { width: width(), ...box });
     if (on !== hover) { hover = on; want(); }
   }, { passive: true });
   document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && hover && !blocked()) { hover = false; want(); } });   // out of the window
   // Touch has no hover: a tap on the strip keeps the rail open, a tap elsewhere lets it close.
   addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch' || isPhone() || blocked()) return;
-    if (button.contains(e.target) || (open && nav.contains(e.target))) return;
+    if (open && nav.contains(e.target)) return;
     if (onRail(e.clientX, e.clientY, 0, { width: width(), ...box })) keep(true, 'touch');
     else if (kept && keptBy === 'touch') keep(false);
   }, { passive: true });
-  let pressedBy = 'mouse';
-  button.addEventListener('pointerdown', (e) => { pressedBy = e.pointerType; });
-  button.addEventListener('click', () => { keep(!kept, pressedBy === 'touch' ? 'touch' : 'mouse'); pressedBy = 'mouse'; });
   // Keyboard focus opens the rail at once; the focus a click leaves on a link does not hold it open.
   nav.addEventListener('focusin', (e) => { focus = e.target.matches(':focus-visible'); want(focus); });
   nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) { focus = false; want(); } });
@@ -117,9 +109,6 @@ export function mountRail({ nav, button, stage, blocked = () => false, phone = '
     });
     mark.style.transform = `translateY(${M.y.toFixed(2)}px)`;
     mark.style.opacity = M.on ? '1' : '0';
-    const x = divider(o);
-    if (line) line.setAttribute('d', `M${x.toFixed(2)} 5v14`);
-    if (fill) { fill.setAttribute('x', x.toFixed(2)); fill.setAttribute('width', (20.5 - x).toFixed(2)); fill.setAttribute('opacity', (0.85 * o).toFixed(3)); }
   }
   const near = (a, b) => Math.abs(a - b) < 0.002;
   function moving(to) {
@@ -156,7 +145,6 @@ export function mountRail({ nav, button, stage, blocked = () => false, phone = '
   addEventListener('resize', () => { measure(); settleMark(); });
   phoneQuery.addEventListener('change', () => {
     kept = false; hover = false; focus = false; clearTimeout(timer); timer = 0; open = false;
-    button.setAttribute('aria-expanded', 'false');
     snap(0); measure(); settleMark();
   });
   if (document.fonts) document.fonts.ready.then(settleMark);   // the rows' heights in Nunito

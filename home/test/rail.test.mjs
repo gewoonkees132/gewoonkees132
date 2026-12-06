@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REST, OPEN, ZONE, OPEN_AFTER, CLOSE_AFTER, unrolled, labelAlpha, edge, onRail, wants, divider } from '../rail.js';
+import { REST, OPEN, ZONE, OPEN_AFTER, CLOSE_AFTER, unrolled, labelAlpha, edge, onRail, wants } from '../rail.js';
 
 const box = { width: 1440, top: 72, bottom: 840 };
 
-test('the pictures run to the menu button\'s left edge at rest and make room for the open rail', () => {
+test('the pictures run to full screen\'s left edge at rest and make room for the open rail', () => {
   assert.equal(REST, 62); assert.equal(OPEN, 240);
   assert.equal(edge(0), REST); assert.equal(edge(1), OPEN); assert.equal(edge(0.5), 151);
 });
@@ -45,8 +45,4 @@ test('the rail\'s strip: the right 62 px at rest, 252 px open, between the bars 
 test('open when kept, pointed at or focused; closed otherwise', () => {
   assert.equal(wants({ kept: false, hover: false, focus: false }), false);
   for (const s of [{ kept: true }, { hover: true }, { focus: true }]) assert.equal(wants({ kept: false, hover: false, focus: false, ...s }), true);
-});
-
-test('the glyph\'s divider moves left as the rail opens', () => {
-  assert.equal(divider(0), 15.5); assert.equal(divider(1), 12.5);
 });
