@@ -60,6 +60,8 @@ const planKey = (g) => (g.phone ? 'phone' : `n${g.n}`);
 // A phone tile: full width at 3:2, or half width at 2:3.
 const phoneSize = (g, span) => (span === 2 ? { w: g.W, h: g.W / 1.5 } : { w: (g.W - g.gap) / 2, h: ((g.W - g.gap) / 2) * 1.5 });
 const sizeOf = (g, cs, rs) => (g.phone ? phoneSize(g, cs) : tileSize(g, { cs, rs }));
+// The width the photo is drawn at: it covers the tile, so a photo wider than its tile is drawn wider.
+const drawnWidth = (photo, size) => Math.round(Math.max(size.w, size.h * (photo.w / photo.h)));
 const posOf = (photo, size) => {
   const [x, y] = cropPosition(photo.w / photo.h, size.w / size.h, photo.focus);
   return `${pct(x)} ${pct(y)}`;
@@ -67,7 +69,7 @@ const posOf = (photo, size) => {
 
 function tessImgHTML(tile, size, lazy) {
   const p = tile.photo;
-  const set = p.srcset ? ` srcset="${esc(p.srcset.map(([u, w]) => `${u} ${w}w`).join(', '))}" sizes="${Math.round(size.w)}px"` : '';
+  const set = p.srcset ? ` srcset="${esc(p.srcset.map(([u, w]) => `${u} ${w}w`).join(', '))}" sizes="${drawnWidth(p, size)}px"` : '';
   return `<img src="${esc(tile.img.src)}"${set} alt="${esc(tile.alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async" draggable="false"`
     + ` style="object-position:${posOf(p, size)}" onerror="this.hidden=true">`;
 }
@@ -117,7 +119,7 @@ export function refit(view) {
     if (!t || !t.photo || !img) continue;
     const size = sizeOf(geom, +el.dataset.cs, +el.dataset.rs);
     img.style.objectPosition = posOf(t.photo, size);
-    if (img.hasAttribute('sizes')) img.sizes = `${Math.round(size.w)}px`;
+    if (img.hasAttribute('sizes')) img.sizes = `${drawnWidth(t.photo, size)}px`;
   }
   return true;
 }
