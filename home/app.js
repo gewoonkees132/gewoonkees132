@@ -246,7 +246,7 @@ function onPick(id, picture) {
 }
 
 // A skip: Home, with the pictures the blocks showed as the covers of Photography, How I work with
-// AI and Websites I built, all three held like the lead (R12). About has no picture tile on Home.
+// AI and Websites, all three held like the lead (R12). About has no picture tile on Home.
 function onSkip(pictures) {
   const lead = hold(HOME, { covers: pictures.slice(0, 3) }, [0, 2, 3]);
   if (!same(location.hash, '#/')) history.pushState(null, '', '#/');   // from a reopen on another page: a new entry

@@ -74,7 +74,7 @@ test('No GIF on Home or a branch view', () => {
 });
 test('loaderChoices: four in row order with the branch labels, pictures are tile pictures', () => {
   const ch = loaderChoices(data);
-  assert.deepEqual(ch.map(c => c.label), ['Photography', 'How I work with AI', 'Websites I built', 'About me']);
+  assert.deepEqual(ch.map(c => c.label), ['Photography', 'How I work with AI', 'Websites', 'About me']);
   assert.equal(ch[0].pictures[0].caption, 'Juvenile Robin');
   assert.equal(ch[1].pictures[0].caption, 'Print Board: AI-built Print Review');
   for (const c of ch) for (const p of c.pictures)
@@ -103,8 +103,8 @@ test('every view names its trail item: short branch labels, the crumb elsewhere,
   assert.deepEqual(t('#/'), { label: 'Home', name: 'Home' });
   assert.deepEqual(t('#/photography'), { label: 'Photography', name: 'Photography' });
   assert.deepEqual(t('#/ai'), { label: 'AI', name: 'How I work with AI' });
-  assert.deepEqual(t('#/websites'), { label: 'Websites', name: 'Websites I built' });
-  assert.deepEqual(t('#/tools'), { label: 'Tools', name: 'Tools I built' });
+  assert.deepEqual(t('#/websites'), { label: 'Websites', name: 'Websites' });
+  assert.deepEqual(t('#/tools'), { label: 'Tools', name: 'Tools' });
   assert.deepEqual(t('#/about'), { label: 'About me', name: 'About me' });
   assert.deepEqual(t('#/photography/urban'), { label: 'Urban', name: 'Urban' });
   assert.deepEqual(t('#/websites/bl-sprinkler-inspecties'), { label: 'B&L Sprinkler Inspecties', name: 'B&L Sprinkler Inspecties' });

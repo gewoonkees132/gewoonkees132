@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY, cut, keyOf, isCv, createTrail, landed, opened, question, items, windowOf, barItems, wayBack, footerItems, listItems, moveTo, entryTag, replays, readTrail, loadTrail, saveTrail, ease2, startHow, inPage } from '../trail.js';
 
-const NAMES = { '/#/': ['Home', 'Home'], '/#/ai': ['AI', 'How I work with AI'], '/#/tools': ['Tools', 'Tools I built'], '/cv/': ['CV', 'CV'], '/cv/portfolio.html': ['Portfolio', 'Portfolio'] };
+const NAMES = { '/#/': ['Home', 'Home'], '/#/ai': ['AI', 'How I work with AI'], '/#/tools': ['Tools', 'Tools'], '/cv/': ['CV', 'CV'], '/cv/portfolio.html': ['Portfolio', 'Portfolio'] };
 const page = (url) => ({ url, label: (NAMES[url] || [url])[0], name: (NAMES[url] || [url, url])[1] });
 const walk = (urls, m = createTrail(urls[0])) => urls.reduce((acc, u) => landed(acc, page(u)), m);
 const labels = (m) => items(m).map((i) => i.label);

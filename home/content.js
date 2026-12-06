@@ -40,7 +40,7 @@ export const BRANCHES = [
   },
   {
     id: 'websites',
-    label: 'Websites I built',
+    label: 'Websites',
     short: 'Websites',
     sub: 'Brands and websites, for clients and my own projects',
     next: ['website'],
@@ -48,7 +48,7 @@ export const BRANCHES = [
   },
   {
     id: 'tools',
-    label: 'Tools I built',
+    label: 'Tools',
     short: 'Tools',
     sub: 'Plugins, web apps and engineering tools',
     next: ['contact'],
