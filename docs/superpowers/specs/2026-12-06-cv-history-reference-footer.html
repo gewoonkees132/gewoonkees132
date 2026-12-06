@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- Reference for 2026-12-06-cv-history-design.md. Serve the repo root (node application/serve.mjs 8787) and open /docs/superpowers/specs/2026-12-06-cv-history-reference-footer.html#v=2. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidebar footer variant</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1a1f24; --mute:#6b7480; --lab:#586069; --line:#e1e4e8; --accent:#0E8192; --ease:cubic-bezier(.2,.7,.2,1); --io:cubic-bezier(.65,0,.35,1); }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; overflow:hidden; }
+body { background:#fff; font-family:"Nunito", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+button, a { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-decoration:none; text-align:left; }
+.cv { position:absolute; inset:0; display:grid; grid-template-columns:280px 1fr; }
+.side { position:relative; background:#fafbfc; border-right:1px solid var(--line); padding:40px 24px 0; display:flex; flex-direction:column; min-height:0; }
+.sh { display:flex; align-items:center; gap:16px; padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid var(--line); }
+.klogo { width:32px; height:38px; flex:none; color:var(--ink); display:block; }
+.klogo svg { width:100%; height:100%; fill:currentColor; display:block; }
+.prog { width:4px; height:38px; border-radius:9px; background:#f0f3f6; flex:none; }
+.ident b { display:block; font-size:13px; font-weight:700; }
+.ident span { display:block; font-size:12px; color:var(--lab); line-height:1.35; }
+.snav { display:flex; flex-direction:column; gap:2px; }
+.snav a { position:relative; display:block; padding:10px 16px; font-size:15.5px; color:var(--lab); border-radius:6px; transition:color .2s, background .2s; }
+.snav a:hover { color:var(--ink); background:#f0f2f4; }
+.snav a.on { color:var(--ink); font-weight:600; }
+.snav a.on::before { content:""; position:absolute; left:2px; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--accent); }
+.snav hr { border:0; border-top:1px solid var(--line); margin:10px 16px; }
+/* the footer: a hairline, mirroring the header's, and the history under it */
+.sfoot { margin-top:auto; height:82px; border-top:1px solid var(--line); position:relative; }
+.slice { position:relative; overflow:hidden; }
+.slice .inner { position:absolute; left:40px; top:56px; width:860px; }
+.slice img { width:150px; height:150px; border-radius:50%; object-fit:cover; object-position:50% 20%; box-shadow:0 10px 30px rgba(20,30,40,.15); border:4px solid #fff; }
+.slice h2 { font-size:30px; font-weight:600; color:var(--lab); margin:40px 0 18px; }
+.slice p { font-size:15px; line-height:1.75; width:640px; }
+.slice::after { content:""; position:absolute; inset:0 0 0 auto; width:60px; background:linear-gradient(90deg, rgba(255,255,255,0), #fff); }
+
+/* the history */
+.trail { position:absolute; left:24px; bottom:24px; width:600px; height:34px; z-index:6; pointer-events:none; }
+.trail > svg { position:absolute; left:0; top:0; width:600px; height:34px; overflow:visible; }
+.trail .hit { position:absolute; top:-14px; height:62px; pointer-events:auto; }
+.trail .shape { filter:drop-shadow(0 0 .7px rgba(20,30,40,.32)) drop-shadow(0 3px 8px rgba(20,30,40,.07)); }
+.tn { position:absolute; left:0; top:0; height:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; pointer-events:auto; color:#586069; transition:color .8s var(--io); }
+.tn span, .meas { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; }
+.tn.cur { color:var(--ink); }
+.tn.fwd { color:#9aa2ab; }
+.tn.more { color:var(--mute); }
+.v3 .tn:not(.cur):hover { color:var(--accent); transition:color .3s; }
+.kg { width:9px; height:11px; flex:none; display:block; }
+.meas { position:absolute; visibility:hidden; left:-9999px; top:0; }
+.toast { position:absolute; left:12px; right:12px; top:12px; z-index:30; background:var(--ink); color:#fff; font-size:12.5px; font-weight:600; padding:8px 12px; border-radius:9px; opacity:0; pointer-events:none; transition:opacity .35s; text-align:center; }
+.toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<div class="cv">
+  <aside class="side">
+    <div class="sh">
+      <a class="klogo" id="klogo"><svg viewBox="0 0 52.16 61.46"></svg></a>
+      <span class="prog"></span>
+      <div class="ident"><b>Kees Leemeijer</b><span>Computational Design &amp; Fabrication Engineer</span></div>
+    </div>
+    <nav class="snav" id="snav"></nav>
+    <div class="sfoot"></div>
+  </aside>
+  <div class="slice"><div class="inner"><img src="/cv/images/portrait.png" alt=""><h2>Summary</h2><p>I solve what separates a design from a built structure. Trained as a building engineer, I've spent six years at Vertico taking robotic fabrication projects from first conversation to delivery.</p></div></div>
+</div>
+<div class="trail" id="trail">
+  <div class="hit" id="hit"></div><svg aria-hidden="true"><g class="shape" id="shape"><path id="br" fill="#fff"/><path id="rc" fill="#fff"/></g><path id="mkr" fill="#0E8192"/></svg>
+  <span class="meas" id="meas"></span>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KP = '<path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/>';
+const TEAL = '#0E8192';
+const K_GLYPH = '<svg class="kg" viewBox="0 0 52.16 61.46" fill="' + TEAL + '">' + KP + '</svg>';
+const LINK_GLYPH = '<svg class="kg" viewBox="0 0 24 24" fill="none" stroke="' + TEAL + '" stroke-width="2.6" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.querySelector('.klogo svg').innerHTML = KP;
+// The variant: 1 the bar, 2 quiet until hover, 3 text only (from the hash: #v=2).
+const V = +(/v=(\d)/.exec(location.hash) || [0, 1])[1];
+document.body.classList.add('v' + V);
+
+const PAGES = {
+  home: { short: 'Home', name: 'Home (the homepage)', site: true },
+  ai: { short: 'AI', name: 'How I work with AI', site: true },
+  'ai/ifc-sql': { short: 'ifc-sql', name: 'ifc-sql: Ask your building models', site: true },
+  cv: { short: 'CV', name: 'CV' },
+  portfolio: { short: 'Portfolio', name: 'Portfolio' },
+};
+const NAV = {
+  cv: () => ['Summary', 'Experience', 'Education', 'Skills', 'Awards', 'Languages'].map((l, i) => `<a class="${i ? '' : 'on'}" data-sec>${l}</a>`).join('') + '<hr><a data-go="portfolio">Portfolio</a>',
+  portfolio: () => '<a data-go="cv">Resume</a><a class="on">Portfolio</a>',
+};
+let visits = [], cur = -1, uid = 0, origin = 'k', page = null, forceHover = false;
+const route = () => visits[cur].route;
+function arrive(kind) {
+  origin = kind === 'link' ? 'link' : 'k';
+  const rs = kind === 'link' ? ['cv'] : ['home', 'ai', 'ai/ifc-sql', 'cv'];
+  visits = rs.map((r) => ({ route: r, uid: ++uid })); cur = visits.length - 1;
+  page = null; showPage(); rebuild();
+}
+function go(r) {
+  if (route() === r) return;
+  visits = visits.slice(0, cur + 1); visits.push({ route: r, uid: ++uid }); cur = visits.length - 1;
+  showPage(); sync();
+}
+function jump(i) {
+  if (i < 0 || i >= visits.length || i === cur) return;
+  const r = visits[i].route, n = i - cur;
+  if (PAGES[r].site) { toast(`${n < 0 ? 'Back' : 'Forward'} ${Math.abs(n)}, to ${PAGES[r].name}`); return; }
+  cur = i; showPage(); sync();
+}
+function showPage() { const r = route(); if (r === page) return; page = r; $('snav').innerHTML = NAV[r](); }
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  if (e.target.closest('[data-sec]')) toast('Scrolls the CV; adds nothing');
+});
+let toastT = 0;
+function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2400); }
+
+// ---------- the history (the homepage bar's code, left-anchored in the sidebar footer) ----------
+const H = 34, R = 11, PADX = 15, MAXV = 5, MAXW = 240;
+const nodes = new Map();
+let order = [], hov = null, overTrail = false, openT = 0, closeT = 0;
+const O = { o: 0, vo: 0, o1: 0, vo1: 0 };
+function natural(html) { $('meas').innerHTML = html; return Math.max(34, $('meas').offsetWidth + PADX * (html.startsWith('<svg') ? 1.6 : 2)); }
+function wanted() {
+  const list = [{ id: 'origin', kind: 'origin', html: origin === 'link' ? LINK_GLYPH : K_GLYPH, title: origin === 'link' ? 'What brings you here?' : 'What do you want to see next?' }];
+  const n = visits.length;
+  let s = Math.max(0, Math.min(cur, n - MAXV)), e = Math.min(n, s + MAXV);
+  const w = (i) => natural(esc(PAGES[visits[i].route].short));
+  const total = () => { let t = 34 + (s > 0 ? 44 : 0) + (e < n ? 44 : 0) + 10; for (let i = s; i < e; i++) t += w(i); return t; };
+  while (total() > MAXW && e - s > 1) { if (s < cur) s++; else e--; }
+  if (s > 0) list.push({ id: 'more-b', kind: 'more', html: '+' + s, idx: s - 1, title: 'Earlier pages' });
+  for (let i = s; i < e; i++) list.push({ id: 'v' + visits[i].uid, kind: 'visit', html: esc(PAGES[visits[i].route].short), idx: i, title: PAGES[visits[i].route].name });
+  if (e < n) list.push({ id: 'more-a', kind: 'more', html: '+' + (n - e), idx: e, title: 'Later pages' });
+  return list;
+}
+function born(x) { const nd = { hv: 0 }; for (const [k, v] of [['x', x], ['w', 0]]) Object.assign(nd, { [k]: v, [k + '1']: v, ['v' + k]: 0, ['v' + k + '1']: 0 }); return nd; }
+function sync() {
+  const list = wanted(), ids = new Set(list.map((d) => d.id));
+  for (const nd of nodes.values()) if (!ids.has(nd.id)) nd.dying = true;
+  list.forEach((d, k) => {
+    let nd = nodes.get(d.id);
+    if (!nd) {
+      const el = document.createElement('button');
+      $('trail').append(el);
+      const before = k > 0 ? nodes.get(list[k - 1].id) : null;
+      nd = born(before ? before.x + before.w : 0);
+      Object.assign(nd, { id: d.id, el });
+      el.addEventListener('click', () => { if (nd.dying) return; if (nd.kind === 'origin') toast('Opens the menu: the bird loader, as on the homepage'); else jump(nd.idx); });
+      el.addEventListener('mouseenter', () => { hov = nd.id; });
+      el.addEventListener('mouseleave', () => { if (hov === nd.id) hov = null; });
+      nodes.set(d.id, nd);
+    }
+    nd.kind = d.kind; nd.idx = d.idx; nd.dying = false; nd.el.title = d.title;
+    if (nd.html !== d.html) { nd.html = d.html; nd.el.innerHTML = `<span>${d.html}</span>`; nd.natural = natural(d.html); }
+    nd.el.className = 'tn ' + d.kind + (d.kind === 'visit' && d.idx === cur ? ' cur' : '') + (d.kind === 'visit' && d.idx > cur ? ' fwd' : '');
+  });
+  order = list.map((d) => d.id);
+}
+function rebuild() {
+  for (const nd of nodes.values()) nd.el.remove();
+  nodes.clear(); M.to = null; M.from = null; M.snap = null;
+  sync(); layout();
+  for (const nd of nodes.values()) for (const k of ['x', 'w']) { const t = k === 'x' ? nd.tx : nd.tw; nd[k] = t; nd[k + '1'] = t; nd['v' + k] = 0; nd['v' + k + '1'] = 0; }
+}
+$('trail').addEventListener('mouseenter', () => { clearTimeout(closeT); openT = setTimeout(() => { overTrail = true; }, 120); });
+$('trail').addEventListener('mouseleave', () => { clearTimeout(openT); closeT = setTimeout(() => { overTrail = false; }, 500); });
+function layout() {
+  const list = order.map((id) => nodes.get(id));
+  const c = list.find((n) => n.kind === 'visit' && n.idx === cur);
+  const o = V === 3 ? 0 : O.o;   // text only: nothing parts
+  const gap = (a, b) => o * (4 + (a === c || b === c ? 12 : 0) + 6 * Math.max(a.hv, b.hv) + (a.kind === 'origin' ? 6 : 0));
+  let left = 0;
+  list.forEach((nd, k) => { nd.tw = nd.natural; nd.tx = left; if (k < list.length - 1) left = nd.tx + nd.tw + gap(nd, list[k + 1]); });
+  for (const nd of nodes.values()) if (nd.dying) { nd.tx = nd.x + nd.w / 2; nd.tw = 0; }
+}
+function ease2(o, k, target, dt, w) {
+  const a1 = w * w * (target - o[k + '1']) - 2 * w * o['v' + k + '1']; o['v' + k + '1'] += a1 * dt; o[k + '1'] += o['v' + k + '1'] * dt;
+  const a = w * w * (o[k + '1'] - o[k]) - 2 * w * o['v' + k]; o['v' + k] += a * dt; o[k] += o['v' + k] * dt;
+}
+const inOut = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+function rr(x, w, y, h, rad) {
+  if (w < 0.3 || h < 0.3) return '';
+  const r = Math.min(rad, w / 2, h / 2);
+  return `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+}
+function bridge(a, b) {
+  const xa = a.x + a.w, xb = b.x, g = xb - xa, G = 36;
+  if (g >= G || a.w < 6 || b.w < 6) return '';
+  const cy = H / 2, n = Math.max(0.3, cy * Math.pow(Math.max(0, 1 - Math.max(0, g) / G), 1.35));
+  const x0 = xa - R, x1 = xb + R, m = (xa + xb) / 2, c = Math.max(3, g * 0.38 + 3);
+  return `M${x0} 0C${x0 + R} 0 ${m - c} ${cy - n} ${m} ${cy - n}C${m + c} ${cy - n} ${x1 - R} 0 ${x1} 0`
+    + `V${H}C${x1 - R} ${H} ${m + c} ${cy + n} ${m} ${cy + n}C${m - c} ${cy + n} ${x0 + R} ${H} ${x0} ${H}Z`;
+}
+const M = { to: null, from: null, t0: 0, snap: null, l: 0, r: 0 };
+const spanOf = (nd) => { const cx = nd.x + nd.w / 2; return [cx - 8, cx + 8]; };
+function marker(c, now) {
+  if (!c) return null;
+  const p0 = M.to ? (now - M.t0) / 1000 : 1;
+  if (c.id !== M.to) { M.snap = p0 < 1 && M.to ? [M.l, M.r] : null; M.from = M.to; M.to = c.id; M.t0 = now; }
+  const p = (now - M.t0) / 1000, to = spanOf(c);
+  const fromNode = M.from ? nodes.get(M.from) : null;
+  const from = M.snap || (fromNode && !fromNode.dying ? spanOf(fromNode) : null);
+  if (!from) { M.l = to[0]; M.r = to[1]; return M; }
+  const q = inOut(p); M.l = lerp(from[0], to[0], q); M.r = lerp(from[1], to[1], q);
+  return M;
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  ease2(O, 'o', overTrail || forceHover ? 1 : 0, dt, 9 / 1.3);
+  for (const nd of nodes.values()) { const want = !nd.dying && hov === nd.id ? 1 : 0; nd.hv += (want - nd.hv) * (1 - Math.exp(-dt / 0.3)); }
+  layout();
+  for (const nd of nodes.values()) { ease2(nd, 'x', nd.tx, dt, 9); ease2(nd, 'w', nd.tw, dt, 9); nd.w = Math.max(0, nd.w); }
+  for (const nd of [...nodes.values()]) if (nd.dying && nd.w < 0.8) { nd.el.remove(); nodes.delete(nd.id); }
+  const list = order.map((id) => nodes.get(id)).filter(Boolean);
+  const all = [...nodes.values()].sort((a, b) => a.x - b.x);
+  let rects = '', bridges = '';
+  for (const nd of all) rects += rr(nd.x, nd.w, 0, H, R);
+  for (let k = 1; k < list.length; k++) bridges += bridge(list[k - 1], list[k]);
+  $('rc').setAttribute('d', rects); $('br').setAttribute('d', bridges);
+  // 1: the bar always; 2: the bar only under the pointer, eased in with the hover; 3: never.
+  $('shape').style.opacity = V === 1 ? 1 : V === 2 ? Math.max(0, Math.min(1, O.o * 1.25)) : 0;
+  for (const nd of nodes.values()) {
+    nd.el.style.transform = `translateX(${nd.x}px)`;
+    nd.el.style.width = `${Math.max(0, nd.w)}px`;
+    nd.el.style.opacity = nd.tw > 0 ? Math.max(0, Math.min(1, (nd.w / nd.tw - 0.6) / 0.35)) : Math.max(0, nd.w / 40 - 0.3);
+  }
+  if (all.length) { const lo = all[0].x, hi = Math.max(...all.map((n) => n.x + n.w)); Object.assign($('hit').style, { left: `${lo - 14}px`, width: `${hi - lo + 28}px` }); }
+  const c = list.find((n) => n.kind === 'visit' && n.idx === cur);
+  const m = marker(c, now);
+  $('mkr').setAttribute('d', m ? rr(m.l, Math.max(0, m.r - m.l), H - 9, 2, 1) : '');
+  requestAnimationFrame(frame);
+}
+// Orders from the page around the three frames.
+let playing = 0;
+addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.cmd === 'arrive') { playing++; arrive(d.kind); }
+  if (d.cmd === 'hover') forceHover = !!d.on;
+  if (d.cmd === 'play') {
+    const p = ++playing; arrive(d.kind);
+    const steps = [() => go('portfolio'), () => jump(cur - 1), () => go('portfolio'), () => go('cv')];
+    steps.forEach((s, i) => setTimeout(() => { if (p === playing) s(); }, 1400 + i * 2000));
+  }
+});
+arrive(/a=link/.test(location.hash) ? 'link' : 'home');
+document.fonts.ready.then(() => rebuild());
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

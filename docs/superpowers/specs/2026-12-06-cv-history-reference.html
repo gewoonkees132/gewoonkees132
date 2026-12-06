@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Reference for 2026-12-06-cv-history-design.md. Serve the repo root (node application/serve.mjs 8787) and open /docs/superpowers/specs/2026-12-06-cv-history-reference.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sidebar footer: how minimal?</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --accent:#0E8192; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#e4e7ea; font-family:"Nunito", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; padding:16px 12px 40px; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+.panel { max-width:1272px; margin:0 auto 14px; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end; }
+.panel h1 { font-size:19px; font-weight:800; width:100%; }
+.panel .sub { font-size:13.5px; color:#4a525a; width:100%; margin-top:-4px; line-height:1.45; }
+.grp { display:flex; flex-direction:column; gap:5px; }
+.grp .lbl { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+.seg { display:flex; background:#fff; border:1px solid var(--line); border-radius:9px; padding:3px; gap:2px; }
+.seg button { font-size:12px; font-weight:700; padding:6px 10px; border-radius:6px; color:#3d444b; white-space:nowrap; }
+.seg button.on { background:var(--ink); color:#fff; }
+.play { font-size:12px; font-weight:800; padding:9px 14px; border-radius:9px; background:var(--accent); color:#fff; }
+.row { display:flex; gap:24px; justify-content:center; transform-origin:50% 0; }
+.col { width:408px; display:flex; flex-direction:column; gap:10px; }
+.col iframe { flex:none; width:408px; height:700px; border:0; border-radius:12px; background:#fff; box-shadow:0 14px 40px rgba(20,30,40,.16); display:block; }
+.opt { text-align:left; background:#fff; border:2px solid transparent; border-radius:10px; padding:12px 14px; font-size:13.5px; line-height:1.5; color:#2f363d; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.opt:hover { border-color:#c4cad1; }
+.opt.on { border-color:var(--accent); }
+.opt b { display:block; font-size:14.5px; font-weight:800; color:var(--ink); margin-bottom:3px; }
+.phone { max-width:1272px; margin:16px auto 0; font-size:13.5px; color:#2f363d; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>The sidebar footer: how minimal?</h1>
+  <p class="sub">Your pick: the history in the sidebar's footer, and on phones behind the logo. Here are three ways to make the footer minimal, all working. Hover each one, or turn on "Show hover" to compare them side by side. Click CV or Portfolio in a footer, or use the sidebar's Portfolio and Resume links. Click a card to choose.</p>
+  <div class="grp"><span class="lbl">The visitor came</span><div class="seg" id="arrive"><button data-v="home" class="on">Through the homepage</button><button data-v="link">By a link straight to the CV</button></div></div>
+  <div class="grp"><span class="lbl">Show hover</span><div class="seg" id="hover"><button data-v="off" class="on">Off</button><button data-v="on">On, in all three</button></div></div>
+  <button class="play" id="play">Play a short visit</button>
+</div>
+<div class="row" id="row">
+  <div class="col"><iframe data-v="1" title="1. The bar"></iframe>
+    <button class="opt" data-choice="bar"><b>1. The bar</b>The white bar from the homepage, now in the footer. Clear as a control, but the heaviest of the three.</button></div>
+  <div class="col"><iframe data-v="2" title="2. Quiet until hover"></iframe>
+    <button class="opt on" data-choice="quiet"><b>2. Quiet until hover (Kees's pick)</b>At rest only the labels and the teal line, on the sidebar's own surface. Under the pointer the white bar eases in and parts, as on the homepage.</button></div>
+  <div class="col"><iframe data-v="3" title="3. Text only"></iframe>
+    <button class="opt" data-choice="text"><b>3. Text only</b>Labels and the teal line, always. Hover only colors the label. The calmest, but it no longer moves like the homepage's bar.</button></div>
+</div>
+<p class="phone"><b>Phones:</b> settled as you said. The logo in the CV's top bar opens the history list (the first mockup's phone view), and nothing shows while it is closed.</p>
+<script>
+const frames = [...document.querySelectorAll('iframe')];
+let arriveKind = 'home';
+for (const f of frames) f.src = `2026-12-06-cv-history-reference-footer.html#v=${f.dataset.v}`;
+const tell = (msg) => frames.forEach((f) => f.contentWindow && f.contentWindow.postMessage(msg, '*'));
+function seg(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of el.children) x.classList.toggle('on', x === b);
+    fn(b.dataset.v);
+  });
+}
+seg('arrive', (v) => { arriveKind = v; tell({ cmd: 'arrive', kind: v }); });
+seg('hover', (v) => tell({ cmd: 'hover', on: v === 'on' }));
+document.getElementById('play').addEventListener('click', () => tell({ cmd: 'play', kind: arriveKind }));
+for (const o of document.querySelectorAll('.opt')) o.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('.opt')) x.classList.toggle('on', x === o);
+  if (window.brainstorm) window.brainstorm.send({ choice: o.dataset.choice, text: o.querySelector('b').textContent });
+});
+function fit() { const s = Math.min(1, (document.documentElement.clientWidth - 24) / 1272); const r = document.getElementById('row'); r.style.transform = `scale(${s})`; r.style.height = `${(700 + 130) * s}px`; }
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

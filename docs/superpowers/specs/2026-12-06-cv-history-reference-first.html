@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<!-- Reference for 2026-12-06-cv-history-design.md. Serve the repo root (node application/serve.mjs 8787) and open /docs/superpowers/specs/2026-12-06-cv-history-reference-first.html. -->
+<!-- Round 1. Kees picked B (the sidebar foot) and the phone list behind the logo; round 2 settled the footer style. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History and menu on the CV and portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --lab:#586069; --line:#e1e4e8; --card:#fff; --accent:#0E8192; --ease:cubic-bezier(.2,.7,.2,1); --io:cubic-bezier(.65,0,.35,1); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { background:#e4e7ea; font-family:"Nunito", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; padding-bottom:40px; }
+button, a { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-decoration:none; text-align:left; }
+
+/* ---------- the mockup's own controls ---------- */
+.panel { max-width:1280px; margin:16px auto 12px; padding:0 4px; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end; }
+.panel h1 { font-size:19px; font-weight:800; width:100%; }
+.panel .sub { font-size:13.5px; color:#4a525a; width:100%; margin-top:-4px; line-height:1.45; }
+.grp { display:flex; flex-direction:column; gap:5px; }
+.grp .lbl { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+.seg { display:flex; background:#fff; border:1px solid var(--line); border-radius:9px; padding:3px; gap:2px; }
+.seg button { font-size:12px; font-weight:700; padding:6px 10px; border-radius:6px; color:#3d444b; white-space:nowrap; }
+.seg button.on { background:var(--ink); color:#fff; }
+.again { font-size:12px; font-weight:800; padding:9px 14px; border-radius:9px; background:#fff; border:1px solid var(--line); }
+.why { width:100%; font-size:14px; line-height:1.5; color:#2f363d; background:#fff; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:8px; padding:10px 14px; }
+.why b { font-weight:800; }
+.wrap { max-width:1280px; margin:0 auto; }
+.scaler { width:1280px; height:760px; transform-origin:0 0; }
+.notes { max-width:1280px; margin:16px auto 0; padding:14px 18px; background:#fff; border:1px solid var(--line); border-radius:10px; font-size:13.5px; line-height:1.55; color:#2f363d; }
+.notes h3 { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); margin-bottom:6px; }
+.notes ul { padding-left:18px; } .notes li { margin:3px 0; }
+
+/* ---------- desktop frame: the CV and portfolio as built (cv/style.css values) ---------- */
+.frame { position:relative; width:1280px; height:760px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(20,30,40,.18); }
+.cv { position:absolute; inset:0; display:grid; grid-template-columns:280px 1fr; }
+.side { position:relative; background:#fafbfc; border-right:1px solid var(--line); padding:40px 24px 24px; display:flex; flex-direction:column; min-height:0; }
+.sh { display:flex; align-items:center; gap:16px; padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid var(--line); }
+.klogo { width:32px; height:38px; flex:none; color:var(--ink); display:block; transition:color .25s, transform .25s var(--ease); }
+.klogo:hover { color:var(--accent); transform:translateX(2px); }
+.klogo svg { width:100%; height:100%; fill:currentColor; display:block; }
+.prog { width:4px; height:38px; border-radius:9px; background:#f0f3f6; overflow:hidden; flex:none; position:relative; }
+.prog i { position:absolute; left:0; top:0; width:100%; height:0; background:var(--accent); border-radius:9px; }
+.ident b { display:block; font-size:13px; font-weight:700; }
+.ident span { display:block; font-size:12px; color:var(--lab); line-height:1.35; }
+.snav { display:flex; flex-direction:column; gap:2px; }
+.snav a { position:relative; display:block; padding:10px 16px; font-size:15.5px; color:var(--lab); border-radius:6px; transition:color .2s, background .2s; }
+.snav a:hover { color:var(--ink); background:#f0f2f4; }
+.snav a.on { color:var(--ink); font-weight:600; }
+.snav a.on::before { content:""; position:absolute; left:2px; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--accent); }
+.snav hr { border:0; border-top:1px solid var(--line); margin:10px 16px; }
+.sfoot { margin-top:auto; }
+.main { overflow-y:auto; min-height:0; padding:56px 72px 110px; scrollbar-width:thin; }
+.inner { max-width:900px; margin:0 auto; }
+.pf .inner { max-width:1000px; }
+.hdr { display:grid; grid-template-columns:auto 1fr; gap:16px 40px; align-items:center; padding-bottom:36px; border-bottom:1px solid var(--line); }
+.hdr img { width:176px; height:176px; border-radius:50%; object-fit:cover; object-position:50% 20%; box-shadow:0 10px 30px rgba(20,30,40,.15); border:4px solid #fff; background:#eef1f3; }
+.hdr h1 { font-size:52px; font-weight:700; letter-spacing:-.01em; line-height:1.1; }
+.hdr .lead { font-size:19px; color:var(--lab); margin-top:14px; }
+.contact { display:flex; flex-wrap:wrap; gap:8px 24px; margin-top:22px; font-size:14.5px; color:#4a525a; }
+.contact a:hover { color:var(--accent); }
+.main h2 { font-size:34px; font-weight:600; color:var(--lab); border-bottom:1px solid var(--line); padding-bottom:10px; margin:56px 0 28px; }
+.main p { font-size:15px; line-height:1.75; max-width:720px; margin-bottom:14px; }
+.job h3 { font-size:26px; font-weight:700; margin-top:34px; }
+.job .meta { display:flex; justify-content:space-between; align-items:baseline; margin:6px 0 14px; font-size:15px; color:var(--lab); }
+.job .meta span { font-size:13px; color:var(--mute); }
+.job ul { padding-left:20px; font-size:15px; line-height:1.7; max-width:760px; }
+.job li { margin-bottom:8px; }
+.filters { display:flex; flex-wrap:wrap; gap:6px 10px; margin:40px 0 30px; }
+.fp { font-size:14px; padding:6px 16px; border-radius:7px; color:var(--lab); }
+.fp.on { background:rgba(14,129,146,.12); color:var(--accent); font-weight:600; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.cardp { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.cardp .ci { height:190px; position:relative; background:#e1e4e8; }
+.cardp img { width:100%; height:100%; object-fit:cover; display:block; }
+.cardp .yr { position:absolute; top:14px; right:14px; background:rgba(255,255,255,.92); font-size:12px; font-weight:700; padding:5px 9px; border-radius:6px; }
+.cardp .cb { padding:20px; }
+.cardp h4 { font-size:19px; font-weight:600; }
+.cardp small { display:block; font-size:12.5px; color:var(--lab); margin:6px 0 12px; }
+.cardp p { font-size:13.5px !important; line-height:1.6 !important; color:#3d444b; margin:0 !important; }
+
+/* A: a soft white band at the bottom of the text column, so the bar sits on clean ground */
+.fade { position:absolute; left:281px; right:0; bottom:0; height:64px; background:linear-gradient(rgba(255,255,255,0), #fff 72%); pointer-events:none; z-index:5; }
+
+/* ---------- the trail (home/home.css values) ---------- */
+.trail { position:absolute; right:24px; bottom:15px; width:900px; height:34px; z-index:6; pointer-events:none; }
+.trail.left { right:auto; left:24px; bottom:24px; }
+.trail > svg { position:absolute; left:0; top:0; width:900px; height:34px; overflow:visible; }
+.trail .hit { position:absolute; top:-14px; height:62px; pointer-events:auto; }
+.trail .shape { filter:drop-shadow(0 0 .7px rgba(20,30,40,.32)) drop-shadow(0 3px 8px rgba(20,30,40,.07)); }
+.tn { position:absolute; left:0; top:0; height:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; pointer-events:auto; color:#586069; transition:color .8s var(--io); }
+.tn span, .meas { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; }
+.tn.cur { color:var(--ink); }
+.tn.fwd { color:#9aa2ab; }
+.tn.more { color:var(--mute); }
+.tn:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; border-radius:10px; }
+.kg { width:9px; height:11px; flex:none; display:block; }
+.meas { position:absolute; visibility:hidden; left:-9999px; top:0; }
+
+/* C: the history as plain rows in the sidebar foot (the phone list's rows) */
+.hl-lbl { font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); padding:0 16px 8px; }
+.hl { border-top:1px solid var(--line); padding-top:14px; }
+.hl-ask { display:flex; align-items:center; gap:9px; width:100%; padding:8px 16px; font-size:14px; font-weight:700; color:var(--ink); border-radius:6px; }
+.hl-ask:hover { background:#f0f2f4; color:var(--accent); }
+.hl ol { list-style:none; margin:6px 16px 0; padding-top:4px; border-top:1px solid var(--line); }
+.hl-row { display:flex; align-items:center; gap:8px; width:100%; min-height:32px; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#586069; }
+.hl-row span { padding:5px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hl-row:hover { color:var(--accent); }
+.hl-row.cur { color:var(--ink); cursor:default; }
+.hl-row.cur span { background:linear-gradient(var(--accent), var(--accent)) left bottom / 16px 2px no-repeat; }
+.hl-row.fwd { color:#9aa2ab; }
+.hl-row.more { color:var(--mute); letter-spacing:.06em; text-transform:none; font-size:12px; font-weight:600; }
+
+/* ---------- the menu: a stand-in for the real loader ---------- */
+.menu { position:absolute; inset:0; z-index:20; background:rgba(247,248,249,.98); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; animation:fadeIn .4s both; }
+.menu.out { animation:fadeOut .35s both; }
+@keyframes fadeIn { from { opacity:0; } } @keyframes fadeOut { to { opacity:0; } }
+.menu .mk { width:38px; height:45px; } .menu .mk svg { width:100%; height:100%; fill:var(--ink); }
+.menu .mkick { font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin-top:6px; }
+.menu h2 { font-size:28px; font-weight:800; margin-bottom:26px; text-align:center; }
+.mrow { display:flex; gap:12px; width:820px; height:210px; align-items:flex-end; }
+.mb { flex:1; display:flex; flex-direction:column; gap:10px; transition:flex .6s var(--ease); min-width:0; }
+.mb .pic { height:150px; border-radius:10px; overflow:hidden; transition:height .6s var(--ease); background:#e9ecef; }
+.mb .pic img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(.9) brightness(1.08); transition:filter .5s; }
+.mb .nm { font-size:15px; font-weight:700; color:#586069; white-space:nowrap; }
+.mb:hover { flex:2.4; } .mb:hover .pic { height:180px; } .mb:hover .pic img { filter:none; } .mb:hover .nm { color:var(--ink); font-size:18px; }
+.menu .mnote { position:absolute; bottom:22px; left:24px; right:24px; text-align:center; font-size:12.5px; color:var(--mute); }
+.pill { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line); color:#2f363d; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.menu .mclose { position:absolute; top:17px; right:24px; }
+
+.toast { position:absolute; left:50%; top:16px; transform:translate(-50%, -8px); z-index:30; background:var(--ink); color:#fff; font-size:13px; font-weight:600; padding:9px 14px; border-radius:9px; opacity:0; pointer-events:none; transition:opacity .35s, transform .35s var(--ease); max-width:80%; text-align:center; }
+.toast.on { opacity:1; transform:translate(-50%, 0); }
+
+/* ---------- phone frame (cv/style.css below 62em, home/home.css trail-list) ---------- */
+.phonewrap { display:flex; justify-content:center; gap:28px; align-items:flex-start; max-width:1280px; margin:0 auto; }
+.phone { position:relative; width:390px; height:760px; background:#fff; border-radius:30px; overflow:hidden; box-shadow:0 20px 60px rgba(20,30,40,.18), 0 0 0 10px #1a1f24; margin:10px 0; }
+.mh { position:absolute; top:0; left:0; right:0; height:60px; z-index:8; display:flex; align-items:center; gap:12px; padding:0 20px; background:rgba(255,255,255,.88); backdrop-filter:saturate(180%) blur(20px); border-bottom:1px solid var(--line); }
+.mh .mk { width:28px; height:34px; display:block; color:var(--ink); }
+.mh .mk svg { width:100%; height:100%; fill:currentColor; display:block; }
+.mh .mk[aria-expanded="true"] { color:var(--accent); }
+.mh .where { font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+.pmain { position:absolute; inset:60px 0 0 0; overflow-y:auto; padding:28px 22px 40px; scrollbar-width:none; }
+.pmain .hdr { grid-template-columns:1fr; justify-items:center; text-align:center; gap:0; padding-bottom:24px; }
+.pmain .hdr img { width:112px; height:112px; border-width:3px; box-shadow:0 8px 22px rgba(20,30,40,.15); }
+.pmain h1 { font-size:32px; font-weight:700; margin-top:14px; }
+.pmain .lead { font-size:15px; color:var(--lab); margin-top:6px; line-height:1.4; }
+.pmain .contact { justify-content:center; font-size:13.5px; gap:6px 16px; margin-top:14px; }
+.pmain h2 { font-size:24px; font-weight:600; color:var(--lab); border-bottom:1px solid var(--line); padding-bottom:8px; margin:30px 0 16px; }
+.pmain p { font-size:14.5px; line-height:1.7; margin-bottom:12px; }
+.pmain .job h3 { font-size:19px; margin-top:20px; }
+.pmain .job .meta { flex-direction:column; gap:2px; font-size:14px; }
+.pmain .job ul { font-size:14px; }
+.pmain .filters { flex-wrap:nowrap; overflow-x:auto; margin:22px -22px 18px; padding:0 22px; scrollbar-width:none; }
+.pmain .fp { white-space:nowrap; font-size:13px; }
+.pmain .grid { grid-template-columns:1fr; gap:18px; }
+.pmain .cardp .ci { height:200px; }
+.plist { position:absolute; top:60px; left:12px; right:12px; z-index:7; padding:2px 0 10px; background:#fff; border-radius:0 0 14px 14px; box-shadow:0 0 .7px rgba(20,30,40,.32), 0 12px 28px rgba(20,30,40,.14);
+         clip-path:inset(0 0 100% 0 round 0 0 14px 14px); transition:clip-path .8s var(--io); pointer-events:none; }
+.plist.open { clip-path:inset(0 -40px -40px -40px round 0 0 14px 14px); pointer-events:auto; }
+.plist .hl { border-top:0; padding-top:0; }
+.plist .hl-ask { min-height:50px; padding:0 18px; font-size:15px; }
+.plist .hl-ask .kg { display:none; }
+.plist .hl ol { margin:0 18px; }
+.plist .hl-row { min-height:44px; font-size:12px; }
+.pscrim { position:absolute; inset:60px 0 0 0; z-index:6; background:rgba(26,31,36,.12); opacity:0; pointer-events:none; transition:opacity .5s; }
+.pscrim.on { opacity:1; pointer-events:auto; }
+.pmenu { position:absolute; inset:0; z-index:20; background:rgba(247,248,249,.98); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; gap:8px; animation:fadeIn .4s both; }
+.pmenu.out { animation:fadeOut .35s both; }
+.pmenu .mk { width:30px; height:36px; } .pmenu .mk svg { width:100%; height:100%; fill:var(--ink); }
+.pmenu h2 { font-size:22px; font-weight:800; text-align:center; margin:6px 0 16px; }
+.pgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
+.pgrid .mb .pic { height:130px; }
+.pgrid .mb .nm { font-size:13.5px; white-space:normal; }
+.pgrid .mb:hover { flex:1; } .pgrid .mb:hover .pic { height:130px; } .pgrid .mb:hover .nm { font-size:13.5px; }
+.pmenu .mclose { position:absolute; top:16px; right:16px; }
+.pmenu .mnote { font-size:12px; color:var(--mute); text-align:center; margin-top:14px; line-height:1.4; }
+.pside { width:300px; font-size:13.5px; line-height:1.55; color:#2f363d; padding-top:24px; }
+.pside b { font-weight:800; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>The history and the menu on the CV and portfolio</h1>
+  <p class="sub">The homepage's history bar and its menu (the K), carried onto the CV and the portfolio. Only where the history sits differs between A, B and C; the rest is the same. Try it: hover the bar, click CV or Portfolio in it, click the K for the menu, scroll the CV, or use the sidebar's Portfolio and Resume links.</p>
+  <div class="grp"><span class="lbl">Where the history sits</span><div class="seg" data-k="place"><button data-v="a">A. Bottom right, as on the homepage</button><button data-v="b">B. Foot of the sidebar</button><button data-v="c">C. A list in the sidebar</button></div></div>
+  <div class="grp"><span class="lbl">Screen</span><div class="seg" data-k="screen"><button data-v="desk">Desktop</button><button data-v="phone">Phone</button></div></div>
+  <div class="grp"><span class="lbl">The visitor came</span><div class="seg" data-k="arrive"><button data-v="home">Through the homepage</button><button data-v="link">By a link straight to the CV</button></div></div>
+  <button class="again" id="again">Start over</button>
+  <p class="why" id="why"></p>
+</div>
+
+<div class="wrap" id="wrap"><div class="scaler" id="scaler">
+  <div class="frame" id="frame">
+    <div class="cv">
+      <aside class="side" id="side">
+        <div class="sh">
+          <a class="klogo" id="klogo" title="Home (the homepage)"><svg viewBox="0 0 52.16 61.46"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.920,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.530,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></a>
+          <span class="prog"><i id="progbar"></i></span>
+          <div class="ident"><b>Kees Leemeijer</b><span>Computational Design &amp; Fabrication Engineer</span></div>
+        </div>
+        <nav class="snav" id="snav"></nav>
+        <div class="sfoot" id="sfoot"></div>
+      </aside>
+      <main class="main" id="main"></main>
+    </div>
+    <div class="fade" id="fade"></div>
+    <div class="trail" id="trail">
+      <div class="hit" id="hit"></div><svg id="tsvg" aria-hidden="true"><g class="shape"><path id="br" fill="#fff"/><path id="rc" fill="#fff"/></g><path id="mkr" fill="#0E8192"/></svg>
+      <span class="meas" id="meas"></span>
+    </div>
+    <div class="menu" id="menu" hidden>
+      <button class="pill mclose" data-close>Close</button>
+      <div class="mk"><svg viewBox="0 0 52.16 61.46"><path d="M18.5,23.97c9.94-.87,12.45-15.950,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></div>
+      <div class="mkick">Kees Leemeijer</div>
+      <h2 id="mq">What do you want to see next?</h2>
+      <div class="mrow" id="mrow"></div>
+      <p class="mnote">Stand-in for the loader: the real one opens here as it does on the homepage, bird and all. A pick goes to that part of the homepage.</p>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div></div>
+
+<div class="phonewrap" id="phonewrap" hidden>
+  <div class="phone" id="phone">
+    <header class="mh"><button class="mk" id="pk" aria-expanded="false" aria-controls="plist" title="History"><svg viewBox="0 0 52.16 61.46"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></button></header>
+    <div class="pmain" id="pmain"></div>
+    <div class="pscrim" id="pscrim"></div>
+    <div class="plist" id="plist"></div>
+    <div class="toast" id="ptoast"></div>
+  </div>
+  <div class="pside"><b>Phones, the same in A, B and C.</b> Nothing new takes space: the K in the CV's top bar opens the history list, as it does on the homepage. Today that K scrolls back to the top of the CV. Tap the K to try it; the list's first row opens the menu.</div>
+</div>
+
+<div class="notes">
+  <h3>The same in A, B and C</h3>
+  <ul>
+    <li><b>The menu:</b> the K in the history opens the bird loader over the CV. It asks "What do you want to see next?", or "What brings you here?" for a visitor who came straight to the CV and has not seen it yet. A pick goes to that part of the homepage.</li>
+    <li><b>What counts as a page:</b> the CV and the portfolio. The CV's section links, the portfolio's filters and an opened project add nothing (an open project covers the history, like the lightbox on the homepage).</li>
+    <li><b>Back and Forward agree with it</b>, across the homepage and the CV: the history lasts for the tab, as it does now.</li>
+    <li><b>The sidebar's K</b> goes to the homepage, as the K does on the homepage's other pages. Today it scrolls to the top of the CV (my proposal; click it to see).</li>
+    <li><b>Never printed:</b> the CV's print styles and the application PDFs leave it out.</li>
+  </ul>
+</div>
+
+<script>
+const MAP = {"portrait.png": "/cv/images/portrait.png", "card1.png": "/cv/images/mega-highrise_timber_Render_2.png", "card2.jpg": "/cv/images/biosphere-optimization_fem-analysis.jpg", "card3.jpg": "/cv/images/huizenprinters-pavilion_during construction.jpg", "card4.webp": "/cv/images/floor-optimization_concrete-shell.webp", "card5.webp": "/cv/images/Aevum Pavilion.webp", "m-photo.webp": "/images/Animals/Kees-Leemeijer_Juvenile-Robin-480w.webp", "m-ai.webp": "/cv/images/print-board_cover.webp", "m-web.webp": "/cv/images/l2-photography_desktop.webp", "m-me.webp": "/images/Portraits/Kees-Leemeijer-480w.webp"};
+const F = (n) => encodeURI(MAP[n] || n);
+const TEAL = '#0E8192';
+const KP = '<path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/>';
+const K_GLYPH = '<svg class="kg" viewBox="0 0 52.16 61.46" fill="' + TEAL + '">' + KP + '</svg>';
+const LINK_GLYPH = '<svg class="kg" viewBox="0 0 24 24" fill="none" stroke="' + TEAL + '" stroke-width="2.6" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = (id) => document.getElementById(id);
+for (const svg of document.querySelectorAll('.klogo svg, .menu .mk svg')) svg.innerHTML = KP;   // one clean copy of the logo
+
+// ---------- pages ----------
+const PAGES = {
+  home: { short: 'Home', name: 'Home (the homepage)', site: true },
+  ai: { short: 'AI', name: 'How I work with AI', site: true },
+  'ai/ifc-sql': { short: 'ifc-sql', name: 'ifc-sql: Ask your building models', site: true },
+  cv: { short: 'CV', name: 'CV' },
+  portfolio: { short: 'Portfolio', name: 'Portfolio' },
+};
+const CONTACT = (other) => `<div class="contact"><a>kees_leemeijer@hotmail.com</a><a>+31 6 5720 2230</a><a>LinkedIn</a><a data-go="${other}">${other === 'portfolio' ? 'Portfolio' : 'Resume'}</a></div>`;
+const JOBS = [
+  ['Principal Digital Fabrication Engineer', 'Vertico, Eindhoven, Netherlands', 'Sep 2020 - Present',
+    "First hire after founding. Set Vertico's technical direction across R&D, software, materials, and delivery as the team grew from 3 to 14+, and now lead a three-person team.",
+    ["<strong>Set-on-Demand 3D Printing:</strong> Core developer of Vertico's set-on-demand printing system (hardware and process), eliminating formwork to enable shell structures and cutting material use by up to 95% on a printed earth-retaining wall.",
+     '<strong>Slicer &amp; Robot Kinematics:</strong> Led development of the custom C# slicer for gantry, ABB, and KUKA systems, now used by 40+ companies worldwide.',
+     "<strong>Material Development:</strong> Directed R&amp;D on Vertico's printing materials with SIKA, CUGLA, and Heidelberg, engineering controlled-setting mixes that enable overhangs beyond 90&deg;.",
+     '<strong>Project Delivery &amp; Specialist Engineering:</strong> Owned 20+ built projects end to end, from sales and pricing through design-to-fabrication.']],
+  ['Student Assistant: Building Physics', 'TU Delft, Research Unit Building Physics', 'Sep 2019 - Aug 2020',
+    'Built a beginner-friendly tool (Excel front-end, VBA backend) over an expert single-room heat-load model, converting inputs like U-values and glazing g-value into an automated PDF performance report. Adopted into the BSc Bouwkunde curriculum, where 360+ students each year use it.', []],
+  ['Student Assistant: Architectural Engineering', 'TU Delft, Department of Architectural Engineering', 'Jan 2019 - Aug 2019',
+    'Supported the MSc graduation coordinator across day-to-day duties for 110+ students and 10+ teaching staff.', []],
+  ['Freelance Course Author: MOOC Zero-Energy Design', 'Flex Delft (for TU Delft)', 'Mar 2019 - Apr 2019',
+    'Co-authored the course content for TU Delft\'s "Zero-Energy Design" MOOC, a 7-week course. Free on edX, it reaches 30,000+ learners a year.', []],
+];
+const CARDS = [
+  ['card1.png', '2017', 'Highrise Timber Diagrid', 'TU Delft: Most Innovative Design Award', 'Stiffness, not strength, governs a 169 m timber tower. As one of two structural engineers in an eight-person team, designed an LVL diagrid with CLT floors and steel tension rings.'],
+  ['card2.jpg', '2024', 'Biosphere Structural Design', 'Vertico, TU Delft & Eigenraam: Structural Design', 'An unreinforced sphere of printed stones only works if every joint stays in compression. Ran a shape optimization varying wall thickness so the 5 m shell stays compressive.'],
+  ['card3.jpg', '2022', 'Formwork-Free Shell Pavilion', 'De Huizenprinters: Fabrication Lead', 'Summum Engineering form-found a compression-only concrete shell; turning it into printable segments was the open problem.'],
+  ['card4.webp', '2020', 'Floorslab Optimization', "TU Delft: Master's Thesis", 'The project text from the portfolio data shows here.'],
+  ['card5.webp', '2024', 'Aevum Pavilion', 'Vertico, ZHA & EOC: Structural Fabrication', 'The project text from the portfolio data shows here.'],
+  ['m-ai.webp', '2026', 'Print Board: AI-built Print Review', 'Vertico: Deterministic Data Analysis', 'The project text from the portfolio data shows here.'],
+];
+function cvHTML() {
+  return `<div class="inner"><header class="hdr"><img src="${F('portrait.png')}" alt=""><div><h1>Kees Leemeijer</h1><p class="lead">Computational Design &amp; Fabrication Engineer</p>${CONTACT('portfolio')}</div></header>
+    <h2>Summary</h2><p>I solve what separates a design from a built structure. Trained as a building engineer, I've spent six years at Vertico taking robotic fabrication projects from first conversation to delivery, learning each engineering discipline the work demanded. Every project required the same translation: between architect and engineer, between design and machine, between what is and what is not yet possible. Closing those gaps is how the resource-efficient buildings we can only render today actually get built.</p>
+    <h2>Professional Experience</h2>` + JOBS.map(([t, org, when, d, li]) => `<article class="job"><h3>${t}</h3><div class="meta">${org}<span>${when}</span></div><p>${d}</p>${li.length ? '<ul>' + li.map((x) => `<li>${x}</li>`).join('') + '</ul>' : ''}</article>`).join('')
+    + '<h2>Education</h2><article class="job"><h3>MSc Building Technology</h3><div class="meta">TU Delft<span>2018 - 2020</span></div><p>The education section continues here.</p></article></div>';
+}
+function pfHTML() {
+  return `<div class="inner"><header class="hdr"><img src="${F('portrait.png')}" alt=""><div><h1>Kees Leemeijer</h1><p class="lead">Portfolio of Kees Leemeijer - Robotics &amp; Computational Design Specialist</p>${CONTACT('cv')}</div></header>
+    <div class="filters">${['All Projects', 'AI-first Development', 'Engineering', 'Software & Tool development', 'Digital Fabrication', 'Web Design & Branding'].map((f, i) => `<button class="fp${i ? '' : ' on'}" data-filter>${esc(f)}</button>`).join('')}</div>
+    <div class="grid">${CARDS.map(([img, yr, t, s, d]) => `<article class="cardp" data-open="${esc(t)}"><div class="ci"><img src="${F(img)}" alt=""><span class="yr">${yr}</span></div><div class="cb"><h4>${esc(t)}</h4><small>${esc(s)}</small><p>${esc(d)}</p></div></article>`).join('')}</div></div>`;
+}
+const NAV = {
+  cv: () => ['Summary', 'Experience', 'Education', 'Skills', 'Awards', 'Languages'].map((l, i) => `<a class="${i ? '' : 'on'}" data-sec>${l}</a>`).join('') + '<hr><a data-go="portfolio">Portfolio</a>',
+  portfolio: () => '<a data-go="cv">Resume</a><a class="on">Portfolio</a>',
+};
+
+// ---------- the visit ----------
+const S = { place: 'a', screen: 'desk', arrive: 'home' };
+let visits = [], cur = -1, uid = 0, origin = 'k', asked = true, page = null;
+const route = () => visits[cur].route;
+const question = () => (asked ? 'What do you want to see next?' : 'What brings you here?');
+function arrive(kind) {
+  S.arrive = kind;
+  origin = kind === 'link' ? 'link' : 'k'; asked = kind !== 'link';
+  const rs = kind === 'link' ? ['cv'] : ['home', 'ai', 'ai/ifc-sql', 'cv'];
+  visits = rs.map((r) => ({ route: r, uid: ++uid })); cur = visits.length - 1;
+  rebuild(); showPage();
+}
+function go(r) {   // a new page: anything after the current one drops off, like the browser's history
+  if (route() === r) return;
+  visits = visits.slice(0, cur + 1); visits.push({ route: r, uid: ++uid }); cur = visits.length - 1;
+  showPage(); sync(); paintLists();
+}
+function jump(i) {   // Back or Forward to a page already in the history
+  if (i < 0 || i >= visits.length || i === cur) return;
+  const r = visits[i].route, n = i - cur;
+  if (PAGES[r].site) { toast(`${n < 0 ? 'Back' : 'Forward'} ${Math.abs(n)} step${Math.abs(n) > 1 ? 's' : ''}, to ${PAGES[r].name} on the homepage`); return; }
+  cur = i; showPage(); sync(); paintLists();
+}
+function showPage() {
+  const r = route();
+  if (r === page) return;
+  page = r;
+  $('snav').innerHTML = NAV[r]();
+  $('main').className = 'main' + (r === 'portfolio' ? ' pf' : '');
+  $('main').innerHTML = r === 'cv' ? cvHTML() : pfHTML();
+  $('main').scrollTop = 0; prog();
+  $('pmain').innerHTML = r === 'cv' ? cvHTML() : pfHTML();
+  $('pmain').scrollTop = 0;
+}
+function prog() { const m = $('main'); $('progbar').style.height = `${(m.scrollTop / Math.max(1, m.scrollHeight - m.clientHeight)) * 100}%`; }
+$('main').addEventListener('scroll', prog);
+
+// ---------- clicks in the page ----------
+function pageClick(e) {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+  if (e.target.closest('[data-sec]')) { toast('A section link scrolls the CV; it adds nothing to the history'); return; }
+  if (e.target.closest('[data-filter]')) { toast('A filter adds nothing to the history'); return; }
+  const o = e.target.closest('[data-open]'); if (o) { toast(`${o.dataset.open} opens over the page and covers the history; it adds nothing`); return; }
+  if (e.target.closest('#klogo')) toast('The sidebar K goes to Home on the homepage (today it scrolls to the top of the CV)');
+}
+$('frame').addEventListener('click', pageClick);
+$('pmain').addEventListener('click', pageClick);
+let toastT = 0;
+function toast(msg) {
+  const t = S.screen === 'phone' ? $('ptoast') : $('toast');
+  t.textContent = msg; t.classList.add('on'); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+// ---------- settings ----------
+const WHY = {
+  a: '<b>A. Bottom right, as on the homepage (my pick).</b> Going from the homepage to the CV, the bar stays where it was and only the marker moves on to CV, which is what makes the change feel seamless. The text scrolls under a soft white band at the bottom, so the bar never sits on top of words.',
+  b: '<b>B. Foot of the sidebar.</b> It never covers the CV, and it sits with the CV\'s other navigation. Room for the last two pages; older ones fold into +n. Going from the homepage to the CV, it jumps from the right corner to the left one.',
+  c: '<b>C. A list in the sidebar.</b> Plain rows in the CV\'s own style, no liquid bar: the same list phones get. Calmest, and it shows every page at once, but the homepage then shows a bar and the CV a list for the same thing.',
+};
+for (const seg of document.querySelectorAll('.seg')) {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = seg.dataset.k; S[k] = b.dataset.v;
+    if (k === 'arrive') arrive(b.dataset.v);
+    else if (k === 'place') { rebuild(); paintLists(); }
+    paint();
+    if (window.brainstorm) window.brainstorm.send({ choice: 'place-' + S.place, ...S });
+  });
+}
+$('again').addEventListener('click', () => { closePhoneList(); arrive(S.arrive); paint(); });
+function paint() {
+  for (const seg of document.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', S[seg.dataset.k] === b.dataset.v);
+  $('why').innerHTML = WHY[S.place];
+  const phone = S.screen === 'phone';
+  $('wrap').hidden = phone; $('phonewrap').hidden = !phone;
+  $('trail').hidden = S.place === 'c';
+  $('trail').classList.toggle('left', S.place === 'b');
+  $('fade').hidden = S.place !== 'a';
+  $('main').style.paddingBottom = S.place === 'a' ? '110px' : '64px';
+  fit();
+}
+
+// ---------- the history as rows (C, and the phone list) ----------
+function rowsHTML(limit) {
+  const list = visits.map((v, i) => ({ v, i })).reverse();   // newest first
+  const shown = limit && list.length > limit ? list.slice(0, limit) : list;
+  const hidden = list.length - shown.length;
+  return `<div class="hl"><button class="hl-ask" data-menu><span>${question()}</span></button><ol>`
+    + shown.map(({ v, i }) => `<li><button class="hl-row${i === cur ? ' cur' : ''}${i > cur ? ' fwd' : ''}" data-idx="${i}" title="${esc(PAGES[v.route].name)}">${i === 0 ? (origin === 'link' ? LINK_GLYPH : K_GLYPH) : ''}<span>${esc(PAGES[v.route].short)}</span></button></li>`).join('')
+    + (hidden ? `<li><button class="hl-row more" data-idx="${list[shown.length].i}">+${hidden} earlier</button></li>` : '') + '</ol></div>';
+}
+function paintLists() {
+  $('sfoot').innerHTML = S.place === 'c' ? '<div class="hl-lbl">History</div>' + rowsHTML(5).replace('<div class="hl">', '<div class="hl" style="border-top:0;padding-top:0">') : '';
+  $('plist').innerHTML = rowsHTML(0);
+}
+function listClick(e) {
+  if (e.target.closest('[data-menu]')) { closePhoneList(); openMenu(); return; }
+  const r = e.target.closest('[data-idx]'); if (!r) return;
+  const i = +r.dataset.idx; if (i === cur) return;
+  closePhoneList(); jump(i);
+}
+$('sfoot').addEventListener('click', listClick);
+$('plist').addEventListener('click', listClick);
+// Phone: the K opens and closes the list.
+function closePhoneList() { $('plist').classList.remove('open'); $('pscrim').classList.remove('on'); $('pk').setAttribute('aria-expanded', 'false'); }
+$('pk').addEventListener('click', () => {
+  const open = !$('plist').classList.contains('open');
+  if (open) { paintLists(); $('plist').classList.add('open'); $('pscrim').classList.add('on'); $('pk').setAttribute('aria-expanded', 'true'); } else closePhoneList();
+});
+$('pscrim').addEventListener('click', closePhoneList);
+
+// ---------- the bar: one straight bar at rest; on hover it parts into liquid pills (the reference's code) ----------
+const TW = 900, H = 34, R = 11, PADX = 15, MAXV = 5;
+const nodes = new Map();
+let order = [], hov = null, overTrail = false, focusIn = false, openT = 0, closeT = 0;
+const O = { o: 0, vo: 0, o1: 0, vo1: 0 };
+const leftAnchored = () => S.place === 'b';
+const maxWidth = () => (S.place === 'b' ? 240 : 620);
+function natural(html) { $('meas').innerHTML = html; return Math.max(34, $('meas').offsetWidth + PADX * (html.startsWith('<svg') ? 1.6 : 2)); }
+function wanted() {
+  const list = [{ id: 'origin', kind: 'origin', html: origin === 'link' ? LINK_GLYPH : K_GLYPH, title: question() }];
+  const n = visits.length;
+  let s = Math.max(0, Math.min(cur, n - MAXV)), e = Math.min(n, s + MAXV);
+  const w = (i) => natural(esc(PAGES[visits[i].route].short));
+  const total = () => { let t = 34 + (s > 0 ? 44 : 0) + (e < n ? 44 : 0) + (S.place === 'b' ? 10 : 0); for (let i = s; i < e; i++) t += w(i); return t; };
+  while (total() > maxWidth() && e - s > 1) { if (s < cur) s++; else e--; }
+  if (s > 0) list.push({ id: 'more-b', kind: 'more', html: '+' + s, idx: s - 1, title: 'Earlier pages' });
+  for (let i = s; i < e; i++) list.push({ id: 'v' + visits[i].uid, kind: 'visit', html: esc(PAGES[visits[i].route].short), idx: i, title: PAGES[visits[i].route].name });
+  if (e < n) list.push({ id: 'more-a', kind: 'more', html: '+' + (n - e), idx: e, title: 'Later pages' });
+  return list;
+}
+function born(x) {
+  const nd = { hv: 0 };
+  for (const [k, v] of [['x', x], ['w', 0]]) Object.assign(nd, { [k]: v, [k + '1']: v, ['v' + k]: 0, ['v' + k + '1']: 0 });
+  return nd;
+}
+function sync() {
+  const list = wanted();
+  const ids = new Set(list.map((d) => d.id));
+  for (const nd of nodes.values()) if (!ids.has(nd.id)) nd.dying = true;
+  list.forEach((d, k) => {
+    let nd = nodes.get(d.id);
+    if (!nd) {
+      const el = document.createElement('button');
+      $('trail').append(el);
+      const before = k > 0 ? nodes.get(list[k - 1].id) : null;
+      nd = born(before ? before.x + before.w : (leftAnchored() ? 0 : TW));
+      Object.assign(nd, { id: d.id, el });
+      el.addEventListener('click', () => onTrail(nd));
+      el.addEventListener('mouseenter', () => { hov = nd.id; });
+      el.addEventListener('mouseleave', () => { if (hov === nd.id) hov = null; });
+      nodes.set(d.id, nd);
+    }
+    nd.kind = d.kind; nd.idx = d.idx; nd.dying = false; nd.el.title = d.title;
+    if (nd.html !== d.html) { nd.html = d.html; nd.el.innerHTML = `<span>${d.html}</span>`; nd.natural = natural(d.html); }
+    nd.el.className = 'tn ' + d.kind + (d.kind === 'visit' && d.idx === cur ? ' cur' : '') + (d.kind === 'visit' && d.idx > cur ? ' fwd' : '');
+  });
+  order = list.map((d) => d.id);
+}
+function rebuild() {   // a new arrival or a new place: start from a settled bar, no travel
+  for (const nd of nodes.values()) nd.el.remove();
+  nodes.clear(); M.to = null; M.from = null; M.snap = null;
+  sync(); layout();
+  for (const nd of nodes.values()) for (const k of ['x', 'w']) { const t = k === 'x' ? nd.tx : nd.tw; nd[k] = t; nd[k + '1'] = t; nd['v' + k] = 0; nd['v' + k + '1'] = 0; }
+  paintLists();
+}
+function onTrail(nd) {
+  if (nd.dying) return;
+  if (nd.kind === 'origin') openMenu(); else jump(nd.idx);
+}
+$('trail').addEventListener('mouseenter', () => { clearTimeout(closeT); openT = setTimeout(() => { overTrail = true; }, 120); });
+$('trail').addEventListener('mouseleave', () => { clearTimeout(openT); closeT = setTimeout(() => { overTrail = false; }, 500); });
+$('trail').addEventListener('focusin', () => { focusIn = true; });
+$('trail').addEventListener('focusout', () => { focusIn = false; });
+function layout() {
+  const list = order.map((id) => nodes.get(id));
+  const c = list.find((n) => n.kind === 'visit' && n.idx === cur);
+  const o = O.o;
+  const gap = (a, b) => o * (4 + (a === c || b === c ? 12 : 0) + 6 * Math.max(a.hv, b.hv) + (a.kind === 'origin' ? 6 : 0));
+  if (leftAnchored()) {
+    let left = 0;
+    list.forEach((nd, k) => { nd.tw = nd.natural; nd.tx = left; if (k < list.length - 1) left = nd.tx + nd.tw + gap(nd, list[k + 1]); });
+  } else {
+    let right = TW;
+    for (let k = list.length - 1; k >= 0; k--) { const nd = list[k]; nd.tw = nd.natural; nd.tx = right - nd.tw; if (k > 0) right = nd.tx - gap(list[k - 1], nd); }
+  }
+  for (const nd of nodes.values()) if (nd.dying) { nd.tx = nd.x + nd.w / 2; nd.tw = 0; }
+}
+function ease2(o, k, target, dt, w) {   // two critically damped stages in a row: soft start, soft landing, no overshoot
+  const a1 = w * w * (target - o[k + '1']) - 2 * w * o['v' + k + '1']; o['v' + k + '1'] += a1 * dt; o[k + '1'] += o['v' + k + '1'] * dt;
+  const a = w * w * (o[k + '1'] - o[k]) - 2 * w * o['v' + k]; o['v' + k] += a * dt; o[k] += o['v' + k] * dt;
+}
+const inOut = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+function rr(x, w, y, h, rad) {
+  if (w < 0.3 || h < 0.3) return '';
+  const r = Math.min(rad, w / 2, h / 2);
+  return `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+}
+function bridge(a, b) {
+  const xa = a.x + a.w, xb = b.x, g = xb - xa, G = 36;
+  if (g >= G || a.w < 6 || b.w < 6) return '';
+  const cy = H / 2, n = Math.max(0.3, cy * Math.pow(Math.max(0, 1 - Math.max(0, g) / G), 1.35));
+  const x0 = xa - R, x1 = xb + R, m = (xa + xb) / 2, c = Math.max(3, g * 0.38 + 3);
+  return `M${x0} 0C${x0 + R} 0 ${m - c} ${cy - n} ${m} ${cy - n}C${m + c} ${cy - n} ${x1 - R} 0 ${x1} 0`
+    + `V${H}C${x1 - R} ${H} ${m + c} ${cy + n} ${m} ${cy + n}C${m - c} ${cy + n} ${x0 + R} ${H} ${x0} ${H}Z`;
+}
+const M = { to: null, from: null, t0: 0, snap: null, l: 0, r: 0 };
+const spanOf = (nd) => { const cx = nd.x + nd.w / 2; return [cx - 8, cx + 8]; };
+function marker(c, now) {
+  if (!c) return null;
+  const p0 = M.to ? (now - M.t0) / 1000 : 1;
+  if (c.id !== M.to) { M.snap = p0 < 1 && M.to ? [M.l, M.r] : null; M.from = M.to; M.to = c.id; M.t0 = now; }
+  const p = (now - M.t0) / 1000, to = spanOf(c);
+  const fromNode = M.from ? nodes.get(M.from) : null;
+  const from = M.snap || (fromNode && !fromNode.dying ? spanOf(fromNode) : null);
+  if (!from) { M.l = to[0]; M.r = to[1]; return M; }
+  const q = inOut(p);
+  M.l = lerp(from[0], to[0], q); M.r = lerp(from[1], to[1], q);
+  return M;
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  ease2(O, 'o', overTrail || focusIn ? 1 : 0, dt, 9 / 1.3);
+  for (const nd of nodes.values()) { const want = !nd.dying && hov === nd.id ? 1 : 0; nd.hv += (want - nd.hv) * (1 - Math.exp(-dt / 0.3)); }
+  layout();
+  for (const nd of nodes.values()) { ease2(nd, 'x', nd.tx, dt, 9); ease2(nd, 'w', nd.tw, dt, 9); nd.w = Math.max(0, nd.w); }
+  for (const nd of [...nodes.values()]) if (nd.dying && nd.w < 0.8) { nd.el.remove(); nodes.delete(nd.id); }
+  const list = order.map((id) => nodes.get(id)).filter(Boolean);
+  const all = [...nodes.values()].sort((a, b) => a.x - b.x);
+  let rects = '', bridges = '';
+  for (const nd of all) rects += rr(nd.x, nd.w, 0, H, R);
+  for (let k = 1; k < list.length; k++) bridges += bridge(list[k - 1], list[k]);
+  $('rc').setAttribute('d', rects); $('br').setAttribute('d', bridges);
+  for (const nd of nodes.values()) {
+    nd.el.style.transform = `translateX(${nd.x}px)`;
+    nd.el.style.width = `${Math.max(0, nd.w)}px`;
+    nd.el.style.opacity = nd.tw > 0 ? Math.max(0, Math.min(1, (nd.w / nd.tw - 0.6) / 0.35)) : Math.max(0, nd.w / 40 - 0.3);
+  }
+  if (all.length) { const lo = all[0].x, hi = Math.max(...all.map((n) => n.x + n.w)); Object.assign($('hit').style, { left: `${lo - 14}px`, width: `${hi - lo + 28}px` }); }
+  const c = list.find((n) => n.kind === 'visit' && n.idx === cur);
+  const m = marker(c, now);
+  $('mkr').setAttribute('d', m ? rr(m.l, Math.max(0, m.r - m.l), H - 9, 2, 1) : '');
+  requestAnimationFrame(frame);
+}
+
+// ---------- the menu (stand-in for the loader) ----------
+const CH = [['photography', 'Photography', 'm-photo.webp'], ['ai', 'How I work with AI', 'm-ai.webp'], ['websites', 'Websites I built', 'm-web.webp'], ['about', 'About me', 'm-me.webp']];
+const tiles = CH.map(([to, l, img]) => `<button class="mb" data-pick="${esc(l)}"><div class="pic"><img src="${F(img)}" alt=""></div><div class="nm">${esc(l)}</div></button>`).join('');
+$('mrow').innerHTML = tiles;
+const pmenu = document.createElement('div');
+pmenu.className = 'pmenu'; pmenu.hidden = true;
+pmenu.innerHTML = `<button class="pill mclose" data-close>Close</button><div class="mk"><svg viewBox="0 0 52.16 61.46">${KP}</svg></div><h2 id="pmq"></h2><div class="pgrid">${tiles}</div><p class="mnote">Stand-in for the loader, as on the homepage.</p>`;
+$('phone').append(pmenu);
+const menuEl = () => (S.screen === 'phone' ? pmenu : $('menu'));
+function openMenu() {
+  $('mq').textContent = question(); $('pmq').textContent = question();
+  const m = menuEl(); m.classList.remove('out'); m.hidden = false;
+}
+function closeMenu(then) {
+  const m = menuEl(); m.classList.add('out');
+  setTimeout(() => { m.hidden = true; if (then) then(); }, 330);
+}
+for (const m of [$('menu'), pmenu]) m.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) { e.stopPropagation(); asked = true; closeMenu(() => { sync(); paintLists(); }); return; }
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  e.stopPropagation(); asked = true;
+  closeMenu(() => { sync(); paintLists(); toast(`Goes to ${b.dataset.pick} on the homepage, a new page in the history`); });
+});
+
+// ---------- fit and start ----------
+function fit() {   // the whole frame on screen under the controls, never smaller than 62 %
+  const room = innerHeight - document.querySelector('.panel').offsetHeight - 40;
+  const s = Math.max(0.62, Math.min(1, (document.documentElement.clientWidth - 24) / 1280, room / 760)); $('scaler').style.transform = `scale(${s})`; $('wrap').style.height = `${760 * s}px`; $('wrap').style.width = `${1280 * s}px`; }
+addEventListener('resize', fit);
+arrive('home'); paint();
+document.fonts.ready.then(() => rebuild());
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
