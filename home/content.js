@@ -22,7 +22,7 @@ export const BRANCHES = [
     id: 'photography',
     label: 'Photography',
     short: 'Photography',   // the trail's label (spec 6)
-    sub: 'Urban, animals, architecture, portraits',
+    sub: 'Birds, events, products, portraits, lifestyle',
     next: ['contact'],
   },
   {
@@ -81,9 +81,9 @@ export const LOADER = [
     id: 'photography',
     quote: 'Most of what is worth seeing goes unnoticed. A picture gives it the time to be seen.',
     photos: [
-      { src: 'images/Animals/Kees-Leemeijer_Juvenile-Robin.webp', focus: [0.47, 0.62] },
-      { src: 'images/Urban/Kees-Leemeijer_New-York-Brooklyn-bridge.webp', focus: [0.63, 0.45] },
-      { src: 'images/Architecture/Kees-Leemeijer_Sagrada-Familia.webp', focus: [0.5, 0.5] },
+      { src: 'images/L2/Birds/P1-European_Robin.webp', focus: [0.57, 0.38] },
+      { src: 'images/L2/Portraits/T1-Portraits_I.webp', focus: [0.55, 0.46] },
+      { src: 'images/L2/Lifestyle/L7-Lifestyle_II.webp', focus: [0.48, 0.38] },
     ],
   },
   {

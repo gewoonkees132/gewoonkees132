@@ -68,7 +68,7 @@ test('every route builds, and every picture it names is in git', async () => {
   const { buildView, allRoutes } = await import('../views.js');
   const data = { photos, projects };
   const routes = allRoutes(data);
-  assert.ok(routes.length === 26);
+  assert.ok(routes.length === 23);   // Home, five branches, five L2 collections, twelve projects
   for (const r of routes) {
     const v = buildView(r, data);
     assert.ok(v, JSON.stringify(r));

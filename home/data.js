@@ -8,7 +8,7 @@ export function slug(s) {
   return String(s).toLowerCase();
 }
 
-// Photo from projects.json ("images/Urban/X.webp"); w inserts the width suffix.
+// Photo from projects.json ("images/L2/Birds/X.webp"); w inserts the width suffix.
 export function photoSrc(src, w) {
   const path = w ? src.replace(/\.webp$/, `-${w}w.webp`) : src;
   return '/' + enc(path);

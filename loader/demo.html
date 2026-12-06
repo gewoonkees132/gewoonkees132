@@ -107,9 +107,9 @@ const REF = QS.get('pics') === 'ref';
 const P = (src, ref, caption, focus, refFocus) => ({ src:REF ? `../.superpowers/shots/img/${ref}` : `../${src}`, caption, focus:REF && refFocus ? refFocus : focus });
 const CHOICES = [
   { id:'photography', label:'Photography', quote:'Most of what is worth seeing goes unnoticed. A picture gives it the time to be seen.', pictures:[
-    P('images/Animals/Kees-Leemeijer_Juvenile-Robin-1024w.webp', 'r7-photo-1.jpg', 'Juvenile robin', [.47, .62]),
-    P('images/Urban/Kees-Leemeijer_New-York-Brooklyn-bridge-1024w.webp', 'r7-photo-2.jpg', 'New York, Brooklyn Bridge', [.63, .45]),
-    P('images/Architecture/Kees-Leemeijer_Sagrada-Familia-1024w.webp', 'r7-photo-3.jpg', 'Sagrada Familia, interior', [.5, .5]) ] },
+    P('images/L2/Birds/P1-European_Robin-1024w.webp', 'r7-photo-1.jpg', 'European Robin', [.57, .38]),
+    P('images/L2/Portraits/T1-Portraits_I-1024w.webp', 'r7-photo-2.jpg', 'Portraits I', [.55, .46]),
+    P('images/L2/Lifestyle/L7-Lifestyle_II-1024w.webp', 'r7-photo-3.jpg', 'Lifestyle II', [.48, .38]) ] },
   { id:'ai', label:'How I work with AI', quote:'You can outsource your thinking, but never your understanding. When answers are everywhere, asking the right question becomes everything.', pictures:[
     P('cv/images/print-board_cover.webp', 'r7-ai-1.jpg', 'Print Board: AI-built Print Review', [.3, .45]),
     P('cv/images/ifc-sql_cover.webp', 'r7-ai-2.jpg', 'ifc-sql: Ask Your Building Models', [.36, .55]),
@@ -124,13 +124,13 @@ const CHOICES = [
 
 /* ---------- The stand-in homepage ---------- */
 const MORE = {
-  photography:['images/Animals/Kees-Leemeijer_Dalmatian-Pelican-768w.webp', 'images/Urban/Kees-Leemeijer_New-York-sunset-skyline-768w.webp', 'images/Animals/Kees-Leemeijer_King-weaver-768w.webp', 'images/Architecture/Kees-Leemeijer_Penn-Station-guastavino-tile-vault-768w.webp', 'images/Urban/Kees-Leemeijer_Lisbon-lighttower-768w.webp'],
+  photography:['images/L2/Birds/P5-Green_Bee-eater-768w.webp', 'images/L2/Events/E1-Bouwen_met_Aarde-768w.webp', 'images/L2/Birds/P7-Eurasian_Blue_Tit-768w.webp', 'images/L2/Products/R4-Colour_Printing-768w.webp', 'images/L2/Lifestyle/L1-Lifestyle_I-768w.webp'],
   ai:['cv/images/ifc-sql_all-doors.webp', 'cv/images/vasecreator-codesign_cover.webp', 'cv/images/agentic-mesh-audit_face-orientation.png', 'cv/images/ifc-sql_sql-query.webp', 'cv/images/print-board_cover.webp'],
   web:['cv/images/burnout-help_desktop.webp', 'cv/images/bl-sprinkler_desktop.webp', 'cv/images/l2-photography_collection.webp', 'cv/images/burnout-help_mobile.webp', 'cv/images/l2-photography_focus.webp'],
-  about:['cv/images/Aevum Pavilion.webp', 'images/Animals/Kees-Leemeijer_Juvenile-Robin-768w.webp', 'cv/images/ifc-sql_cover.webp', 'cv/images/l2-photography_desktop.webp', 'images/Architecture/Kees-Leemeijer_Sagrada-Familia-1-768w.webp']
+  about:['cv/images/Aevum Pavilion.webp', 'images/L2/Birds/P1-European_Robin-768w.webp', 'cv/images/ifc-sql_cover.webp', 'cv/images/l2-photography_desktop.webp', 'images/L2/Events/E8-Addidex_2026-768w.webp']
 };
-const SUB = { photography:'Urban, animals, architecture, portraits', ai:'Tools built by directing AI agents', web:'Sites for brands and small businesses', about:'Who I am, my CV, how to reach me' };
-const PILLS = { photography:['All', 'Urban', 'Animals', 'Architecture', 'Portraits', 'Plants'], ai:['Print Board', 'ifc-sql', 'Agentic Mesh Audit', 'Vasecreator'], web:['Burnout Help', 'L2. Photography', 'B&L Sprinkler', 'Vasecreator'], about:['About me', 'CV', 'Contact'] };
+const SUB = { photography:'Birds, events, products, portraits, lifestyle', ai:'Tools built by directing AI agents', web:'Sites for brands and small businesses', about:'Who I am, my CV, how to reach me' };
+const PILLS = { photography:['All', 'Birds', 'Events', 'Products', 'Portraits', 'Lifestyle'], ai:['Print Board', 'ifc-sql', 'Agentic Mesh Audit', 'Vasecreator'], web:['Burnout Help', 'L2. Photography', 'B&L Sprinkler', 'Vasecreator'], about:['About me', 'CV', 'Contact'] };
 const PAT = { 5:['s24', 's22', 's22', 's22', 's22'], 6:['s24', 's22', 's22', 's22', 's21', 's21'] };
 const url = src => src.startsWith('..') ? src : '../' + src.split('/').map(encodeURIComponent).join('/');
 

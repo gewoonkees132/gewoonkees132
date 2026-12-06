@@ -109,5 +109,5 @@ test('the static Home is the markup renderView makes for Home', async () => {
   assert.equal(inner(/<main class="stage" id="stage">([\s\S]*?)<\/main>/).replace(' data-static', ''), flat(stageHTML(view, { still: true })));
   assert.equal(inner(/<nav class="path static" id="path" aria-label="Path">([\s\S]*?)<\/nav>/), flat(pathHTML(view, { still: true })));
   assert.equal(inner(/<nav class="toggles static" id="toggles" aria-label="Explore">([\s\S]*?)<\/nav>/), flat(togglesHTML(view, { still: true })));
-  assert.match(staticHome, /<img src="\/images\/Animals\/Kees-Leemeijer_Juvenile-Robin-1024w\.webp"[^>]* style="object-position:47% 62%"/);
+  assert.match(staticHome, /<img src="\/images\/L2\/Birds\/P1-European_Robin-1024w\.webp"[^>]* style="object-position:57% 38%"/);
 });
