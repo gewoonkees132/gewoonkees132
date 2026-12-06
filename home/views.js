@@ -1,0 +1,185 @@
+// Pure: a route plus the data becomes a View (spec sections 5, 6.2 to 6.4, 9).
+
+import { SITE, HOME, BRANCHES, NEXT, LOADER, UI } from './content.js';
+import { formatRoute } from './routes.js';
+import { slug, photoSrc, projectSrc, stillOf, baseOf, shortTitle } from './data.js';
+
+const nfc = (s) => s.normalize('NFC');
+const home = { label: SITE.name, hash: '#/' };
+const img = (src, focus) => (focus ? { src, focus } : { src });
+const branchOf = (id) => BRANCHES.find((b) => b.id === id);
+const hashOf = (branch, child) => formatRoute({ branch, child });
+const projectCover = (p) => projectSrc(stillOf(p.image || p.gallery[0].src));
+const photoOf = (photos, src) => photos.find((p) => nfc(p.src) === nfc(src));
+const categories = (photos) => [...new Set(photos.map((p) => p.category))];
+const nextOf = (b) => b.next.map((id) => ({ ...NEXT[id] }));
+
+function exploreToggles(active) {
+  return { label: UI.explore, items: BRANCHES.map((b) => ({ label: b.label, hash: hashOf(b.id), active: b.id === active })) };
+}
+
+function textTile(heading, kicker, title, body, extra = {}) {
+  return { kind: 'text', heading, kicker, title, body, pills: [], links: [], ...extra };
+}
+
+// The picture of a loader pick or skip cover, else the tile's own.
+function leadImg(lead) { return img(lead.src, lead.focus); }
+
+// Move the item whose picture matches lead to the front (no duplicate).
+function withLead(list, lead, srcOf) {
+  if (!lead) return list;
+  const i = list.findIndex((x) => nfc(baseOf(srcOf(x))) === nfc(baseOf(lead.src)));
+  return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list;
+}
+
+function finish(route, id, path, up, toggles, branch, tiles, extra = {}) {
+  const last = path[path.length - 1].label;
+  const count = tiles.filter((t) => t.kind !== 'text').length;
+  return {
+    id, route, up, toggles, tiles, count,
+    title: path.length === 1 ? SITE.title : `${last} | ${SITE.name}`,
+    announce: `${last}, ${count} item${count === 1 ? '' : 's'}`,
+    path, loaderPill: false,
+    next: branch ? nextOf(branch) : [],
+    ...extra,
+  };
+}
+
+function defaultCovers(data) {
+  const photo = LOADER[0].photos[0];
+  const proj = (i) => { const l = LOADER[i].projects[0]; return img(projectCover(data.projects[l.key]), l.focus); };
+  const tools = data.projects[branchOf('tools').projects[0]];
+  return [img(photoSrc(photo.src, 1024), photo.focus), proj(1), proj(2), img(projectCover(tools))];
+}
+
+function homeView(route, data, opts) {
+  const defaults = defaultCovers(data);
+  const cover = (i) => (opts.covers && opts.covers[i]) ? leadImg(opts.covers[i]) : defaults[i];
+  const link = (b, i) => ({ kind: 'link', hash: hashOf(b.id), img: cover(i), label: b.label, sub: b.sub, branch: true });
+  const [photography, ai, websites, tools] = ['photography', 'ai', 'websites', 'tools'].map(branchOf);
+  const tiles = [
+    link(photography, 0),
+    textTile('h1', HOME.kicker, HOME.heading, [HOME.text], {
+      portrait: photoSrc(HOME.portrait),
+      pills: [{ label: HOME.aboutPill, hash: hashOf('about') }],
+    }),
+    link(ai, 1), link(websites, 2), link(tools, 3),
+  ];
+  return finish(route, 'home', [{ ...home, hash: null }], null, exploreToggles(null), null, tiles, { loaderPill: true });
+}
+
+function photographyView(route, data, opts) {
+  const b = branchOf('photography');
+  const cats = categories(data.photos);
+  const cat = route.child ? cats.find((c) => slug(c) === route.child) : null;
+  if (route.child && !cat) return null;
+  const list = withLead(data.photos.filter((p) => !cat || p.category === cat), opts.lead, (p) => photoSrc(p.src));
+  const items = list.map((p) => ({ src: photoSrc(p.src, 1920), title: p.title, sub: p.category }));
+  const tiles = list.map((p, i) => ({
+    kind: 'photo',
+    img: i === 0 && opts.lead && nfc(baseOf(photoSrc(p.src))) === nfc(baseOf(opts.lead.src))
+      ? leadImg(opts.lead) : img(photoSrc(p.src, i === 0 ? 1024 : 768)),
+    alt: p.title, label: p.title, sub: p.category,
+    lightbox: { items, index: i },
+  }));
+  const toggles = {
+    label: UI.themes,
+    items: [{ label: UI.all, hash: hashOf('photography'), active: !cat },
+      ...cats.map((c) => ({ label: c, hash: hashOf('photography', slug(c)), active: c === cat }))],
+  };
+  const path = [home, { label: b.label, hash: cat ? hashOf('photography') : null }];
+  if (cat) path.push({ label: cat, hash: null });
+  return finish(route, cat ? `photography/${slug(cat)}` : 'photography', path, cat ? hashOf('photography') : '#/', toggles, b, tiles);
+}
+
+function aboutView(route, data, opts) {
+  const b = branchOf('about');
+  const portrait = opts.lead ? leadImg(opts.lead) : img(photoSrc(b.portrait));
+  const tiles = [
+    {
+      kind: 'photo', img: portrait, alt: SITE.name, label: SITE.name, sub: 'Portrait',
+      lightbox: { items: [{ src: photoSrc(b.portrait.replace(/-1024w\.webp$/, '.webp'), 1920), title: SITE.name, sub: 'Portrait' }], index: 0 },
+    },
+    textTile('h2', b.about.kicker, b.about.heading, [b.about.text]),
+  ];
+  return finish(route, 'about', [home, { label: b.label, hash: null }], '#/', exploreToggles('about'), b, tiles);
+}
+
+function projectToggles(b, data, active) {
+  return {
+    label: UI.projects,
+    items: b.projects.map((k) => ({ label: shortTitle(data.projects[k].title), hash: hashOf(b.id, k), active: k === active })),
+  };
+}
+
+function branchView(route, data, opts) {
+  const b = branchOf(route.branch);
+  const keys = withLead(b.projects, opts.lead, (k) => projectCover(data.projects[k]));
+  const tiles = keys.map((k, i) => {
+    const p = data.projects[k];
+    return {
+      kind: 'link', hash: hashOf(b.id, k),
+      img: i === 0 && opts.lead && nfc(baseOf(projectCover(p))) === nfc(baseOf(opts.lead.src)) ? leadImg(opts.lead) : img(projectCover(p)),
+      label: p.title, sub: p.subtitle,
+    };
+  });
+  if (b.intro) tiles.splice(1, 0, textTile('h2', b.intro.kicker, b.intro.heading, [b.intro.text]));
+  return finish(route, b.id, [home, { label: b.label, hash: null }], '#/', projectToggles(b, data, null), b, tiles);
+}
+
+function projectView(route, data) {
+  const b = branchOf(route.branch);
+  if (!b.projects.includes(route.child)) return null;
+  const p = data.projects[route.child];
+  const gallery = p.gallery && p.gallery.length ? p.gallery : [{ src: p.image, caption: p.alt }];
+  const items = gallery.map((g) => ({ src: projectSrc(g.src), title: p.title, sub: g.caption || '' }));
+  const links = [];
+  if (p.url) links.push({ label: UI.visit, href: p.url });
+  if (p.repo) links.push({ label: UI.code, href: p.repo });
+  const text = textTile('h2', `${p.subtitle}, ${p.year}`, p.title, [p.description], { links });
+  if (p.metrics) text.metric = { primary: p.metrics.primary, secondary: p.metrics.secondary };
+  const tiles = [text, ...gallery.map((g, i) => ({
+    kind: 'photo', img: img(projectSrc(g.src)), alt: g.caption || p.title,
+    label: p.title, sub: g.caption || '', lightbox: { items, index: i },
+  }))];
+  const path = [home, { label: b.label, hash: hashOf(b.id) }, { label: shortTitle(p.title), hash: null }];
+  return finish(route, `${b.id}/${route.child}`, path, hashOf(b.id), projectToggles(b, data, route.child), b, tiles);
+}
+
+export function buildView(route, data, opts = {}) {
+  if (route.page) return null;
+  if (!route.branch) return route.child ? null : homeView(route, data, opts);
+  const b = branchOf(route.branch);
+  if (!b) return null;
+  if (b.id === 'photography') return photographyView(route, data, opts);
+  if (b.id === 'about') return route.child ? null : aboutView(route, data, opts);
+  return route.child ? projectView(route, data) : branchView(route, data, opts);
+}
+
+export function allRoutes(data) {
+  const routes = [{ branch: null, child: null, page: null }];
+  for (const b of BRANCHES) {
+    routes.push({ branch: b.id, child: null, page: null });
+    if (b.id === 'photography') for (const c of categories(data.photos)) routes.push({ branch: b.id, child: slug(c), page: null });
+    for (const k of b.projects || []) if (b.id !== 'photography') routes.push({ branch: b.id, child: k, page: null });
+  }
+  return routes;
+}
+
+export function loaderChoices(data) {
+  return LOADER.map((l) => {
+    const b = branchOf(l.id);
+    let pictures;
+    if (l.photos) pictures = l.photos.map((p) => ({ src: photoSrc(p.src, 1024), caption: photoOf(data.photos, p.src).title, focus: p.focus }));
+    else if (l.projects) pictures = l.projects.map((p) => ({ src: projectCover(data.projects[p.key]), caption: data.projects[p.key].title, focus: p.focus }));
+    else pictures = l.pictures.map((p) => ({ src: photoSrc(p.src), caption: p.caption, focus: p.focus }));
+    return { id: l.id, label: b.label, pictures };
+  });
+}
+
+export function preloadList(data) {
+  const covers = buildView({ branch: null, child: null, page: null }, data).tiles
+    .filter((t) => t.kind === 'link').map((t) => t.img.src);
+  const list = [...covers, photoSrc(HOME.portrait), ...loaderChoices(data).map((c) => c.pictures[0].src)];
+  return [...new Set(list)].slice(0, 12);
+}

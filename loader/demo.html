@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Homepage loader: demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../cv/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="loader.css">
+<style>
+  /* A stand-in for the homepage: a simplified copy of draft/index.html (its chrome, mosaic and
+     tile styles), so the loader has something real to move into. Not the homepage itself. */
+  :root { --bg:#F2EEE5; --ink:#1f2328; --mute:#76736c; --line:#ddd6c8; --card:#fbf9f4; --accent:#0E8192; --gap:10px;
+          --top:72px; --right:224px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Nunito", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  button, a { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-decoration:none; }
+
+  .topbar { position:fixed; top:0; left:0; right:0; height:var(--top); display:flex; align-items:center; gap:16px; padding:0 var(--left); z-index:20; }
+  .logo { width:30px; height:34px; flex:none; display:block; }
+  .logo svg { width:100%; height:100%; fill:var(--ink); display:block; }
+  .path { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); white-space:nowrap; overflow:hidden; min-width:0; }
+  .path a { color:var(--ink); } .path a:hover { color:var(--accent); }
+  .path .sep { opacity:.45; font-weight:500; } .path .here { color:var(--accent); }
+  .path .crumb { animation:crumbIn .35s var(--ease) both; }
+  @keyframes crumbIn { from { opacity:0; transform:translateX(-6px); } }
+  .topbar .right { margin-left:auto; display:flex; gap:8px; align-items:center; flex:none; }
+
+  .toggles { position:fixed; top:var(--top); right:var(--left); width:calc(var(--right) - 40px); display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:2px 4px 8px 0; z-index:20; }
+  .tg-label { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:0 2px 2px 0; animation:pillIn .4s var(--ease) both; }
+  .pill { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line);
+          color:#3b3b38; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.05); flex:none; animation:pillIn .4s var(--ease) both; }
+  .pill.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .pill.ext { background:transparent; border-style:dashed; }
+  @keyframes pillIn { from { opacity:0; transform:translateX(10px); } }
+
+  .caption { position:fixed; left:var(--left); right:calc(var(--right) + 160px); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:14px; z-index:20; animation:fadeIn .4s .15s both; }
+  .caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
+  .caption span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .statusbar { position:fixed; right:var(--left); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:18px; z-index:20; font-size:11px; color:var(--mute); animation:fadeIn .4s .2s both; }
+  .statusbar kbd { font:inherit; font-size:10px; font-weight:700; padding:2px 6px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:#55534e; }
+  .count { font-weight:700; color:var(--ink); letter-spacing:.06em; }
+  @keyframes fadeIn { from { opacity:0; } }
+
+  .stage { position:fixed; top:var(--top); right:var(--right); bottom:var(--bottom); left:var(--left); }
+  .page { height:100%; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr); gap:var(--gap); padding-bottom:var(--gap); }
+  .tile { position:relative; border-radius:8px; overflow:hidden; background:#ddd6c8; cursor:pointer; min-height:0; outline:none; text-align:left;
+          transition:filter .45s, opacity .45s, transform .45s var(--ease), box-shadow .45s; animation:tileIn .55s var(--ease) both; }
+  @keyframes tileIn { from { opacity:0; transform:translateY(14px) scale(.97); } }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tile.focus { box-shadow:0 14px 34px rgba(40,34,20,.18); transform:translateY(-2px); }
+  .tile:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .stage.has-focus .tile:not(.focus) { filter:grayscale(1); opacity:.82; }
+  .tile .lab { position:absolute; left:14px; right:14px; bottom:12px; z-index:1; color:#fff; font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+  .tile .lab small { display:block; margin-top:3px; font-size:12.5px; font-weight:500; letter-spacing:.01em; text-transform:none; opacity:.92; }
+  .tile.labelled::after { content:""; position:absolute; inset:auto 0 0 0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.6)); pointer-events:none; }
+  .s24{grid-column:span 2;grid-row:span 4} .s22{grid-column:span 2;grid-row:span 2} .s21{grid-column:span 2;grid-row:span 1}
+
+  /* Held back while the loader moves in: the loader calls revealChrome() and revealTiles(). */
+  body.held .path, body.held .topbar .right, body.held .toggles, body.held .caption, body.held .statusbar { visibility:hidden; }
+  body.held .path *, body.held .toggles * { animation:none; }
+  .page.held .tile:not(.lead) { opacity:0; animation:none; }
+  .tile.lead { animation:none; }
+
+  @media (max-width: 760px) {
+    :root { --top:58px; --right:12px; --left:12px; --bottom:64px; --gap:8px; }
+    .caption, .statusbar .keys { display:none; }
+    .toggles { top:auto; bottom:12px; left:12px; right:12px; width:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:2px; scrollbar-width:none; }
+    .tg-label { display:none; }
+    .stage { overflow-y:auto; scrollbar-width:none; }
+    .page { height:auto; grid-template-columns:repeat(2,1fr); grid-template-rows:none; grid-auto-rows:30vw; }
+    .s24{grid-column:span 1;grid-row:span 2} .s22{grid-column:span 1;grid-row:span 1} .s21{grid-column:span 1;grid-row:span 1}
+    .statusbar { display:none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:1ms !important; animation-delay:0s !important; transition:none !important; } }
+  /* The fake clock (?sim=): the stand-in's own animations jump to their end. */
+  html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !important; animation-delay:0s !important; transition:none !important; }
+  .debug { position:fixed; left:8px; bottom:8px; z-index:2000; background:#fff; font:11px monospace; padding:6px; max-width:60vw; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" id="logo" href="#" aria-label="What brings you here?" title="What brings you here?"><svg viewBox="0 0 52.16 61.46" aria-hidden="true"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></a>
+    <nav class="path" id="path" aria-label="Path"></nav>
+    <div class="right"><a class="pill" href="../cv/" style="animation:none">CV</a></div>
+  </header>
+  <aside class="toggles" id="toggles" aria-label="Toggles"></aside>
+  <main class="stage" id="stage"></main>
+  <div class="caption" id="caption"></div>
+  <div class="statusbar"><span class="keys"><kbd>Arrows</kbd> move &nbsp;<kbd>Enter</kbd> open</span><span class="count" id="count"></span></div>
+
+<script type="module">
+import { openLoader } from './loader.js';
+
+const $ = id => document.getElementById(id);
+const QS = new URLSearchParams(location.search);
+const SIM = QS.has('sim');
+if (SIM) document.documentElement.classList.add('sim');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+// Real pictures from the repository. ?pics=ref uses the references' placeholder pictures instead
+// (copied into .superpowers/shots/img/, not in git), so frames can be compared one to one.
+const REF = QS.get('pics') === 'ref';
+const P = (src, ref, caption, focus, refFocus) => ({ src:REF ? `../.superpowers/shots/img/${ref}` : `../${src}`, caption, focus:REF && refFocus ? refFocus : focus });
+const CHOICES = [
+  { id:'photography', label:'Photography', pictures:[
+    P('images/Animals/Kees-Leemeijer_Juvenile-Robin-1024w.webp', 'r7-photo-1.jpg', 'Juvenile robin', [.47, .62]),
+    P('images/Urban/Kees-Leemeijer_New-York-Brooklyn-bridge-1024w.webp', 'r7-photo-2.jpg', 'New York, Brooklyn Bridge', [.63, .45]),
+    P('images/Architecture/Kees-Leemeijer_Sagrada-Familia-1024w.webp', 'r7-photo-3.jpg', 'Sagrada Familia, interior', [.5, .5]) ] },
+  { id:'ai', label:'How I work with AI', pictures:[
+    P('cv/images/print-board_cover.webp', 'r7-ai-1.jpg', 'Print Board: AI-built Print Review', [.3, .45]),
+    P('cv/images/ifc-sql_cover.webp', 'r7-ai-2.jpg', 'ifc-sql: Ask Your Building Models', [.36, .55]),
+    P('cv/images/vasecreator-codesign_cover.webp', 'r7-ai-3.jpg', 'Vasecreator: AI Co-design', [.62, .5]) ] },
+  { id:'web', label:'Websites I built', pictures:[
+    P('cv/images/l2-photography_desktop.webp', 'r7-web-1.jpg', 'L2. Photography', [.47, .45]),
+    P('cv/images/bl-sprinkler_desktop.webp', 'r7-web-2.jpg', 'B&L Sprinkler Inspecties', [.3, .4]),
+    P('cv/images/burnout-help_desktop.webp', 'r7-web-3.jpg', 'Burnout Help', [.33, .35]) ] },
+  { id:'about', label:'About me', pictures:[
+    P('images/Portraits/Kees-Leemeijer-1024w.webp', 'r7-about-1.jpg', 'Kees Leemeijer', [.5, .3], [.52, .34]) ] }
+];
+
+/* ---------- The stand-in homepage ---------- */
+const MORE = {
+  photography:['images/Animals/Kees-Leemeijer_Dalmatian-Pelican-768w.webp', 'images/Urban/Kees-Leemeijer_New-York-sunset-skyline-768w.webp', 'images/Animals/Kees-Leemeijer_King-weaver-768w.webp', 'images/Architecture/Kees-Leemeijer_Penn-Station-guastavino-tile-vault-768w.webp', 'images/Urban/Kees-Leemeijer_Lisbon-lighttower-768w.webp'],
+  ai:['cv/images/ifc-sql_all-doors.webp', 'cv/images/vasecreator-codesign_cover.webp', 'cv/images/agentic-mesh-audit_face-orientation.png', 'cv/images/ifc-sql_sql-query.webp', 'cv/images/print-board_cover.webp'],
+  web:['cv/images/burnout-help_desktop.webp', 'cv/images/bl-sprinkler_desktop.webp', 'cv/images/l2-photography_collection.webp', 'cv/images/burnout-help_mobile.webp', 'cv/images/l2-photography_focus.webp'],
+  about:['cv/images/Aevum Pavilion.webp', 'images/Animals/Kees-Leemeijer_Juvenile-Robin-768w.webp', 'cv/images/ifc-sql_cover.webp', 'cv/images/l2-photography_desktop.webp', 'images/Architecture/Kees-Leemeijer_Sagrada-Familia-1-768w.webp']
+};
+const SUB = { photography:'Urban, animals, architecture, portraits', ai:'Tools built by directing AI agents', web:'Sites for brands and small businesses', about:'Who I am, my CV, how to reach me' };
+const PILLS = { photography:['All', 'Urban', 'Animals', 'Architecture', 'Portraits', 'Plants'], ai:['Print Board', 'ifc-sql', 'Agentic Mesh Audit', 'Vasecreator'], web:['Burnout Help', 'L2. Photography', 'B&L Sprinkler', 'Vasecreator'], about:['About me', 'CV', 'Contact'] };
+const PAT = { 5:['s24', 's22', 's22', 's22', 's22'], 6:['s24', 's22', 's22', 's22', 's21', 's21'] };
+const url = src => src.startsWith('..') ? src : '../' + src.split('/').map(encodeURIComponent).join('/');
+
+const stage = $('stage'), pathEl = $('path'), togglesEl = $('toggles'), captionEl = $('caption');
+let page = null, focusEl = null;
+
+// Render a view. held: the loader is moving in, so hold back the chrome and the other tiles.
+function render(id, { lead = null, covers = null, held = false } = {}) {
+  const c = CHOICES.find(x => x.id === id);
+  const path = c ? [['Kees Leemeijer', ''], [c.label]] : [['Kees Leemeijer']];
+  pathEl.innerHTML = path.map((p, i) => {
+    const last = i === path.length - 1;
+    return `<span class="crumb" style="animation-delay:${i * 60}ms">${last ? `<span class="here">${esc(p[0])}</span>` : `<a href="#" data-go="${p[1]}">${esc(p[0])}</a>`}</span>` + (last ? '' : '<span class="sep">/</span>');
+  }).join('');
+  const pills = c ? PILLS[id] : CHOICES.map(x => x.label);
+  togglesEl.innerHTML = `<div class="tg-label">${c ? (id === 'photography' ? 'Themes' : 'Projects') : 'Explore'}</div>` +
+    pills.map((l, i) => `<button class="pill${c && i === 0 ? ' on' : ''}" ${c ? '' : `data-go="${CHOICES[i].id}"`} style="animation-delay:${i * 30}ms">${esc(l)}</button>`).join('') +
+    (c ? '' : `<button class="pill ext" data-act="loader" style="animation-delay:200ms">What brings you here?</button>`);
+  let tiles;
+  if (c) {
+    const first = lead || c.pictures[0];
+    tiles = [{ src:first.src, focus:first.focus, label:c.label, sub:first.caption, lead:true }]
+      .concat(MORE[id].filter(s => url(s) !== first.src).slice(0, 5).map(s => ({ src:url(s), label:c.label, sub:s.split('/').pop().replace(/[-_]/g, ' ').replace(/\.\w+$/, '').replace(/ \d+w$/, '') })));
+  } else {
+    // Home: the four branch tiles, then one more way in.
+    tiles = CHOICES.map((x, i) => { const p = (covers && covers[i]) || x.pictures[0]; return { src:p.src, focus:p.focus, label:x.label, sub:SUB[x.id], go:x.id, lead:!!covers, labelled:true }; })
+      .concat([{ src:url('cv/images/vertico-slicer_toolpath-simulation.gif'), label:'Toolbuilding', sub:'Plugins, web apps and engineering tools', labelled:true }]);
+  }
+  const pat = PAT[tiles.length];
+  stage.innerHTML = '';
+  stage.classList.add('has-focus');
+  page = document.createElement('section'); page.className = 'page' + (held ? ' held' : '');
+  tiles.forEach((t, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = `tile ${pat[i]}` + (t.lead ? ' lead' : '') + (t.labelled ? ' labelled' : '') + (i === 0 ? ' focus' : '');
+    el.style.animationDelay = (i * 45) + 'ms';
+    el.setAttribute('aria-label', `${t.label}: ${t.sub}`);
+    const pos = t.focus ? ` style="object-position:${t.focus[0] * 100}% ${t.focus[1] * 100}%"` : '';
+    el.innerHTML = `<img src="${t.src}" alt=""${pos} draggable="false">` + (t.labelled ? `<div class="lab">${esc(t.label)}<small>${esc(t.sub)}</small></div>` : '');
+    el._t = t;
+    page.appendChild(el);
+  });
+  stage.appendChild(page);
+  focusEl = page.firstChild;
+  caption(focusEl);
+  $('count').textContent = `${tiles.length} items`;
+  document.body.classList.toggle('held', held);
+  return page;
+}
+function caption(el) { const t = el._t; captionEl.innerHTML = `<b>${esc(t.label)}</b><span>${esc(t.sub)}</span>`; }
+function setFocus(el) { if (focusEl) focusEl.classList.remove('focus'); focusEl = el; el.classList.add('focus'); caption(el); }
+const reveal = {
+  revealChrome:() => document.body.classList.remove('held'),
+  revealTiles:() => { if (!page) return; [...page.children].filter(t => !t.classList.contains('lead')).forEach((t, i) => { t.style.animationDelay = (i * 45) + 'ms'; }); page.classList.remove('held'); }
+};
+
+stage.addEventListener('mouseover', e => { const t = e.target.closest('.tile'); if (t && t !== focusEl) setFocus(t); });
+stage.addEventListener('focusin', e => { const t = e.target.closest('.tile'); if (t && t !== focusEl) setFocus(t); });
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'), act = e.target.closest('[data-act="loader"]'), tile = e.target.closest('.tile');
+  if (act || e.target.closest('#logo')) { e.preventDefault(); open(false); return; }
+  if (go) { e.preventDefault(); render(go.dataset.go); return; }
+  if (tile && tile._t.go) render(tile._t.go);
+});
+
+/* ---------- The loader, through the contract (design doc 7.2 and 7.3) ---------- */
+let L = null;
+function open(firstVisit) {
+  L = openLoader({
+    choices:CHOICES,
+    firstVisit,
+    reducedMotion:QS.has('rm') ? true : undefined,
+    manualClock:SIM,
+    onPick(id, picture) {
+      const pg = render(id, { lead:picture, held:true });
+      return { firstTile:pg.firstChild, logo:$('logo'), path:pathEl, ...reveal };
+    },
+    onSkip(pictures) {
+      const pg = render('', { covers:pictures, held:true });
+      return { tiles:[...pg.children].slice(0, 4), logo:$('logo'), path:pathEl, ...reveal };
+    }
+  });
+  return L;
+}
+render('');
+document.body.classList.add('held');
+open(!QS.has('visit'));
+
+/* ---------- The fake clock: ?sim=<ms> renders that frame exactly ----------
+   &pt=<ms>:<x>:<y> moves a mouse (row units; <ms>:out leaves)   &keys=<ms>:<0-3|E|X|R|L|U|D>
+   &taps=<ms>:<x>:<y> and &hold=<ms>:<x>:<y>:<dur> (stack pixels)  &pick=<ms>:<k>  &skip=<ms>
+   &rm=1 reduced motion  &visit=2 a later visit  &pics=ref the references' pictures  &debug=1 */
+if (SIM) (async () => {
+  const S = L.sim;
+  await S.ready;
+  // Headless browsers can settle the window size after load: wait for a stable viewport first.
+  const size0 = `${innerWidth}x${innerHeight}`;
+  for (let i = 0, last = ''; i < 20; i++) { const s = `${innerWidth}x${innerHeight}`; if (s === last && i > 2) break; last = s; await new Promise(r => setTimeout(r, 50)); }
+  dispatchEvent(new Event('resize'));
+  const end = +QS.get('sim'), list = n => (QS.get(n) || '').split(',').filter(Boolean).map(s => s.split(':'));
+  const pts = list('pt'), keys = list('keys'), taps = list('taps'), holds = list('hold'), picks = list('pick'), skips = list('skip');
+  const KEY = { E:'Enter', X:'Escape', R:'ArrowRight', L:'ArrowLeft', U:'ArrowUp', D:'ArrowDown' };
+  for (let t = 0; t <= end; t += 16) {
+    S.setTime(t);
+    const at = ms => +ms > t - 16 && +ms <= t;
+    pts.forEach(([ms, x, y]) => { if (at(ms)) { if (x === 'out') S.pointer(null); else S.pointer(+x, +y); } });
+    for (const [ms, k] of keys) if (at(ms)) { if (/^[0-3]$/.test(k)) S.suggest(+k); else await S.key(KEY[k] || k); }
+    for (const [ms, x, y] of taps) if (at(ms)) await S.tap(+x, +y);
+    holds.forEach(([ms, x, y, d]) => { if (at(ms)) S.hold(+x, +y, +d); });
+    for (const [ms, k] of picks) if (at(ms)) await S.pick(+k);
+    for (const [ms] of skips) if (at(ms)) await S.skip();
+    S.step(.016);
+  }
+  if (QS.has('debug')) { const d = document.createElement('pre'); d.className = 'debug'; d.textContent = JSON.stringify(Object.assign(S.state(), { viewport:`${size0} then ${innerWidth}x${innerHeight}` })); document.body.appendChild(d); }
+})();
+</script>
+</body>
+</html>
