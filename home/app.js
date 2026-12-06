@@ -5,7 +5,7 @@ import { openLoader } from '/loader/loader.js';
 import { parseRoute, formatRoute } from './routes.js';
 import { loadData } from './data.js';
 import { buildView, loaderChoices, preloadList } from './views.js';
-import { renderView, reveal } from './render.js';
+import { renderView, reveal, refit, restage } from './render.js';
 import { openLightbox, closeLightbox, isLightboxOpen } from './lightbox.js';
 import { moveFocus, focusFirst, focusedTile, trackFocus, setFocus } from './focus.js';
 import { isFirstVisit, markSeen } from './visit.js';
@@ -141,6 +141,24 @@ function onHash() {
   zoomFrom = null;
   navigate(view, route, from);
   landHere();
+}
+
+// ---------- resize ----------
+// The Photography tessellation follows the stage: the same plan re-crops, a new grid width or the switch to
+// or from the phone layout plans the screens again, keeping the lit photo in view. Not while the loader is
+// on the page (it measures the tiles) or a view is on its way out.
+let resizing = 0;
+function onResize() {
+  const view = state.view, stage = $('stage');
+  if (!view || view.layout !== 'tess' || loaderOpen() || stage.classList.contains('leaving')) return;
+  if (refit(view)) return;
+  const lit = focusedTile(), i = lit ? +lit.dataset.i : -1;
+  const { tiles } = restage(view);
+  const el = tiles[i];
+  if (!el) return;
+  setFocus(el, { quiet: true });
+  const page = el.closest('.page');
+  stage.scrollTop = page && page.offsetHeight <= stage.clientHeight + 1 ? page.offsetTop : el.offsetTop;
 }
 
 // ---------- the history trail ----------
@@ -324,6 +342,7 @@ async function start() {
   document.addEventListener('click', onReopen);
   removeEventListener('hashchange', window.klEarlyTag);   // index.html's early tags end here: the trail tags from now on
   addEventListener('hashchange', onHash);
+  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(onResize, 150); });
   // A history move between two entries with the same hash fires no hashchange: the trail still moves.
   addEventListener('popstate', () => { if (location.hash === landedHash) landHere(); });
   addEventListener('pageshow', (e) => { if (e.persisted) landHere({ how: 'bfcache' }); });   // back from the bfcache

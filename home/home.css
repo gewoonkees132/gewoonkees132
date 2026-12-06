@@ -131,6 +131,16 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .s64{grid-column:span 6;grid-row:span 4} .s34{grid-column:span 3;grid-row:span 4} .s32{grid-column:span 3;grid-row:span 2}
 .s24{grid-column:span 2;grid-row:span 4} .s22{grid-column:span 2;grid-row:span 2} .s21{grid-column:span 2;grid-row:span 1}
 
+/* ---------- the Photography tessellation (docs/superpowers/specs/2026-12-06-photography-l2-design.md) ---------- */
+/* Screens of square modules, 6 high; home/render.js sets the n columns and each tile's grid lines. */
+.page.tess { grid-template-rows:repeat(6,minmax(0,1fr)); grid-auto-flow:row; }
+.page.tess .tile img { position:absolute; inset:0; }
+/* The phone layout (phones, upright tablets, short windows): one column of 3:2 and 2:3 tiles, no snapping. */
+.stage.flow { scroll-snap-type:none; }
+.page.tess.flow { height:auto; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-rows:auto; scroll-snap-align:none; }
+.page.tess.flow .tile { aspect-ratio:2/3; }
+.page.tess.flow .tile.wide { aspect-ratio:3/2; }
+
 /* No entrance: the static Home in index.html and the app's first render (animate:false). */
 .tile.static, .tile.static .pill, .path.static .crumb, .toggles.static > * { animation:none; }
 

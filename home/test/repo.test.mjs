@@ -72,7 +72,8 @@ test('every route builds, and every picture it names is in git', async () => {
   for (const r of routes) {
     const v = buildView(r, data);
     assert.ok(v, JSON.stringify(r));
-    const srcs = v.tiles.flatMap((t) => [t.img?.src, ...(t.lightbox?.items || []).map((i) => i.src), t.portrait]).filter(Boolean);
+    const srcs = v.tiles.flatMap((t) => [t.img?.src, ...(t.lightbox?.items || []).map((i) => i.src), t.portrait,
+      ...(t.photo?.srcset || []).map((s) => s[0])]).filter(Boolean);
     for (const s of srcs) assert.ok(files.has(nfc(decodeURIComponent(s).replace(/^\//, ''))), `not in git: ${s}`);
   }
 });

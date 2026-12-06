@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { parseRoute } from '../routes.js';
 import { baseOf } from '../data.js';
 import { buildView, loaderChoices, preloadList, allRoutes } from '../views.js';
-import { screens } from '../layout.js';
 import { readData } from './helpers.mjs';
 
 const data = await readData();
@@ -23,25 +22,41 @@ test('Home covers from a skip replace the first three branch pictures', () => {
   assert.deepEqual(v.tiles[0].img, c[0]); assert.deepEqual(v.tiles[2].img, c[1]);
   assert.notEqual(v.tiles[3].img.src, undefined);
 });
-test('Photography: 69 photos, nine screens, themes as toggles, Contact next', () => {
+test('Photography: the 94 L2 photos in the tessellation, L2 collections as themes, Contact next', () => {
   const v = buildView(parseRoute('#/photography'), data);
-  assert.equal(v.tiles.length, 69); assert.equal(v.count, 69); assert.equal(screens(v.tiles).length, 9);
+  assert.equal(v.tiles.length, 94); assert.equal(v.count, 94); assert.equal(v.layout, 'tess');
   assert.equal(v.toggles.label, 'Themes'); assert.equal(v.toggles.items[0].label, 'All'); assert.equal(v.toggles.items[0].active, true);
-  assert.equal(v.toggles.items.length, 9); assert.deepEqual(v.next, [{ label:'Contact', mail:true }]);
+  assert.deepEqual(v.toggles.items.map(i => i.label), ['All', 'Birds', 'Events', 'Products', 'Portraits', 'Lifestyle']);
+  assert.deepEqual(v.toggles.items.map(i => i.hash), ['#/photography', '#/photography/birds', '#/photography/events', '#/photography/products', '#/photography/portraits', '#/photography/lifestyle']);
+  assert.deepEqual(v.next, [{ label:'Contact', mail:true }]);
   assert.match(v.tiles[0].img.src, /-1024w\.webp$/); assert.match(v.tiles[1].img.src, /-768w\.webp$/);
   assert.match(v.tiles[5].lightbox.items[5].src, /-1920w\.webp$/); assert.equal(v.tiles[5].lightbox.index, 5);
-  assert.equal(v.announce, 'Photography, 69 items');
+  assert.deepEqual([v.tiles[0].label, v.tiles[0].sub], ['European Robin', 'Erithacus rubecula']);
+  assert.deepEqual(v.tiles[0].lightbox.items[0], { src:'/images/L2/Birds/P1-European_Robin-1920w.webp', title:'European Robin', sub:'Erithacus rubecula' });
+  assert.equal(v.announce, 'Photography, 94 items');
+  assert.equal(buildView(parseRoute('#/ai'), data).layout, undefined);   // the other branches keep the mosaic
+});
+test('Photography tiles carry the photo shape, focal point and width variants', () => {
+  const v = buildView(parseRoute('#/photography'), data);
+  const robin = v.tiles[0].photo;
+  assert.deepEqual([robin.w, robin.h, robin.focus], [2160, 1215, [0.57, 0.38]]);
+  assert.deepEqual(robin.srcset.map(s => s[1]), [240, 320, 480, 768, 1024, 1440, 1920]);
+  assert.equal(robin.srcset[3][0], '/images/L2/Birds/P1-European_Robin-768w.webp');
+  const tall = v.tiles.find(t => t.photo.w === 1440).photo;   // a portrait 1440 px wide: no wider entry
+  assert.deepEqual(tall.srcset.map(s => s[1]), [240, 320, 480, 768, 1024, 1440]);
 });
 test('A theme filters, its path has three crumbs, Up is the branch', () => {
-  const v = buildView(parseRoute('#/photography/urban'), data);
-  assert.ok(v.tiles.every(t => t.sub === 'Urban'));
+  const v = buildView(parseRoute('#/photography/portraits'), data);
+  assert.equal(v.tiles.length, 17); assert.ok(v.tiles.every(t => t.label.startsWith('Portraits')));
+  assert.deepEqual(v.path.map(p => p.label), ['Kees Leemeijer', 'Photography', 'Portraits']);
   assert.deepEqual(v.path.map(p => p.hash), ['#/', '#/photography', null]); assert.equal(v.up, '#/photography');
 });
 test('A pick puts its picture first, at its focus', () => {
-  const [ch] = loaderChoices(data), pic = ch.pictures[1];               // Brooklyn bridge
+  const [ch] = loaderChoices(data), pic = ch.pictures[1];               // Portraits I
   const v = buildView(parseRoute('#/photography'), data, { lead:pic });
   assert.equal(baseOf(v.tiles[0].img.src), baseOf(pic.src)); assert.equal(v.tiles[0].img.src, pic.src);
-  assert.deepEqual(v.tiles[0].img.focus, pic.focus); assert.equal(v.tiles.length, 69);
+  assert.deepEqual(v.tiles[0].img.focus, pic.focus); assert.equal(v.tiles.length, 94);
+  assert.equal(v.tiles[0].photo.srcset, null);   // the one picture the loader showed, so its copy lands on it
 });
 test('AI: lead project, intro text second, then the other three', () => {
   assert.deepEqual(buildView(parseRoute('#/ai'), data).tiles.map(t => t.kind), ['link', 'text', 'link', 'link', 'link']);
@@ -75,7 +90,8 @@ test('No GIF on Home or a branch view', () => {
 test('loaderChoices: four in row order with the branch labels, pictures are tile pictures', () => {
   const ch = loaderChoices(data);
   assert.deepEqual(ch.map(c => c.label), ['Photography', 'How I work with AI', 'Websites', 'About me']);
-  assert.equal(ch[0].pictures[0].caption, 'Juvenile Robin');
+  assert.deepEqual(ch[0].pictures.map(p => p.caption), ['European Robin', 'Portraits I', 'Lifestyle II']);
+  for (const p of ch[0].pictures) assert.deepEqual(p.focus, data.photos.find(x => baseOf('/' + x.src) === baseOf(p.src)).focus, p.src);
   assert.equal(ch[1].pictures[0].caption, 'Print Board: AI-built Print Review');
   for (const c of ch) for (const p of c.pictures)
     assert.ok(buildView({ branch:c.id, child:null, page:null }, data, { lead:p }).tiles[0].img.src === p.src, p.src);
@@ -106,7 +122,7 @@ test('every view names its trail item: short branch labels, the crumb elsewhere,
   assert.deepEqual(t('#/websites'), { label: 'Websites', name: 'Websites' });
   assert.deepEqual(t('#/tools'), { label: 'Tools', name: 'Tools' });
   assert.deepEqual(t('#/about'), { label: 'About me', name: 'About me' });
-  assert.deepEqual(t('#/photography/urban'), { label: 'Urban', name: 'Urban' });
+  assert.deepEqual(t('#/photography/birds'), { label: 'Birds', name: 'Birds' });
   assert.deepEqual(t('#/websites/bl-sprinkler-inspecties'), { label: 'B&L Sprinkler Inspecties', name: 'B&L Sprinkler Inspecties' });
   for (const r of allRoutes(data)) { const v = buildView(r, data); assert.ok(v.trail.label && v.trail.name, v.id); }
 });

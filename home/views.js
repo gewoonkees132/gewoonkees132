@@ -23,6 +23,17 @@ function textTile(heading, kicker, title, body, extra = {}) {
   return { kind: 'text', heading, kicker, title, body, pills: [], links: [], ...extra };
 }
 
+// A photo's width variants for srcset, as [url, real width]: never wider than the photo itself.
+export const WIDTHS = [240, 320, 480, 768, 1024, 1440, 1920];
+function srcsetOf(p) {
+  const out = [];
+  for (const w of WIDTHS) {
+    const real = Math.min(w, p.w);
+    if (!out.some((x) => x[1] === real)) out.push([photoSrc(p.src, w), real]);
+  }
+  return out;
+}
+
 // The picture of a loader pick or skip cover, else the tile's own.
 function leadImg(lead) { return img(lead.src, lead.focus); }
 
@@ -76,14 +87,18 @@ function photographyView(route, data, opts) {
   const cat = route.child ? cats.find((c) => slug(c) === route.child) : null;
   if (route.child && !cat) return null;
   const list = withLead(data.photos.filter((p) => !cat || p.category === cat), opts.lead, (p) => photoSrc(p.src));
-  const items = list.map((p) => ({ src: photoSrc(p.src, 1920), title: p.title, sub: p.category }));
-  const tiles = list.map((p, i) => ({
-    kind: 'photo',
-    img: i === 0 && opts.lead && nfc(baseOf(photoSrc(p.src))) === nfc(baseOf(opts.lead.src))
-      ? leadImg(opts.lead) : img(photoSrc(p.src, i === 0 ? 1024 : 768)),
-    alt: p.title, label: p.title, sub: p.category,
-    lightbox: { items, index: i },
-  }));
+  const items = list.map((p) => ({ src: photoSrc(p.src, 1920), title: p.title, sub: p.sub }));
+  const tiles = list.map((p, i) => {
+    const lead = i === 0 && opts.lead && nfc(baseOf(photoSrc(p.src))) === nfc(baseOf(opts.lead.src));
+    return {
+      kind: 'photo',
+      img: lead ? leadImg(opts.lead) : img(photoSrc(p.src, i === 0 ? 1024 : 768)),
+      alt: p.title, label: p.title, sub: p.sub,
+      lightbox: { items, index: i },
+      // The tessellation's input (home/tess.js); a loader pick keeps the one picture the loader showed.
+      photo: { w: p.w, h: p.h, focus: p.focus || [0.5, 0.5], srcset: lead ? null : srcsetOf(p) },
+    };
+  });
   const toggles = {
     label: UI.themes,
     items: [{ label: UI.all, hash: hashOf('photography'), active: !cat },
@@ -92,7 +107,7 @@ function photographyView(route, data, opts) {
   const path = [home, { label: b.label, hash: cat ? hashOf('photography') : null }];
   if (cat) path.push({ label: cat, hash: null });
   return finish(route, cat ? `photography/${slug(cat)}` : 'photography', path, cat ? hashOf('photography') : '#/', toggles, b, tiles,
-    cat ? {} : { trail: branchTrail(b) });
+    { layout: 'tess', ...(cat ? {} : { trail: branchTrail(b) }) });
 }
 
 function aboutView(route, data, opts) {
