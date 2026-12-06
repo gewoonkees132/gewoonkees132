@@ -21,12 +21,14 @@ export const BRANCHES = [
   {
     id: 'photography',
     label: 'Photography',
+    short: 'Photography',   // the trail's label (spec 6)
     sub: 'Urban, animals, architecture, portraits',
     next: ['contact'],
   },
   {
     id: 'ai',
     label: 'How I work with AI',
+    short: 'AI',
     sub: 'Projects built with and for AI agents',
     next: ['contact'],
     projects: ['print-board', 'ifc-sql', 'agentic-mesh-audit', 'vasecreator-codesign'],
@@ -39,6 +41,7 @@ export const BRANCHES = [
   {
     id: 'websites',
     label: 'Websites I built',
+    short: 'Websites',
     sub: 'Brands and websites, for clients and my own projects',
     next: ['website'],
     projects: ['burnout-help', 'l2-photography', 'bl-sprinkler-inspecties', 'vasecreator-web-platform'],
@@ -46,6 +49,7 @@ export const BRANCHES = [
   {
     id: 'tools',
     label: 'Tools I built',
+    short: 'Tools',
     sub: 'Plugins, web apps and engineering tools',
     next: ['contact'],
     projects: ['vertico-slicer', 'evapmargin', 'dc2026-guide', 'parametric-bench-configurator'],
@@ -53,6 +57,7 @@ export const BRANCHES = [
   {
     id: 'about',
     label: 'About me',
+    short: 'About me',
     sub: 'Who I am, my CV, how to reach me',
     next: ['contact', 'cv'],
     about: {
@@ -120,7 +125,6 @@ export const UI = {
   projects: 'Projects',
   next: 'Next',
   all: 'All',
-  loaderPill: 'What brings you here?',   // also the K's label on Home, where it reopens the loader
   home: 'Home',                          // the K's label on the other views, where it links to Home
   cv: 'CV',
   fullScreen: 'Full screen (F)',
@@ -130,5 +134,8 @@ export const UI = {
   previous: 'Previous',
   nextPhoto: 'Next',
   path: 'Path',
-  keys: { move: 'move', open: 'open', back: 'back' },
+  // The loader's question: the first time, and on a reopen (history trail spec 7). The dashed pill
+  // and the K on Home name the question the loader will ask.
+  ask: { first: 'What brings you here?', next: 'What do you want to see next?' },
+  trail: { label: 'History', earlier: 'Earlier pages', later: 'Later pages' },
 };

@@ -5,8 +5,13 @@
 export const KEY = 'kl-loader-seen';
 const HOME = ['', '#', '#/'];   // the hashes that count as Home
 
+// The bare homepage: no hash, or an empty one.
+export function isHome(hash) {
+  return HOME.includes(String(hash ?? ''));
+}
+
 export function isFirstVisit(hash, storage) {
-  if (!HOME.includes(String(hash ?? ''))) return false;
+  if (!isHome(hash)) return false;
   try { return storage.getItem(KEY) == null; } catch { return true; }
 }
 

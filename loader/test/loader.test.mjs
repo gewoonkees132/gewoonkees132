@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spring, spring2, S0, hermite, seeded, bodyPath, headFeatures } from '../bird.js';
-import { ROW, STACK, rowTargets, stackFit, stackTargets, coverBox, EASE, quoteWord, quoteDone } from '../loader.js';
+import { ROW, STACK, rowTargets, stackFit, stackTargets, coverBox, EASE, quoteWord, quoteDone, loaderText } from '../loader.js';
 
 const run = (fn, s, target, steps = 400, dt = .016) => { const xs = []; for (let i = 0; i < steps; i++) xs.push(fn(s, target, dt)); return xs; };
 
@@ -126,4 +126,12 @@ test('quoteDone waits for the last word (and the teal rule)', () => {
   const n = 20, last = 120 + (n - 1) * 45 + 700;
   assert.equal(quoteDone(last - 1, n), false); assert.equal(quoteDone(last, n), true);
   assert.equal(quoteDone(799, 1), false, 'the rule takes 0.8 s');
+});
+
+test('the question: "What brings you here?" by default, the given one when set', () => {
+  assert.equal(loaderText({}).question, 'What brings you here?');
+  assert.equal(loaderText({ question: 'What do you want to see next?' }).question, 'What do you want to see next?');
+  for (const q of [undefined, null, '', '   ', 42]) assert.equal(loaderText({ question: q }).question, 'What brings you here?', String(q));
+  assert.equal(loaderText({}).kicker, 'Kees Leemeijer');
+  assert.equal(loaderText({}).skip, 'Skip, show me everything');
 });

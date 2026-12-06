@@ -62,12 +62,12 @@ export function pathHTML(view, { still = false } = {}) {
   }).join('');
 }
 
-export function togglesHTML(view, { still = false, mail = '' } = {}) {
+export function togglesHTML(view, { still = false, mail = '', question = UI.ask.next } = {}) {
   const t = view.toggles;
   let s = `<div class="tg-label">${esc(t.label)}</div>` + t.items.map((it, i) => `<a class="pill${it.active ? ' on' : ''}"`
     + ` href="${esc(it.hash)}" title="${esc(it.label)}"${it.active ? ' aria-current="true"' : ''}${delay(Math.min(i, 12) * 30, still)}>`
     + `${esc(it.label)}</a>`).join('');
-  if (view.loaderPill) s += `<button type="button" class="pill ext" data-act="loader"${delay(200, still)}>${esc(UI.loaderPill)}</button>`;
+  if (view.loaderPill) s += `<button type="button" class="pill ext" data-act="loader"${delay(200, still)}>${esc(question)}</button>`;
   if (view.next.length) {
     s += `<div class="tg-label next">${esc(UI.next)}</div>` + view.next.map((x) => (x.mail
       ? `<a class="pill ext" href="${esc(mail)}" data-mail>${esc(x.label)}</a>`
@@ -109,12 +109,12 @@ export function setCaption(tile) {
   cap.append(b, span);
 }
 
-export function renderView(view, { held = false, animate = true } = {}) {
+export function renderView(view, { held = false, animate = true, question = UI.ask.next } = {}) {
   const still = !animate, stage = $('stage'), path = $('path'), toggles = $('toggles');
   // All the markup first: a view that cannot be rendered throws before the page changes.
-  const html = { path: pathHTML(view, { still }), toggles: togglesHTML(view, { still, mail: mailHref() }), stage: stageHTML(view, { still, held }) };
+  const html = { path: pathHTML(view, { still }), toggles: togglesHTML(view, { still, mail: mailHref(), question }), stage: stageHTML(view, { still, held }) };
   document.title = view.title;
-  $('logo').setAttribute('aria-label', view.id === 'home' ? UI.loaderPill : UI.home);   // reopens the loader on Home
+  $('logo').dataset.label = view.id === 'home' ? question : UI.home;   // reopens the loader on Home; home/trail.js refreshK() applies it
   path.classList.toggle('static', still);
   path.innerHTML = html.path;
   toggles.classList.toggle('static', still);

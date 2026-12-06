@@ -46,7 +46,7 @@ test('the static Home repeats content.js exactly', () => {
     if (b.id !== 'about') assert.ok(staticHome.includes(`>${esc(b.label)}<small>${esc(b.sub)}</small>`), `${b.id} label and sub`);
   }
   for (const h of ['#/photography', '#/ai', '#/websites', '#/tools', '#/about']) assert.ok(staticHome.includes(`href="${h}"`), h);
-  assert.ok(html.includes(`>${esc(UI.loaderPill)}</button>`), 'loader pill');
+  assert.ok(html.includes(`>${esc(UI.ask.next)}</button>`), 'loader pill');
 });
 
 test('the frame text in index.html repeats content.js exactly', () => {
@@ -58,9 +58,9 @@ test('the frame text in index.html repeats content.js exactly', () => {
   assert.equal(byId('button', 'fs')['aria-label'], UI.fullScreen, 'full-screen label');
   assert.equal(byId('nav', 'path')['aria-label'], UI.path, 'path label');
   assert.equal(byId('nav', 'toggles')['aria-label'], UI.explore, 'toggles label');
-  assert.equal(byId('a', 'logo')['aria-label'], UI.loaderPill, "the K's label on Home");
-  assert.equal(textOf(/<span class="keys">([\s\S]*?)<\/span>/),
-    `<kbd>Arrows</kbd> ${UI.keys.move} <kbd>Enter</kbd> ${UI.keys.open} <kbd>Esc</kbd> ${UI.keys.back}`, 'key hints');
+  assert.equal(byId('a', 'logo')['aria-label'], UI.ask.next, "the K's label on Home");
+  assert.ok(!/class="keys"|<kbd>/.test(html), 'no key hints');
+  assert.match(html, /<div class="statusbar"><span class="count" id="count">4 items<\/span><\/div>/);
 });
 
 test('the email address is only in the static mailto link (spec 9.4)', () => {

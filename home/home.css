@@ -37,12 +37,36 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 #cv { animation:none; }
 @keyframes pillIn { from { opacity:0; transform:translateX(10px); } }
 
-.caption { position:fixed; left:var(--left); right:calc(var(--right) + 160px); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:14px; z-index:20; min-width:0; }
-.caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
-.caption span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+/* The caption gives way to the count and the trail (history trail spec 9): --trail-w is set by home/trail.js. */
+.caption { position:fixed; left:var(--left); right:calc(var(--left) + var(--trail-w, 160px) + 24px); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:14px; z-index:20; min-width:0; overflow:hidden; }
+.caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+/* The line under the title gives way first, then the title. */
+.caption span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1000 auto; }
 .statusbar { position:fixed; right:var(--left); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:18px; z-index:20; font-size:11px; color:var(--mute); }
-.statusbar kbd { font:inherit; font-size:10px; font-weight:700; padding:2px 6px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:#586069; }
-.count { font-variant-numeric:tabular-nums; font-weight:700; color:var(--ink); letter-spacing:.06em; white-space:nowrap; }
+.count { font-variant-numeric:tabular-nums; font-weight:700; color:var(--mute); letter-spacing:.06em; white-space:nowrap; }
+
+/* ---------- the history trail (docs/superpowers/specs/2026-12-06-history-trail-design.md) ---------- */
+/* One white bar at rest; on hover it parts into pills joined by necks. home/trail.js draws the shape
+   and places the items; the count rides the bar's left edge. */
+.trail { position:fixed; right:var(--left); bottom:13px; width:900px; height:34px; z-index:20; pointer-events:none; }
+.trail > svg { position:absolute; left:0; top:0; width:900px; height:34px; overflow:visible; }
+.trail .hit { position:absolute; top:-14px; height:62px; pointer-events:auto; }
+.trail .shape { filter:drop-shadow(0 0 .7px rgba(20,30,40,.32)) drop-shadow(0 3px 8px rgba(20,30,40,.07)); }
+.trail .pills, .trail .necks { fill:#fff; }
+.trail .mark { fill:var(--accent); }
+.trail ol { list-style:none; }
+.trail li { display:contents; }
+.tn { position:absolute; left:0; top:0; height:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:11px;
+      pointer-events:auto; color:#586069; transition:color .8s cubic-bezier(.65,0,.35,1); }
+.tn span, .trail .meas { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; }
+.tn.cur { color:var(--ink); }
+.tn.fwd { color:#9aa2ab; }
+.tn.more { color:var(--mute); }
+.kg { width:9px; height:11px; flex:none; display:block; }
+.trail .meas { position:absolute; visibility:hidden; left:-9999px; top:0; }
+
+/* The history list behind the K, on phones only (history trail spec 8); home/trail.js unfolds it. */
+.trail-list { display:none; }
 
 /* ---------- mosaic ---------- */
 .stage { position:fixed; top:var(--top); right:var(--right); bottom:var(--bottom); left:var(--left); overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; }
@@ -86,7 +110,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 
 /* Held back while the loader moves in (loader/demo.html): reveal.chrome() and reveal.tiles() end it.
    The lead tile carries class static, so it does not enter a second time. */
-body.held .path, body.held .topbar .right, body.held .toggles, body.held .caption, body.held .statusbar { visibility:hidden; }
+body.held .path, body.held .topbar .right, body.held .toggles, body.held .caption, body.held .statusbar, body.held .trail { visibility:hidden; }
 body.held .path *, body.held .toggles * { animation:none; }
 /* The second selector outweighs the gray of .stage.has-focus (the lead tile is focused while held). */
 .page.held .tile:not(.lead), .stage.has-focus .page.held .tile:not(.lead) { opacity:0; animation:none; }
@@ -127,7 +151,7 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
 /* ---------- phone ---------- */
 @media (max-width: 760px) {
   :root { --top:64px; --right:12px; --left:12px; --bottom:64px; --gap:8px; }
-  .caption, .statusbar, #fs { display:none; }
+  .caption, .statusbar, .trail, #fs { display:none; }
   .toggles { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-height:none; flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:2px; }
   .tg-label { display:none; }
   .stage { scroll-snap-type:none; }
@@ -138,6 +162,15 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
   .s64{grid-column:span 2;grid-row:span 3} .s34{grid-column:span 2;grid-row:span 2} .s32{grid-column:span 2;grid-row:span 1}
   .s24{grid-column:span 1;grid-row:span 2} .s22{grid-column:span 1;grid-row:span 1} .s21{grid-column:span 1;grid-row:span 1}
   .tile.flat { grid-column:span 2; grid-row:span 4; }
+  .trail-list { display:block; position:fixed; top:var(--top); left:var(--left); right:var(--left); z-index:25; padding:2px 0 10px; background:var(--card);
+                border-radius:0 0 14px 14px; box-shadow:0 14px 34px rgba(20,30,40,.16); max-height:calc(100dvh - var(--top) - 24px); overflow-y:auto; overscroll-behavior:contain; }
+  .tl-ask { display:block; width:100%; min-height:50px; padding:0 18px; text-align:left; font-size:15px; font-weight:700; color:var(--ink); }
+  .trail-list ol { list-style:none; margin:0 18px; padding-top:4px; border-top:1px solid var(--line); }
+  .tl-row { display:flex; align-items:center; gap:8px; min-height:44px; min-width:0; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#586069; }
+  .tl-row span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:6px 0; }
+  .tl-row.cur { color:var(--ink); }
+  .tl-row.cur span { background:linear-gradient(var(--accent), var(--accent)) left bottom / 16px 2px no-repeat; }
+  .tl-row.fwd { color:#9aa2ab; }
   /* The lightbox: the picture takes the screen's width; Close in the top bar, Previous and Next in
      a row under the picture, the caption on two lines below them. Nothing covers the picture. */
   .lightbox img { inset:var(--top) var(--left) calc(var(--bottom) + 45px); max-width:calc(100% - 2 * var(--left));
@@ -163,5 +196,5 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
 
 /* ---------- reduced motion (spec 6.6) ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .tile, .tile img, .path .crumb, .path a, .pill, .stage.leaving .tile, .zoom, .lightbox.on, .lightbox img { animation:none !important; transition:none !important; }
+  .tile, .tile img, .path .crumb, .path a, .pill, .stage.leaving .tile, .zoom, .lightbox.on, .lightbox img, .tn { animation:none !important; transition:none !important; }
 }
