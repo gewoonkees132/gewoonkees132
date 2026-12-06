@@ -173,7 +173,7 @@ export function loaderChoices(data) {
     if (l.photos) pictures = l.photos.map((p) => ({ src: photoSrc(p.src, 1024), caption: photoOf(data.photos, p.src).title, focus: p.focus }));
     else if (l.projects) pictures = l.projects.map((p) => ({ src: projectCover(data.projects[p.key]), caption: data.projects[p.key].title, focus: p.focus }));
     else pictures = l.pictures.map((p) => ({ src: photoSrc(p.src), caption: p.caption, focus: p.focus }));
-    return { id: l.id, label: b.label, pictures };
+    return { id: l.id, label: b.label, quote: l.quote || '', pictures };
   });
 }
 

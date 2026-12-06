@@ -13,7 +13,7 @@
 <style>
   /* A stand-in for the homepage: a simplified copy of draft/index.html (its chrome, mosaic and
      tile styles), so the loader has something real to move into. Not the homepage itself. */
-  :root { --bg:#F2EEE5; --ink:#1f2328; --mute:#76736c; --line:#ddd6c8; --card:#fbf9f4; --accent:#0E8192; --gap:10px;
+  :root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#ffffff; --accent:#0E8192; --gap:10px;
           --top:72px; --right:224px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Nunito", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -32,7 +32,7 @@
   .toggles { position:fixed; top:var(--top); right:var(--left); width:calc(var(--right) - 40px); display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:2px 4px 8px 0; z-index:20; }
   .tg-label { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:0 2px 2px 0; animation:pillIn .4s var(--ease) both; }
   .pill { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line);
-          color:#3b3b38; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.05); flex:none; animation:pillIn .4s var(--ease) both; }
+          color:#2f363d; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.05); flex:none; animation:pillIn .4s var(--ease) both; }
   .pill.on { background:var(--accent); border-color:var(--accent); color:#fff; }
   .pill.ext { background:transparent; border-style:dashed; }
   @keyframes pillIn { from { opacity:0; transform:translateX(10px); } }
@@ -41,17 +41,17 @@
   .caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
   .caption span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .statusbar { position:fixed; right:var(--left); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:18px; z-index:20; font-size:11px; color:var(--mute); animation:fadeIn .4s .2s both; }
-  .statusbar kbd { font:inherit; font-size:10px; font-weight:700; padding:2px 6px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:#55534e; }
+  .statusbar kbd { font:inherit; font-size:10px; font-weight:700; padding:2px 6px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:#586069; }
   .count { font-weight:700; color:var(--ink); letter-spacing:.06em; }
   @keyframes fadeIn { from { opacity:0; } }
 
   .stage { position:fixed; top:var(--top); right:var(--right); bottom:var(--bottom); left:var(--left); }
   .page { height:100%; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr); gap:var(--gap); padding-bottom:var(--gap); }
-  .tile { position:relative; border-radius:8px; overflow:hidden; background:#ddd6c8; cursor:pointer; min-height:0; outline:none; text-align:left;
+  .tile { position:relative; border-radius:8px; overflow:hidden; background:#e1e4e8; cursor:pointer; min-height:0; outline:none; text-align:left;
           transition:filter .45s, opacity .45s, transform .45s var(--ease), box-shadow .45s; animation:tileIn .55s var(--ease) both; }
   @keyframes tileIn { from { opacity:0; transform:translateY(14px) scale(.97); } }
   .tile img { width:100%; height:100%; object-fit:cover; display:block; }
-  .tile.focus { box-shadow:0 14px 34px rgba(40,34,20,.18); transform:translateY(-2px); }
+  .tile.focus { box-shadow:0 14px 34px rgba(20,30,40,.16); transform:translateY(-2px); }
   .tile:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   .stage.has-focus .tile:not(.focus) { filter:grayscale(1); opacity:.82; }
   .tile .lab { position:absolute; left:14px; right:14px; bottom:12px; z-index:1; color:#fff; font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
@@ -106,19 +106,19 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&l
 const REF = QS.get('pics') === 'ref';
 const P = (src, ref, caption, focus, refFocus) => ({ src:REF ? `../.superpowers/shots/img/${ref}` : `../${src}`, caption, focus:REF && refFocus ? refFocus : focus });
 const CHOICES = [
-  { id:'photography', label:'Photography', pictures:[
+  { id:'photography', label:'Photography', quote:'Most of what is worth seeing goes unnoticed. A picture gives it the time to be seen.', pictures:[
     P('images/Animals/Kees-Leemeijer_Juvenile-Robin-1024w.webp', 'r7-photo-1.jpg', 'Juvenile robin', [.47, .62]),
     P('images/Urban/Kees-Leemeijer_New-York-Brooklyn-bridge-1024w.webp', 'r7-photo-2.jpg', 'New York, Brooklyn Bridge', [.63, .45]),
     P('images/Architecture/Kees-Leemeijer_Sagrada-Familia-1024w.webp', 'r7-photo-3.jpg', 'Sagrada Familia, interior', [.5, .5]) ] },
-  { id:'ai', label:'How I work with AI', pictures:[
+  { id:'ai', label:'How I work with AI', quote:'You can outsource your thinking, but never your understanding. When answers are everywhere, asking the right question becomes everything.', pictures:[
     P('cv/images/print-board_cover.webp', 'r7-ai-1.jpg', 'Print Board: AI-built Print Review', [.3, .45]),
     P('cv/images/ifc-sql_cover.webp', 'r7-ai-2.jpg', 'ifc-sql: Ask Your Building Models', [.36, .55]),
     P('cv/images/vasecreator-codesign_cover.webp', 'r7-ai-3.jpg', 'Vasecreator: AI Co-design', [.62, .5]) ] },
-  { id:'web', label:'Websites I built', pictures:[
+  { id:'web', label:'Websites I built', quote:'Seeing is the shortest way to understanding. Build the right view, and the data starts to explain itself.', pictures:[
     P('cv/images/l2-photography_desktop.webp', 'r7-web-1.jpg', 'L2. Photography', [.47, .45]),
     P('cv/images/bl-sprinkler_desktop.webp', 'r7-web-2.jpg', 'B&L Sprinkler Inspecties', [.3, .4]),
     P('cv/images/burnout-help_desktop.webp', 'r7-web-3.jpg', 'Burnout Help', [.33, .35]) ] },
-  { id:'about', label:'About me', pictures:[
+  { id:'about', label:'About me', quote:'Every project starts with a question I could not let go of.', pictures:[
     P('images/Portraits/Kees-Leemeijer-1024w.webp', 'r7-about-1.jpg', 'Kees Leemeijer', [.5, .3], [.52, .34]) ] }
 ];
 

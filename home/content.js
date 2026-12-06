@@ -70,9 +70,11 @@ export const NEXT = {
   cv: { label: 'Read my CV', href: '/cv/' },
 };
 
+// The loader's four ways in. `quote` shows under the row once the bird lands on that choice.
 export const LOADER = [
   {
     id: 'photography',
+    quote: 'Most of what is worth seeing goes unnoticed. A picture gives it the time to be seen.',
     photos: [
       { src: 'images/Animals/Kees-Leemeijer_Juvenile-Robin.webp', focus: [0.47, 0.62] },
       { src: 'images/Urban/Kees-Leemeijer_New-York-Brooklyn-bridge.webp', focus: [0.63, 0.45] },
@@ -81,6 +83,7 @@ export const LOADER = [
   },
   {
     id: 'ai',
+    quote: 'You can outsource your thinking, but never your understanding. When answers are everywhere, asking the right question becomes everything.',
     projects: [
       { key: 'print-board', focus: [0.3, 0.45] },
       { key: 'ifc-sql', focus: [0.36, 0.55] },
@@ -89,6 +92,7 @@ export const LOADER = [
   },
   {
     id: 'websites',
+    quote: 'Seeing is the shortest way to understanding. Build the right view, and the data starts to explain itself.',
     projects: [
       { key: 'l2-photography', focus: [0.47, 0.45] },
       { key: 'bl-sprinkler-inspecties', focus: [0.3, 0.4] },
@@ -97,6 +101,7 @@ export const LOADER = [
   },
   {
     id: 'about',
+    quote: 'Every project starts with a question I could not let go of.',
     pictures: [
       { src: 'images/Portraits/Kees-Leemeijer-1024w.webp', caption: 'Kees Leemeijer', focus: [0.5, 0.3] },
     ],

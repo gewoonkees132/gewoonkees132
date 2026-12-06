@@ -4,6 +4,9 @@
 //   import { openLoader } from '/loader/loader.js';
 //   openLoader({ choices, firstVisit, preload, onPick, onSkip });
 //
+//   choices: four of { id, label, quote?, pictures:[{ src, caption?, focus? }] }. The quote shows
+//   under the row once the bird has landed on that choice (round 10).
+//
 // The contract with the homepage (design doc, section 7.3):
 //
 //   onPick(id, picture)  Render that branch in place, without its own zoom, with `picture` (same
@@ -29,12 +32,15 @@ import { Bird, svgEl, n2, clamp, clamp01, lerp, easeSine, backOut, spring, S0, s
 /* ---------- The references' numbers ---------- */
 const VB = [-44, -236, 578, 290];                         // the row's drawing box (desktop reference)
 export const ROW = { W:490, GAP:10, OPEN:214, NARROW:(490 - 3 * 10 - 214) / 3, EVEN:(490 - 3 * 10) / 4, H:140, H_OPEN:180 };
-export const STACK = { GAP:6, H_OPEN:178, H_NAR:58, LAB:19, LEDGE:56, TOP:64 };
+export const STACK = { GAP:6, H_OPEN:178, H_NAR:58, LAB:21, LEDGE:56, TOP:64 };   // LAB 19 to 21 for the larger labels (round 10)
 const BIRD_H = 35.2;          // the bird's height at scale 1, feet to the top of its head
 const RADIUS = 10, DIP = 3.2, SLIDE = 4800, XFADE = .3, WAIT = 250, SPEED = .85;
 const MAX_SCALE = 2;          // px per row unit at most (9.7)
 const STACK_BELOW = 600;      // viewports narrower than this get the phone stack
 const MOVE = 700, MOVE_END = 720, SWAP_AT = 640, CHROME_AT = 350, TILES_AT = 450, TEXT_FADE = 250;
+const BIRD_ROW = .85, BIRD_STACK = .78;   // the bird's scale on the row and on the stack (round 10)
+// The quote under the row (round 10): it comes after the bird lands, word by word.
+const QUOTE_DELAY = 350, QUOTE_OUT = 250, WORD_START = 120, WORD_GAP = 45, WORD_FADE = 600, WORD_RISE = 700, RULE_IN = 800;
 const K_ARM = 'M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z';
 const TEXT = { kicker:'Kees Leemeijer', question:'What brings you here?', skip:'Skip, show me everything' };
 
@@ -61,6 +67,16 @@ export function stackFit(availH, n = 4) {
 // The stack: target height of each picture and of the ledge above it (where the bird stands).
 export function stackTargets(openK, birdK, fit, n = 4) {
   return Array.from({ length:n }, (_, k) => ({ h:openK < 0 ? fit.hEq : k === openK ? fit.hOpen : fit.hNar, ledge:k === birdK ? STACK.LEDGE : 0 }));
+}
+// The quote's word i at t ms after it starts: opacity, blur (px) and rise (px). Each word comes
+// into focus 45 ms after the one before; with reduced motion the whole quote just fades in.
+export function quoteWord(t, i, reduced = false) {
+  if (reduced) return { o:clamp01(t / 300), blur:0, y:0 };
+  const u = t - WORD_START - i * WORD_GAP, f = CSS_EASE(clamp01(u / WORD_FADE));
+  return { o:f, blur:5 * (1 - f), y:5 * (1 - EASE(clamp01(u / WORD_RISE))) };
+}
+export function quoteDone(t, n, reduced = false) {
+  return reduced ? t >= 300 : t >= Math.max(RULE_IN, WORD_START + Math.max(0, n - 1) * WORD_GAP + WORD_RISE);
 }
 // Cover the box (x, y, w, h) with a picture of aspect ar, keeping the focus point in view.
 export function coverBox(ar, focus, x, y, w, h, z = 1) {
@@ -108,7 +124,7 @@ class Loader {
     // Cover the page at once; the content comes when the stylesheet is in.
     const root = this.root = document.createElement('div');
     root.className = 'kl-loader';
-    root.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#F2EEE5';
+    root.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#f7f8f9';
     if (!this.first) root.style.opacity = 0;
     document.body.appendChild(root);
     this.htmlOverflow = document.documentElement.style.overflow;
@@ -169,19 +185,20 @@ class Loader {
         <div class="kl-choices"></div>
       </div>
       <div class="kl-under">
-        <button type="button" class="kl-skip" aria-label="${TEXT.skip}">${TEXT.skip}</button>
-        <p class="kl-keys">Arrow keys or <kbd>1</kbd>-<kbd>4</kbd> &nbsp;<kbd>Enter</kbd> open &nbsp;<kbd>Esc</kbd> skip</p>
+        <figure class="kl-quote" aria-hidden="true"><span class="kl-qrule"></span><span class="kl-qt"></span></figure>
+        <button type="button" class="kl-skip">${TEXT.skip}</button>
       </div>`;
     const $ = s => root.querySelector(s);
-    Object.assign(this, { kEl:$('.kl-k'), kBar:$('.kl-k-bar'), kArm:$('.kl-k-arm'), kick:$('.kl-kick'), q:$('.kl-q'), stage:$('.kl-stage'), art:$('.kl-art'), list:$('.kl-choices'), under:$('.kl-under'), skipBtn:$('.kl-skip'), keysEl:$('.kl-keys') });
+    Object.assign(this, { kEl:$('.kl-k'), kBar:$('.kl-k-bar'), kArm:$('.kl-k-arm'), kick:$('.kl-kick'), q:$('.kl-q'), stage:$('.kl-stage'), art:$('.kl-art'), list:$('.kl-choices'), under:$('.kl-under'), skipBtn:$('.kl-skip'), quoteEl:$('.kl-quote'), qRule:$('.kl-qrule'), qText:$('.kl-qt'), qWords:[], qt:null, qNext:null });
     setT(this.kBar, 'scaleY(0)'); setO(this.kArm, 0);
-    [this.kick, this.q, this.keysEl, this.skipBtn].forEach(e => setO(e, 0));
+    [this.kick, this.q, this.skipBtn].forEach(e => setO(e, 0));
+    setT(this.qRule, 'scaleX(0)');
     const art = this.art, defs = svgEl('defs', {}, art);
-    // Narrow blocks: a warm gray duotone, #5a554c to #ebe5d9.
+    // Narrow blocks: a cool gray duotone, #4a525a to #eceff2 (the CV's grays).
     const duo = svgEl('filter', { id:`kl-duo${id}`, 'color-interpolation-filters':'sRGB' }, defs);
     svgEl('feColorMatrix', { type:'matrix', values:'.3 .55 .15 0 0 .3 .55 .15 0 0 .3 .55 .15 0 0 0 0 0 1 0' }, duo);
     const ct = svgEl('feComponentTransfer', {}, duo);
-    svgEl('feFuncR', { type:'table', tableValues:'.353 .922' }, ct); svgEl('feFuncG', { type:'table', tableValues:'.333 .898' }, ct); svgEl('feFuncB', { type:'table', tableValues:'.298 .851' }, ct);
+    svgEl('feFuncR', { type:'table', tableValues:'.290 .925' }, ct); svgEl('feFuncG', { type:'table', tableValues:'.322 .937' }, ct); svgEl('feFuncB', { type:'table', tableValues:'.353 .949' }, ct);
     this.blocks = this.choices.map((c, k) => {
       const pics = c.pictures || [];
       const b = { k, c, pics, w:ROW.EVEN, wS:S0(ROW.EVEN), hS:S0(ROW.H), ledS:S0(0), x:0, top0:0, lab0:0, H:ROW.H, rise:0, dip:0, v:0, target:0, cur:0, shown:null, slideT0:0, capIdx:-1, topIdx:-1, z:[] };
@@ -196,9 +213,10 @@ class Loader {
       // The real, focusable button (9.6). Its labels are drawn inside it, at fixed sizes (9.7).
       const btn = b.btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'kl-choice'; btn.tabIndex = -1; btn.setAttribute('aria-label', c.label);
-      btn.innerHTML = `<span class="kl-n" aria-hidden="true"><span class="kl-n-t"></span></span><span class="kl-o" aria-hidden="true"><i class="kl-dot"></i><span class="kl-o-t"></span><span class="kl-cap" id="kl-cap${id}-${k}"></span></span>`;
+      btn.innerHTML = `<span class="kl-n" aria-hidden="true"><span class="kl-n-t"></span></span><span class="kl-o" aria-hidden="true"><i class="kl-dot"></i><span class="kl-o-t"></span><span class="kl-cap" id="kl-cap${id}-${k}"></span></span><span class="kl-sr" id="kl-qd${id}-${k}"></span>`;
       b.labN = btn.querySelector('.kl-n'); b.labNt = btn.querySelector('.kl-n-t'); b.labO = btn.querySelector('.kl-o'); b.cap = btn.querySelector('.kl-cap');
       b.labNt.textContent = c.label; btn.querySelector('.kl-o-t').textContent = c.label;
+      b.qd = btn.querySelector('.kl-sr'); b.qd.textContent = c.quote || '';
       btn.addEventListener('click', e => this.onChoiceClick(k, e));
       btn.addEventListener('focus', () => this.onChoiceFocus(k));
       this.list.appendChild(btn);
@@ -211,6 +229,7 @@ class Loader {
       const b = this.blocks[k]; if (!b) return;
       if (!this.reduced) { b.v += 44; b.target = DIP; }
       if (this.openK < 0) this.setOpen(k, now);
+      if (k === this.openK && !this.picked) this.showQuote(k, now);   // the quote waits for the bird
     };
     // Input.
     root.addEventListener('pointermove', e => this.onPointerMove(e));
@@ -258,7 +277,7 @@ class Loader {
       b.labNW = b.labNt.getBoundingClientRect().width || 60;
     });
     const B = this.bird;
-    B.scale = stack ? 1.2 : 1.3; B.topFeet = stack ? -60 : -200;
+    B.scale = stack ? BIRD_STACK : BIRD_ROW; B.topFeet = stack ? -60 : -200;
     if (changed && this.started) {
       // Rotated across the breakpoint: everything takes its place at once.
       this.layout(0, true);
@@ -375,7 +394,7 @@ class Loader {
       setO(b.labN, nOp * show); setO(b.labO, oOp * show);
       setO(btn, 1);
     } else {
-      const [px, py] = this.toPx(0, b.top0 + ty), hh = b.lab0 + STACK.LAB - b.top0, base = b.lab0 + STACK.LAB - 5 + ty;
+      const [px, py] = this.toPx(0, b.top0 + ty), hh = b.lab0 + STACK.LAB - b.top0, base = b.lab0 + STACK.LAB - 7 + ty;
       setT(btn, `translate(${n2(px)}px,${n2(py)}px)`);
       if (btn._w !== n2(w)) { btn._w = n2(w); btn.style.width = btn._w + 'px'; }
       if (btn._h !== n2(hh)) { btn._h = n2(hh); btn.style.height = btn._h + 'px'; }
@@ -391,6 +410,7 @@ class Loader {
     // The block that closes keeps the picture it was showing, now toned.
     if (this.openK >= 0) { const ob = this.blocks[this.openK]; if (ob.shown != null) ob.cur = ob.shown; }
     this.openK = k; this.openedAt = now;
+    if (!this.qt || this.qt.k !== k) this.hideQuote(now);
     const b = this.blocks[k];
     b.slideT0 = now; b.capIdx = -1; b.shown = b.cur;
     this.roving();
@@ -401,8 +421,56 @@ class Loader {
     const on = this.inputReady ? (this.openK >= 0 ? this.openK : 0) : -1;
     this.blocks.forEach(b => {
       b.btn.tabIndex = b.k === on ? 0 : -1;
-      if (b.k === this.openK) b.btn.setAttribute('aria-describedby', b.cap.id); else b.btn.removeAttribute('aria-describedby');
+      if (b.k === this.openK) b.btn.setAttribute('aria-describedby', b.c.quote ? `${b.cap.id} ${b.qd.id}` : b.cap.id); else b.btn.removeAttribute('aria-describedby');
     });
+  }
+  /* ---------- The quote (round 10): after the bird lands on the open block ---------- */
+  showQuote(k, now) {
+    const q = this.qt;
+    if (q && q.k === k && q.out == null) return;                   // already there (a second landing)
+    if (q) { this.hideQuote(now); this.qNext = { k, at:now + QUOTE_DELAY }; return; }
+    this.buildQuote(k, now + QUOTE_DELAY);
+  }
+  buildQuote(k, at) {
+    const text = (this.choices[k] && this.choices[k].quote) || '';
+    this.qText.textContent = ''; this.qWords = [];
+    if (!text) return;
+    const words = text.split(/\s+/).filter(Boolean);
+    words.forEach((w, i) => {
+      const s = document.createElement('span');
+      s.className = 'kl-qw'; s.textContent = w; setO(s, 0);
+      this.qText.appendChild(s); this.qWords.push(s);
+      if (i < words.length - 1) this.qText.appendChild(document.createTextNode(' '));
+    });
+    setT(this.qRule, 'scaleX(0)'); setO(this.quoteEl, 1);
+    this.qt = { k, at, out:null, done:false };
+  }
+  hideQuote(now) {
+    this.qNext = null;
+    if (this.qt && this.qt.out == null) this.qt.out = now;
+  }
+  drawQuote(now) {
+    const q = this.qt;
+    if (!q) return;
+    if (q.out != null) {
+      const a = 1 - clamp01((now - q.out) / QUOTE_OUT);
+      setO(this.quoteEl, a);
+      if (a > 0) return;
+      this.qt = null; this.qText.textContent = ''; this.qWords = [];
+      const nx = this.qNext; this.qNext = null;
+      if (nx && nx.k === this.openK && !this.picked) this.buildQuote(nx.k, Math.max(nx.at, now));
+      return;
+    }
+    if (q.done) return;
+    const t = now - q.at;
+    setT(this.qRule, `scaleX(${n2(this.reduced ? (t >= 0 ? 1 : 0) : EASE(clamp01(t / RULE_IN)))})`);
+    this.qWords.forEach((s, i) => {
+      const w = quoteWord(t, i, this.reduced), f = w.blur > .02 ? `blur(${n2(w.blur)}px)` : 'none';
+      setO(s, w.o);
+      if (s._f !== f) { s._f = f; s.style.filter = f; }
+      setT(s, w.y > .02 ? `translateY(${n2(w.y)}px)` : 'none');
+    });
+    if (quoteDone(t, this.qWords.length, this.reduced)) q.done = true;
   }
   focusChoice(k) { this.focusing = true; this.blocks[k].btn.focus({ preventScroll:true }); this.focusing = false; }
 
@@ -500,7 +568,7 @@ class Loader {
     setO(this.kArm, ae);
     setT(this.kArm, this.reduced ? 'none' : `translateX(${(-10 * (1 - ae)).toFixed(2)}px) scaleX(${(.55 + .45 * ae).toFixed(3)})`);
     const tq = CSS_EASE(clamp01((te - 400 / f) / (800 / f)));
-    [this.kick, this.q, this.keysEl].forEach(e => setO(e, tq));
+    [this.kick, this.q].forEach(e => setO(e, tq));
     this.blocks.forEach(b => { b.rise = clamp01((te - (550 + b.k * 160) / f) / (900 / f)); });
     if (!this.inputReady && te >= 1400 / f) { this.inputReady = true; this.root.classList.add('kl-ready'); this.roving(); }
     if (!this.birdIn && te > 1800 / f) {
@@ -540,6 +608,7 @@ class Loader {
         this.drawBlock(b, now);
       });
       this.think(now);                 // after the blocks, as in the reference (so frames match it)
+      this.drawQuote(now);
     }
     const B = this.bird;
     if (B.mode === 'exit') B.step(now, dt);
@@ -636,12 +705,12 @@ class Loader {
       setT(C.el, `translate(${n2(L('x'))}px,${n2(L('y'))}px)`);
       C.el.style.width = n2(L('w')) + 'px'; C.el.style.height = n2(L('h')) + 'px';
       C.el.style.borderRadius = n2(lerp(C.r0, C.r1, e)) + 'px';
-      if (C.shadow) C.el.style.boxShadow = `0 ${n2(14 * e)}px ${n2(34 * e)}px rgba(40,34,20,${n2(.18 * e)})`;
+      if (C.shadow) C.el.style.boxShadow = `0 ${n2(14 * e)}px ${n2(34 * e)}px rgba(20,30,40,${n2(.16 * e)})`;
       C.imgs.forEach(im => { im.style.left = n2(B('x')) + 'px'; im.style.top = n2(B('y')) + 'px'; im.style.width = n2(B('w')) + 'px'; im.style.height = n2(B('h')) + 'px'; });
       if (C.top) setO(C.top, 1 - e);
     });
     if (M.kd) setT(this.kEl, `translate(${n2(M.kd.x * e)}px,${n2(M.kd.y * e)}px) scale(${n2(lerp(1, M.kd.sc, e))})`);
-    // The question, the labels, skip and the key hint fade at once.
+    // The question, the labels, the quote and skip fade at once.
     const fade = 1 - clamp01(tp / TEXT_FADE);
     [this.kick, this.q, this.under, this.list, this.backdrop].forEach(el => setO(el, fade));
     if (!M.kd) setO(this.kEl, fade);

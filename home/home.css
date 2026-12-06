@@ -1,5 +1,5 @@
-/* The homepage: the look of draft/index.html (spec section 6). */
-:root { --bg:#F2EEE5; --ink:#1f2328; --mute:#76736c; --line:#ddd6c8; --card:#fbf9f4; --accent:#0E8192; --gap:10px;
+/* The homepage: the look of draft/index.html (spec section 6), in the CV's cool grays (round 10). */
+:root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#ffffff; --accent:#0E8192; --gap:10px;
         --top:72px; --right:224px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); }
 * { box-sizing:border-box; margin:0; padding:0; }
 [hidden] { display:none !important; }
@@ -27,9 +27,9 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .tg-label { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:0 2px 2px 0; }
 .tg-label.next { margin-top:14px; }
 .pill { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line);
-        color:#3b3b38; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 2px rgba(0,0,0,.05); flex:none;
+        color:#2f363d; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; box-shadow:0 1px 2px rgba(0,0,0,.05); flex:none;
         transition:background .25s, color .25s, border-color .25s, transform .25s var(--ease); animation:pillIn .4s var(--ease) both; }
-.pill:hover { transform:translateX(-3px); border-color:#bcb4a3; }
+.pill:hover { transform:translateX(-3px); border-color:#c4cad1; }
 .pill.on { background:var(--accent); border-color:var(--accent); color:#fff; }
 .pill.ext { background:transparent; border-style:dashed; }
 /* "What brings you here?" is wider than the column: it wraps rather than being cut off. */
@@ -41,7 +41,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
 .caption span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .statusbar { position:fixed; right:var(--left); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:18px; z-index:20; font-size:11px; color:var(--mute); }
-.statusbar kbd { font:inherit; font-size:10px; font-weight:700; padding:2px 6px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:#55534e; }
+.statusbar kbd { font:inherit; font-size:10px; font-weight:700; padding:2px 6px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:#586069; }
 .count { font-variant-numeric:tabular-nums; font-weight:700; color:var(--ink); letter-spacing:.06em; white-space:nowrap; }
 
 /* ---------- mosaic ---------- */
@@ -52,7 +52,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .page { height:100%; scroll-snap-align:start; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr); gap:var(--gap); padding-bottom:var(--gap); grid-auto-flow:dense; }
 /* tileIn fills backwards only: a finished entrance that stayed in effect (fill both) would hold
    opacity and transform, so the focus lift, the gray and the leaving fade would jump, not ease. */
-.tile { position:relative; border-radius:8px; overflow:hidden; background:#ddd6c8; cursor:pointer; min-height:0; outline:none; text-align:left;
+.tile { position:relative; border-radius:8px; overflow:hidden; background:#e1e4e8; cursor:pointer; min-height:0; outline:none; text-align:left;
         transition:filter .45s, opacity .45s, transform .45s var(--ease), box-shadow .45s; animation:tileIn .55s var(--ease) backwards; }
 /* The ring sits inside the tile's edge (the stage's overflow cuts a ring drawn outside on the edge
    tiles) and above the picture (the drifting picture is composited over the tile's own outline). */
@@ -60,7 +60,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .tile:focus-visible::before { content:""; position:absolute; inset:0; z-index:2; border:2px solid var(--accent); border-radius:inherit; pointer-events:none; }
 @keyframes tileIn { from { opacity:0; transform:translateY(14px) scale(.97); } }
 .tile img { width:100%; height:100%; object-fit:cover; display:block; transform-origin:center; }
-.tile.focus { box-shadow:0 14px 34px rgba(40,34,20,.18); transform:translateY(-2px); }
+.tile.focus { box-shadow:0 14px 34px rgba(20,30,40,.16); transform:translateY(-2px); }
 .tile.focus img { animation:drift 9s ease-out both; }
 @keyframes drift { to { transform:scale(1.06); } }
 .stage.has-focus .tile:not(.focus):not(.flat) { filter:grayscale(1); opacity:.82; }
@@ -68,9 +68,12 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .tile .lab small { display:block; margin-top:3px; font-size:12.5px; font-weight:500; letter-spacing:.01em; text-transform:none; opacity:.92; }
 .tile.labelled::after { content:""; position:absolute; inset:auto 0 0 0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.6)); pointer-events:none; }
 .tile.flat { background:#fff; cursor:default; padding:20px; display:flex; flex-direction:column; gap:8px; overflow:auto; }
+/* White text tiles on the light gray page get a hairline edge (round 10). */
+.tile.flat { box-shadow:inset 0 0 0 1px #e8ebee; }
+.tile.flat.focus { box-shadow:0 14px 34px rgba(20,30,40,.16), inset 0 0 0 1px #e8ebee; }
 .flat .kicker { font-size:10.5px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); }
 .flat h1, .flat h2 { font-size:22px; line-height:1.15; font-weight:800; }
-.flat p { font-size:13.5px; line-height:1.55; color:#45464a; }
+.flat p { font-size:13.5px; line-height:1.55; color:#3d444b; }
 .flat .metric { margin-top:auto; padding-top:10px; } .flat .metric b { display:block; font-size:30px; font-weight:800; line-height:1; } .flat .metric span { font-size:12px; color:var(--mute); }
 .flat .me { width:56px; height:56px; border-radius:50%; object-fit:cover; margin-bottom:auto; }
 .flat .ctas { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
@@ -93,7 +96,7 @@ body.held .path *, body.held .toggles * { animation:none; }
 /* ---------- the loader (spec 7, 8) ---------- */
 /* Before first paint (index.html's head script): a first visit shows nothing of Home until the
    loader covers the page; a deep link shows nothing of the static Home until its view renders. */
-html.kl-first { background:#F2EEE5; }
+html.kl-first { background:#f7f8f9; }
 html.kl-first body > :not(.kl-loader) { visibility:hidden; }
 html.kl-route [data-static] { visibility:hidden; }
 /* While the loader is on the page no picture drifts, so its copies land on the tiles' still crops;
@@ -102,17 +105,17 @@ body:has(> .kl-loader) .tile img { animation-play-state:paused; }
 /* The fake clock (?sim=, home/sim.js): the page's own animations jump to their end, as in loader/demo.html. */
 html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !important; animation-delay:0s !important; transition:none !important; }
 
-.zoom { position:fixed; z-index:15; border-radius:8px; overflow:hidden; pointer-events:none; box-shadow:0 20px 50px rgba(40,34,20,.25);
+.zoom { position:fixed; z-index:15; border-radius:8px; overflow:hidden; pointer-events:none; box-shadow:0 20px 50px rgba(20,30,40,.22);
         transition:left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease), opacity .35s .1s; }
 .zoom img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); }
 
 /* ---------- lightbox ---------- */
-.lightbox { position:fixed; inset:0; background:rgba(242,238,229,.97); z-index:30; display:none; }
+.lightbox { position:fixed; inset:0; background:rgba(247,248,249,.97); z-index:30; display:none; }
 .lightbox.on { display:block; animation:fade .3s both; }
 .lightbox img[hidden] { display:none; }
 @keyframes fade { from { opacity:0; } }
 .lightbox img { position:absolute; inset:var(--top) 90px var(--bottom); margin:auto; max-width:calc(100% - 180px); max-height:calc(100% - var(--top) - var(--bottom));
-                object-fit:contain; border-radius:6px; box-shadow:0 20px 60px rgba(40,34,20,.22); animation:lbIn .45s var(--ease) both; }
+                object-fit:contain; border-radius:6px; box-shadow:0 20px 60px rgba(20,30,40,.2); animation:lbIn .45s var(--ease) both; }
 @keyframes lbIn { from { opacity:0; transform:scale(.97); } }
 .lightbox .nav { position:absolute; top:50%; transform:translateY(-50%); }
 .lightbox .prev { left:24px; } .lightbox .next { right:24px; }

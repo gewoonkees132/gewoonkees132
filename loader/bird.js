@@ -108,7 +108,7 @@ export function headFeatures(yaw = 0, lead = [0, 0]) {
 
 // Every gap is a cut in the background color, one CSS variable, so a dark page later only
 // changes --kl-bg (9.4).
-const CUT = 'var(--kl-bg, #F2EEE5)';
+const CUT = 'var(--kl-bg, #f7f8f9)';
 function build(g) {
   const cut = el => { el.style.stroke = CUT; el.setAttribute('stroke-linejoin', 'round'); el.setAttribute('paint-order', 'stroke'); return el; };
   const far = svgEl('path', { d:WING, fill:FAR }, g);

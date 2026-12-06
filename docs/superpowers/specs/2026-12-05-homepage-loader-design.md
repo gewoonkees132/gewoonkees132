@@ -1,6 +1,10 @@
 # Homepage loader: design
 
 Date: 2026-12-05. Status: draft for Kees's approval.
+
+**Round 10 (2026-12-06):** palette, bird size, label sizes, the footer (quotes instead of
+skip and key hints) changed; see `2026-12-06-loader-quotes-cool-palette-design.md`, which wins
+where the two disagree.
 Brainstorm history: `2026-12-05-homepage-loader-brainstorm-notes.md` (rounds 1 to 8) and
 the round 9 session summarized here. Homepage context:
 `2026-12-05-homepage-tile-tree-brainstorm-notes.md` (items 1b and 1c).

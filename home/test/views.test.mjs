@@ -80,6 +80,14 @@ test('loaderChoices: four in row order with the branch labels, pictures are tile
   for (const c of ch) for (const p of c.pictures)
     assert.ok(buildView({ branch:c.id, child:null, page:null }, data, { lead:p }).tiles[0].img.src === p.src, p.src);
 });
+test('loaderChoices: every choice carries its quote, in keyboard characters only (voice.md)', () => {
+  const ch = loaderChoices(data);
+  assert.equal(ch[1].quote, 'You can outsource your thinking, but never your understanding. When answers are everywhere, asking the right question becomes everything.');
+  for (const c of ch) {
+    assert.ok(c.quote.length > 20 && c.quote.length < 160, c.id);
+    assert.match(c.quote, /^[ -~]+$/, `${c.id}: keyboard characters only`);
+  }
+});
 test('every img object is exactly { src, focus? }', () => {
   for (const r of allRoutes(data)) for (const t of buildView(r, data).tiles) if (t.img)
     assert.ok(Object.keys(t.img).every(k => k === 'src' || k === 'focus') && t.img.src, JSON.stringify(r));

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spring, spring2, S0, hermite, seeded, bodyPath, headFeatures } from '../bird.js';
-import { ROW, STACK, rowTargets, stackFit, stackTargets, coverBox, EASE } from '../loader.js';
+import { ROW, STACK, rowTargets, stackFit, stackTargets, coverBox, EASE, quoteWord, quoteDone } from '../loader.js';
 
 const run = (fn, s, target, steps = 400, dt = .016) => { const xs = []; for (let i = 0; i < steps; i++) xs.push(fn(s, target, dt)); return xs; };
 
@@ -105,4 +105,25 @@ test("the homepage's ease runs 0 to 1 and never backward", () => {
   let last = 0;
   for (let x = .01; x <= 1; x += .01) { const y = EASE(x); assert.ok(y >= last - 1e-9); last = y; }
   assert.ok(EASE(.5) > .8, 'fast start, long settle');
+});
+
+test('the quote comes in word by word: each word 45 ms after the one before, from blur to sharp', () => {
+  const w0 = quoteWord(0, 0), mid = quoteWord(420, 0), end = quoteWord(2000, 3);
+  assert.deepEqual([w0.o, w0.blur, w0.y], [0, 5, 5], 'hidden, blurred and low at the start');
+  assert.ok(mid.o > 0 && mid.o < 1 && mid.blur > 0 && mid.blur < 5, 'halfway in');
+  assert.ok(end.o === 1 && end.blur === 0 && end.y === 0, 'in and sharp');
+  assert.ok(quoteWord(400, 1).o < quoteWord(400, 0).o, 'later words lag');
+  assert.equal(quoteWord(400 + 45, 1).o, quoteWord(400, 0).o, '45 ms apart');
+});
+
+test('reduced motion: the quote only fades, and is done after 0.3 s', () => {
+  const w = quoteWord(150, 7, true);
+  assert.deepEqual([w.o, w.blur, w.y], [.5, 0, 0]);
+  assert.equal(quoteDone(299, 20, true), false); assert.equal(quoteDone(300, 20, true), true);
+});
+
+test('quoteDone waits for the last word (and the teal rule)', () => {
+  const n = 20, last = 120 + (n - 1) * 45 + 700;
+  assert.equal(quoteDone(last - 1, n), false); assert.equal(quoteDone(last, n), true);
+  assert.equal(quoteDone(799, 1), false, 'the rule takes 0.8 s');
 });
