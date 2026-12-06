@@ -11,6 +11,7 @@ import { moveFocus, focusFirst, focusedTile, trackFocus, setFocus } from './focu
 import { isFirstVisit, markSeen } from './visit.js';
 import { UI } from './content.js';
 import { mountTrail, arrival, startHow } from './trail.js';
+import { startMist } from './mist.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -285,6 +286,7 @@ function reopen() {
 }
 
 async function start() {
+  try { window.klMist = startMist({ canvas: $('mist') }); } catch (err) { console.warn('The mist did not start; the still gradient stays.', err); }
   const root = document.documentElement;
   // A first visit to the bare homepage, read before resolveHash can turn an unknown hash into '#/'
   // (the head script of index.html decided on the same hash).
