@@ -468,7 +468,7 @@
             this.filter(btn);
             // Keep the filter in the address, so a category can be linked to (portfolio.html#ai)
             const name = btn.dataset.filter;
-            history.replaceState(null, '', name === 'all' ? location.pathname + location.search : `#${name}`);
+            history.replaceState(history.state, '', name === 'all' ? location.pathname + location.search : `#${name}`);
           }
         });
 

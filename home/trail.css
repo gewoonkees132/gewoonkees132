@@ -1,0 +1,39 @@
+/* The history trail's look, shared by the homepage and the CV pages (home/trail.js draws it; each
+   page's own stylesheet gives it its place: home/home.css, cv/history.css). Literal colors, since
+   the two pages name their tokens differently. */
+
+/* ---------- the bar and the CV's footer ---------- */
+/* One white bar at rest; on hover it parts into pills joined by necks. */
+.trail > svg { position:absolute; left:0; top:0; width:100%; height:34px; overflow:visible; }
+.trail .hit { position:absolute; top:-14px; height:62px; pointer-events:auto; }
+.trail .shape { filter:drop-shadow(0 0 .7px rgba(20,30,40,.32)) drop-shadow(0 3px 8px rgba(20,30,40,.07)); }
+.trail .pills, .trail .necks { fill:#fff; }
+.trail .mark { fill:#0E8192; }
+.trail ol { list-style:none; margin:0; padding:0; }
+.trail li { display:contents; }
+.tn { position:absolute; left:0; top:0; height:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:11px;
+      margin:0; padding:0; border:0; background:none; font:inherit; text-decoration:none; cursor:pointer;
+      pointer-events:auto; color:#586069; transition:color .8s cubic-bezier(.65,0,.35,1); }
+.tn span, .trail .meas { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; }
+.tn.cur { color:#1a1f24; }
+.tn.more { color:#6b7480; }
+.kg { width:9px; height:11px; flex:none; display:block; }
+.chev { width:6px; height:10px; flex:none; display:block; }
+.trail .meas { position:absolute; visibility:hidden; left:-9999px; top:0; }
+
+/* ---------- the list behind the logo on phones (its place: each page's stylesheet) ---------- */
+.trail-list { padding:2px 0 10px; background:#fff; border-radius:0 0 14px 14px; box-shadow:0 14px 34px rgba(20,30,40,.16);
+              overflow-y:auto; overscroll-behavior:contain; }
+.tl-ask { display:flex; align-items:center; gap:8px; width:100%; min-height:50px; margin:0; padding:0 18px; border:0; background:none;
+          font:inherit; font-size:15px; font-weight:700; text-decoration:none; text-align:left; cursor:pointer; color:#1a1f24; }
+.trail-list ol { list-style:none; margin:0 18px; padding:4px 0 0; border-top:1px solid #e1e4e8; }
+.trail-list li { margin:0; padding:0; }
+.tl-row { display:flex; align-items:center; gap:8px; min-height:44px; min-width:0; margin:0; padding:0; border:0; background:none;
+          font:inherit; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; text-decoration:none; cursor:pointer; color:#586069; }
+.tl-row span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:6px 0; }
+.tl-row.cur { color:#1a1f24; }
+.tl-row.cur span { background:linear-gradient(#0E8192, #0E8192) left bottom / 16px 2px no-repeat; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tn { transition:none !important; }
+}

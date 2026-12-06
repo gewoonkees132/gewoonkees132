@@ -1,0 +1,59 @@
+/* The history's place on the CV and the portfolio (docs/superpowers/specs/2026-12-06-cv-history-design.md,
+   sections 5.1, 6 and 10); its look is /home/trail.css. Linked only by cv/index.html and
+   cv/portfolio.html: the application pages share cv/style.css and stay as they are. */
+
+/* ---------- desktop: the foot of the sidebar ---------- */
+.sidebar-nav.has-history { padding-block-end: 0; }
+
+/* A hairline, then the K and the way back, 24 px above the sidebar's bottom edge. On a window too
+   short for both, the footer follows the navigation (the sidebar scrolls). */
+.cv-history {
+  flex: none;
+  margin-top: auto;
+  position: relative;
+  height: 82px;
+  border-top: 1px solid var(--color-border-light);
+}
+.cv-history .trail { position: absolute; left: 0; bottom: 24px; width: 100%; height: 34px; pointer-events: none; }
+
+/* The CV's link colors stay out: the labels keep the trail's gray. */
+.cv-history .tn, .cv-history .tn:hover, .trail-list .tl-row, .trail-list .tl-row:hover { color: #586069; }
+.trail-list .tl-row.cur { color: #1a1f24; }
+.cv-history .tn:focus-visible, .trail-list :focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* A section reached from the sidebar takes focus (cv/history.js) without the focus ring. */
+main [tabindex="-1"]:focus-visible { box-shadow: none; }
+
+/* ---------- the CV's element rules stay out of what the history adds ---------- */
+/* The list is a section: the CV's sections fade in and rise once, the list must not on each open. */
+.trail-list { opacity: 1; transform: none; animation: none; }
+
+/* The loader opened over the CV keeps the homepage's look (loader/loader.css): no h2 rule under the
+   question, no p width, no CV line-height, no CV focus ring (the open block is its own focus mark). */
+.kl-loader { line-height: normal; border-radius: 0; }
+.kl-loader .kl-q { border: 0; padding: 0; }
+.kl-loader p { max-width: none; }
+.kl-loader:focus-visible, .kl-loader :focus-visible { box-shadow: none; }
+
+/* ---------- below 62em: the list behind the logo ---------- */
+.trail-list { display: none; }
+@media not all and (min-width: 62em) {
+  .trail-list:not([hidden]) {
+    display: block;
+    position: fixed;
+    top: var(--layout-header-height-mobile);
+    left: 12px;
+    right: 12px;
+    z-index: calc(var(--z-index-sticky) - 1);
+    max-height: calc(100dvh - var(--layout-header-height-mobile) - 24px);
+  }
+  .mobile-header .brand-logo[aria-expanded="true"] { color: var(--color-accent); }
+}
+
+@media print {
+  .cv-history, .trail-list { display: none !important; }
+}

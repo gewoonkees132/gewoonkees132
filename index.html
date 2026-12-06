@@ -35,20 +35,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" href="/projects.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="/home/trail.css">
 <link rel="stylesheet" href="/home/home.css">
 </head>
 <body>
   <script>
   /* The history trail (home/trail.js): this entry, and any reached before the app starts (a tap on
      the static Home), carry a tag of their own, so Back to them is never taken for a new page.
-     home/app.js stops this when it takes over. */
+     home/app.js stops this when it takes over; klLoadTag tells it which entry this load made. The
+     page this document is on when it is left is noted for the next one, landed by the app or not. */
   (function () {
     function tag() {
       if (!(history.state && history.state.kl)) history.replaceState(Object.assign({}, history.state, { kl: 'p' + Math.random().toString(36).slice(2, 10) }), '', location.href);
     }
     tag();
+    window.klLoadTag = history.state && history.state.kl;
     addEventListener('hashchange', tag);
     window.klEarlyTag = tag;
+    addEventListener('pagehide', function () { try { sessionStorage.setItem('kl-here', '/' + (location.hash || '#/')); } catch (e) {} });
   })();
   </script>
   <header class="topbar">

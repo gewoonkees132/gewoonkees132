@@ -1,15 +1,17 @@
-// The history trail (docs/superpowers/specs/2026-12-06-history-trail-design.md): where the visitor
-// has been in this tab, at the bottom right on desktop and as a list behind the K on phones.
+// The history trail (docs/superpowers/specs/2026-12-06-history-trail-design.md, changed by
+// 2026-12-06-cv-history-design.md): the pages this tab has been to, each once, in the order the
+// visitor was last on them, the page they are on at the end. Shown at the bottom right of the
+// homepage, as a quiet footer in the CV's sidebar, and as a list behind the logo on phones.
 // The model below is pure (node tests in home/test/trail.test.mjs); the view comes after it.
 //
-// A model: { v: 1, origin: 'k' | 'link', asked, prefix, seq, cur, entries }, one entry per history
-// entry of this visit: { id, hash, label, name, hidden, gap }. Ids are the prefix and a number. The app tags each history entry with its
-// entry's id in history.state.kl, so Back and Forward find their entry again.
+// A model: { v: 2, origin: 'k' | 'link', asked, seq, pages }, a page { url, label, name, hidden, n }
+// (`n`: the seq at which it last moved to the end). Each browser entry carries a tag,
+// history.state.kl = { prev }: the URL of the page the entry before it holds, where the history
+// knows it, so a click on that page can be Back.
 
 import { UI } from './content.js';
-import { isHome } from './visit.js';
 
-export const KEY = 'kl-trail', MAX = 5, CUT = 20;
+export const KEY = 'kl-trail', HERE = 'kl-here', MAX = 5, CUT = 20, CUT_BACK = 14;
 
 // A label of at most `max` characters stays; a longer one is cut at a word, with "...".
 export function cut(label, max = CUT) {
@@ -19,40 +21,46 @@ export function cut(label, max = CUT) {
   return (i > 0 ? s.slice(0, i) : s.slice(0, max)).replace(/[\s:,;.-]+$/, '') + '...';
 }
 
-// A new tab's trail. How the visitor got here is decided once, at the tab's first page: the bare
+// A page's identity: its path, with the hash route on the homepage. Scheme, host and query go;
+// '/index.html' is '/', '/cv' and '/cv/index.html' are '/cv/', a trailing '.html' goes (Cloudflare
+// Pages serves the portfolio both ways). Elsewhere the hash is a place on the page (a CV section, a
+// portfolio filter), not another page.
+export function keyOf(url) {
+  const rest = String(url ?? '').replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, '');
+  const at = rest.indexOf('#');
+  const hash = at >= 0 ? rest.slice(at) : '';
+  let path = (at >= 0 ? rest.slice(0, at) : rest).replace(/\?.*$/, '').replace(/\/index\.html$/, '/');
+  if (path === '') path = '/';
+  if (path === '/cv') path = '/cv/';
+  path = path.replace(/\.html$/, '');
+  if (path === '/') return '/' + (hash === '' || hash === '#' ? '#/' : hash);
+  return path;
+}
+
+export const isCv = (url) => keyOf(url).startsWith('/cv/');
+
+// The document a URL loads: the key without the homepage's hash route. Browsers drop the fragment
+// from document.referrer, so a referrer is compared by its document.
+const docOf = (url) => keyOf(url).replace(/^\/#.*$/, '/');
+
+const lastOf = (model) => model.pages[model.pages.length - 1] || null;
+
+// A new tab's history. How the visitor got here is decided once, at the tab's first page: the bare
 // homepage (the loader, a skip, or a returning visitor) is the K, any other page a shared link.
-export function createTrail(hash, prefix = 'e') {
-  const origin = isHome(hash) ? 'k' : 'link';
-  return { v: 1, origin, asked: origin === 'k', prefix, seq: 0, cur: -1, entries: [] };
+export function createTrail(url) {
+  const origin = keyOf(url) === '/#/' ? 'k' : 'link';
+  return { v: 2, origin, asked: origin === 'k', seq: 0, pages: [] };
 }
 
-// An id this trail made (and may have dropped as a page ahead), not one of another document's.
-function ownId(model, id) {
-  const prefix = model.prefix ?? 'e', n = id.slice(prefix.length);
-  return id.startsWith(prefix) && /^\d+$/.test(n) && +n <= model.seq;
-}
-
-// The browser landed on an entry. `fresh`: false inside one document, 'reload', or 'other' (this
-// document was entered from another one: a link, Back or Forward, a bfcache return). A known id
-// becomes current; coming back from another document, the pages ahead are gone (the browser
-// dropped them if the visitor left by a link). Anything else is a new entry after the current
-// one, the later ones dropped as the browser drops Forward. A gap the history cannot step across
-// comes before an entry that opens a new document after earlier ones, and before an entry tagged
-// by another document (sessionStorage blocked, or tagged before the app started): its place in
-// the browser's history is unknown.
-export function landed(model, { id, hash, label, name }, { hidden = false, fresh = false } = {}) {
-  const at = id ? model.entries.findIndex((e) => e.id === id) : -1;
-  if (at >= 0) {
-    const entries = model.entries.slice(0, fresh === 'other' ? at + 1 : undefined)
-      .map((e, i) => (i === at ? { ...e, hash, label, name, hidden } : e));
-    return { model: { ...model, entries, cur: at }, id };
+// The visitor is on a page. The page they were already on takes its new URL and names and keeps
+// its place; any other page moves to the end (or is added there), with the next seq.
+export function landed(model, { url, label, name }, { hidden = false } = {}) {
+  const key = keyOf(url), last = lastOf(model);
+  if (last && keyOf(last.url) === key) {
+    return { ...model, pages: [...model.pages.slice(0, -1), { ...last, url, label, name, hidden }] };
   }
-  const seq = id ? model.seq : model.seq + 1;
-  const tag = id || `${model.prefix ?? 'e'}${seq}`;
-  const kept = model.entries.slice(0, model.cur + 1);
-  const gap = model.entries.length > 0 && (!!fresh || (!!id && !ownId(model, id)));
-  const entry = { id: tag, hash, label, name, hidden, gap };
-  return { model: { ...model, seq, entries: [...kept, entry], cur: kept.length }, id: tag };
+  const seq = model.seq + 1;
+  return { ...model, seq, pages: [...model.pages.filter((p) => keyOf(p.url) !== key), { url, label, name, hidden, n: seq }] };
 }
 
 // The loader opened: from now on it asks what the visitor wants to see next.
@@ -64,62 +72,121 @@ export function question(model) {
   return model.asked ? UI.ask.next : UI.ask.first;
 }
 
-// The entries the visitor saw, oldest first.
+// The pages the visitor saw, oldest first; the last one is the page they are on.
 export function items(model) {
-  return model.entries.map((e, index) => ({ e, index })).filter(({ e }) => !e.hidden)
-    .map(({ e, index }, k) => ({
-      id: e.id, index, hash: e.hash, label: cut(e.label), name: e.name,
-      current: index === model.cur, ahead: index > model.cur, first: k === 0,
-    }));
+  const last = lastOf(model);
+  return model.pages.filter((p) => !p.hidden).map((p) => ({
+    key: 'p' + p.n, url: p.url, label: cut(p.label), name: p.name, current: p === last,
+  }));
 }
 
-// At most `max` pages, the newest normally; stepping back past them shifts the window to keep the
-// current page in view.
-export function windowOf(count, cur, max = MAX) {
-  const start = Math.max(0, Math.min(cur, count - max));
-  const end = Math.min(count, start + max);
-  return { start, end, before: start, after: count - end };
+// The newest `max` pages; older ones fold into +n.
+export function windowOf(count, max = MAX) {
+  const start = Math.max(0, count - max);
+  return { start, end: count, before: start };
 }
 
-// The desktop bar, left to right: the K, +n (to the newest hidden earlier page), the pages, +n
-// (to the oldest hidden later page).
+const originItem = (model) => ({ key: 'origin', kind: 'origin', glyph: model.origin });
+
+// The homepage's bar, left to right: the K, +n (to the newest hidden page), the newest pages.
 export function barItems(model, max = MAX) {
   const list = items(model);
-  const at = list.findIndex((it) => it.current);
-  const w = windowOf(list.length, at >= 0 ? at : list.length - 1, max);
-  const more = (key, it, n) => ({ key, kind: 'more', n, to: it.index, hash: it.hash });
+  const w = windowOf(list.length, max);
   return [
-    { key: 'origin', kind: 'origin', glyph: model.origin },
-    ...(w.before ? [more('before', list[w.start - 1], w.before)] : []),
-    ...list.slice(w.start, w.end).map((it) => ({
-      key: it.id, kind: 'page', label: it.label, name: it.name, hash: it.hash, to: it.index, current: it.current, ahead: it.ahead,
-    })),
-    ...(w.after ? [more('after', list[w.end], w.after)] : []),
+    originItem(model),
+    ...(w.before ? [{ key: 'before', kind: 'more', n: w.before, url: list[w.start - 1].url }] : []),
+    ...list.slice(w.start, w.end).map((it) => ({ kind: 'page', ...it })),
   ];
 }
 
-// A click on an entry: Back or Forward that many steps, or, across an entry that came in from
-// outside this document (where the steps are unknown), that page as a new entry.
-export function moveTo(model, index) {
-  const { cur, entries } = model;
-  if (index === cur || !entries[index]) return null;
-  const lo = Math.min(index, cur), hi = Math.max(index, cur);
-  if (entries.slice(lo + 1, hi + 1).some((e) => e.gap)) return { hash: entries[index].hash };
-  return { go: index - cur };
+// The way back from the CV and the portfolio: the newest page that is neither.
+export function wayBack(model) {
+  const p = [...model.pages].reverse().find((x) => !x.hidden && !isCv(x.url));
+  if (!p) return null;
+  return { key: 'w' + keyOf(p.url), url: p.url, label: cut(p.label, CUT_BACK), name: `${UI.trail.back} ${p.name}`, current: false };
 }
 
-const valid = (m) => m && m.v === 1 && (m.origin === 'k' || m.origin === 'link') && Array.isArray(m.entries)
+// The CV's footer: the K, and the way back while the visitor is on the CV or the portfolio.
+export function footerItems(model) {
+  const last = lastOf(model);
+  const back = last && isCv(last.url) ? wayBack(model) : null;
+  return [originItem(model), ...(back ? [{ kind: 'page', back: true, ...back }] : [])];
+}
+
+// The phone list's rows under the question: the bar's pages newest first, or the footer's way back.
+export function listItems(model, style) {
+  return style === 'footer' ? footerItems(model).slice(1) : items(model).reverse();
+}
+
+// A click on a page: nothing for the page you are on, Back when it is the entry before this one
+// (`prev`, from this entry's tag), else that page as a new entry.
+export function moveTo(model, url, prev) {
+  const last = lastOf(model), key = keyOf(url);
+  if (last && keyOf(last.url) === key) return null;
+  if (prev != null && keyOf(prev) === key) return { back: true };
+  return { url };
+}
+
+// This browser entry's tag ({ prev }: the page of the entry before it). An entry tagged before
+// keeps its tag. Else, with `before` the history as it was before this landing: a new entry in this
+// document follows the page the history was on, unless index.html tagged it before the app started
+// (a string); a new document follows the page the last one was on when it was left (`here`, noted
+// on pagehide; else the history's last page) when the link came from that page's document
+// (`referrer`, same-origin only); a reload or a step through the browser's history knows nothing.
+export function entryTag(kl, before, how, referrer = '', here = null) {
+  if (kl && typeof kl === 'object' && 'prev' in kl) return kl;
+  const last = lastOf(before) ? lastOf(before).url : null;
+  if (how === 'same') return { prev: typeof kl === 'string' ? null : last };
+  const from = here ?? last;
+  if (how === 'navigate') return { prev: referrer && from != null && docOf(referrer) === docOf(from) ? from : null };
+  return { prev: null };
+}
+
+// How the homepage's first landing counts: an entry index.html tagged after this document's own
+// load (a tap on the static page before the app started) is a step inside this document.
+export function startHow(kl, loadTag, how) {
+  return typeof kl === 'string' && kl !== loadTag ? 'same' : how;
+}
+
+// Both URLs are pages of the homepage's document: a move between them changes only the hash.
+export const inPage = (url, current) => docOf(url) === '/' && docOf(current) === '/';
+
+// A page replays the step that led to it after a step into this document, never on a reload, a
+// return from the bfcache, or the tab's first page.
+export function replays(how, before) {
+  return (how === 'navigate' || how === 'back_forward') && before.pages.length > 0;
+}
+
+const validV2 = (m) => m && m.v === 2 && (m.origin === 'k' || m.origin === 'link') && Number.isInteger(m.seq)
+  && Array.isArray(m.pages) && m.pages.every((p) => p && typeof p === 'object' && typeof p.url === 'string' && Number.isInteger(p.n));
+
+const validV1 = (m) => m && m.v === 1 && (m.origin === 'k' || m.origin === 'link') && Array.isArray(m.entries)
   && (m.prefix === undefined || typeof m.prefix === 'string')
   && m.entries.every((e) => e && typeof e.id === 'string' && typeof e.hash === 'string')
   && Number.isInteger(m.cur) && m.cur >= -1 && m.cur < m.entries.length;
 
-// The trail lasts for the browser tab (sessionStorage); anything unreadable starts fresh.
-export function loadTrail(storage, hash, prefix = 'e') {
+// A trail stored before pages had URLs (one entry per browser entry): homepage pages, each once,
+// the current one last.
+function fromV1(m) {
+  const order = m.entries.filter((e, i) => i !== m.cur).concat(m.cur >= 0 ? [m.entries[m.cur]] : []);
+  const pages = order.map((e) => ({ url: '/' + e.hash, label: e.label, name: e.name, hidden: !!e.hidden }))
+    .filter((p, i, all) => !all.slice(i + 1).some((q) => keyOf(q.url) === keyOf(p.url)))
+    .map((p, i) => ({ ...p, n: i + 1 }));
+  return { v: 2, origin: m.origin, asked: !!m.asked, seq: pages.length, pages };
+}
+
+// The history lasts for the browser tab (sessionStorage); anything unreadable is null.
+export function readTrail(storage) {
   try {
     const m = JSON.parse(storage.getItem(KEY));
-    if (valid(m)) return m;
+    if (validV2(m)) return m;
+    if (validV1(m)) return fromV1(m);
   } catch { /* blocked or unreadable */ }
-  return createTrail(hash, prefix);
+  return null;
+}
+
+export function loadTrail(storage, url) {
+  return readTrail(storage) ?? createTrail(url);
 }
 
 export function saveTrail(storage, model) {
@@ -142,6 +209,8 @@ const COUNT_GAP = 16, CAPTION_MIN = 240;   // the count sits 16 px left of the b
 const TEAL = '#0E8192';
 const K_GLYPH = `<svg class="kg" viewBox="0 0 52.16 61.46" fill="${TEAL}" aria-hidden="true" focusable="false"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg>`;
 const LINK_GLYPH = `<svg class="kg" viewBox="0 0 24 24" fill="none" stroke="${TEAL}" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`;
+// The way back's "<": drawn, in the label's color.
+const CHEVRON = '<svg class="chev" viewBox="0 0 6 10" aria-hidden="true" focusable="false"><path d="M5 1 1 5l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -167,35 +236,46 @@ function bridge(a, b) {
 }
 
 const glyphOf = (origin) => (origin === 'link' ? LINK_GLYPH : K_GLYPH);
-const htmlOf = (d) => (d.kind === 'origin' ? glyphOf(d.glyph) : d.kind === 'more' ? `+${d.n}` : esc(d.label));
+const htmlOf = (d) => (d.kind === 'origin' ? glyphOf(d.glyph) : d.kind === 'more' ? `+${d.n}` : (d.back ? CHEVRON : '') + esc(d.label));
 
-// The trail in the page: `storage` keeps it for the tab, `hash` is the tab's first hash if it is
-// new, `onMenu` opens the loader, `k` is the top-left K (on phones it opens the history list).
-// Returns the handle app.js drives.
-export function mountTrail({ storage, hash, onMenu, k = null }) {
-  // A new trail's ids get a prefix of their own: without storage, each document starts a new trail,
-  // and its ids must not match the tags an earlier document left on the history entries.
-  let model = loadTrail(storage, hash, `e${Math.random().toString(36).slice(2, 7)}.`);
+// How this document was entered: a link or a typed URL ('navigate'), a reload, or Back or Forward.
+export function arrival() {
+  const nav = performance.getEntriesByType('navigation')[0];
+  const type = nav && nav.type;
+  return type === 'reload' || type === 'back_forward' ? type : 'navigate';
+}
+
+const fontsReady = () => (document.fonts ? document.fonts.ready : Promise.resolve());
+
+// The trail in the page: `storage` keeps it for the tab, `url` is this page's URL (the tab's first
+// page if the history is new), `onMenu` opens the loader, `k` is the top-left logo (under `phone`,
+// a media query, it opens the history list). `style`: 'bar', the homepage's, at the bottom right;
+// 'footer', the CV's, the K and the way back in `mount`, left-anchored and quiet until hover.
+// Returns the handle the page drives.
+export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', mount = null, phone = '(max-width: 760px)' }) {
+  const footer = style === 'footer';
+  let model = loadTrail(storage, url);
+  let shown = model;                    // the history drawn: the one before the step during a replay
   let pending = 0;                      // a history move on its way: further clicks wait for it
-  let mounted = false;                  // nothing is drawn before the first landing, which draws at rest
+  let mounted = false;                  // nothing is drawn before the first landing
 
   const nav = document.createElement('nav');
-  nav.className = 'trail';
+  nav.className = footer ? 'trail footer' : 'trail';
   nav.id = 'trail';
   nav.setAttribute('aria-label', UI.trail.label);
   nav.innerHTML = '<div class="hit"></div><svg aria-hidden="true" focusable="false"><g class="shape"><path class="necks"/>'
     + '<path class="pills"/></g><path class="mark"/></svg><ol></ol><span class="meas" aria-hidden="true"></span>';
   const status = document.querySelector('.statusbar');
-  if (status) status.after(nav); else document.body.append(nav);
+  if (footer) mount.append(nav); else if (status) status.after(nav); else document.body.append(nav);
   const [hit, ol, meas] = ['.hit', 'ol', '.meas'].map((s) => nav.querySelector(s));
-  const [necks, pills, mark] = ['.necks', '.pills', '.mark'].map((s) => nav.querySelector(s));
+  const [shape, necks, pills, mark] = ['.shape', '.necks', '.pills', '.mark'].map((s) => nav.querySelector(s));
   const count = document.getElementById('count');
   const root = document.documentElement;
 
   // ---------- widths ----------
   const widths = new Map();   // label markup -> natural width
   function natural(html) {
-    if (html.startsWith('<svg')) return H;   // the K: glyph plus 12 px each side, at least 34
+    if (html.startsWith('<svg class="kg"')) return H;   // the K: glyph plus 12 px each side, at least 34
     if (widths.has(html)) return widths.get(html);
     meas.innerHTML = html;
     const w = meas.offsetWidth;
@@ -207,7 +287,7 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
   // The most pages that fit next to the count and a caption of 240 px (spec 9); at least one.
   function fitMax() {
     const room = innerWidth - 2 * 24 - CAPTION_MIN - COUNT_GAP - countW();
-    for (let m = MAX; m > 1; m--) if (barItems(model, m).reduce((s, d) => s + natural(htmlOf(d)), 0) <= room) return m;
+    for (let m = MAX; m > 1; m--) if (barItems(shown, m).reduce((s, d) => s + natural(htmlOf(d)), 0) <= room) return m;
     return 1;
   }
 
@@ -220,31 +300,31 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
     if (d.kind === 'origin') el.type = 'button';
     li.append(el);
     const before = k > 0 ? nodes.get(list[k - 1].key) : null;
-    const x = before ? before.x + before.w : TW;   // a new item grows out of the right edge of the one before it
+    const x = before ? before.x + before.w : footer ? 0 : TW;   // a new item grows out of the right edge of the one before it
     const nd = { key: d.key, li, el, x, x1: x, vx: 0, vx1: 0, w: 0, w1: 0, vw: 0, vw1: 0, tx: x, tw: 0, hv: 0, html: '' };
     el._nd = nd;
     nodes.set(d.key, nd);
     return nd;
   }
   function update(nd, d) {
-    Object.assign(nd, { kind: d.kind, to: d.to, current: !!d.current, dying: false });
+    Object.assign(nd, { kind: d.kind, url: d.url, current: !!d.current, dying: false });
     const html = htmlOf(d);
     if (nd.html !== html) { nd.html = html; nd.el.innerHTML = `<span>${html}</span>`; }
     nd.natural = natural(html);
     const el = nd.el;
-    el.className = `tn ${d.kind === 'page' ? '' : d.kind}${d.current ? ' cur' : ''}${d.ahead ? ' fwd' : ''}`.replace('  ', ' ');
+    el.className = `tn ${d.kind === 'page' ? '' : d.kind}${d.current ? ' cur' : ''}`.replace('  ', ' ');
     el.removeAttribute('tabindex');
     nd.li.removeAttribute('aria-hidden');
     const name = d.kind === 'origin' ? question(model)
-      : d.kind === 'more' ? `${d.key === 'before' ? UI.trail.earlier : UI.trail.later}, ${d.n}` : d.name;
+      : d.kind === 'more' ? `${UI.trail.earlier}, ${d.n}` : d.name;
     el.setAttribute('aria-label', name);
     el.title = name;
-    if (d.kind !== 'origin') el.setAttribute('href', d.hash);
+    if (d.kind !== 'origin') el.setAttribute('href', d.url);
     if (d.current) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
   function sync(rest = false) {
     if (!mounted) return;
-    const list = barItems(model, fitMax());
+    const list = footer ? footerItems(shown) : barItems(shown, fitMax());
     const keys = new Set(list.map((d) => d.key));
     for (const nd of nodes.values()) {
       if (keys.has(nd.key) || nd.dying) continue;
@@ -274,13 +354,16 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
   nav.addEventListener('focusin', (e) => { focusIn = e.target.matches(':focus-visible'); want(); });
   nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) { focusIn = false; want(); } });
 
-  // ---------- clicks: a page is Back or Forward that many steps ----------
-  function goTo(index) {
+  // ---------- clicks: a page is Back when it is the entry before this one, else a new entry ----------
+  const prevOf = () => (history.state && history.state.kl && history.state.kl.prev) ?? null;
+  function goTo(url) {
     if (pending) return;
-    const move = moveTo(model, index);
+    const move = moveTo(model, url, prevOf());
     if (!move) return;
     pending = setTimeout(() => { pending = 0; }, 1000);
-    if (move.go) history.go(move.go); else location.hash = move.hash;
+    if (move.back) history.back();
+    else if (inPage(move.url, location.href)) location.hash = move.url.slice(move.url.indexOf('#'));   // a query stays, no reload
+    else location.assign(move.url);
   }
   nav.addEventListener('click', (e) => {
     const el = e.target.closest('.tn');
@@ -290,17 +373,26 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
     if (nd.kind === 'origin') { onMenu(); return; }
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // a new tab stays native
     e.preventDefault();
-    goTo(nd.to);
+    goTo(nd.url);
   });
 
   // ---------- layout and motion ----------
   // At rest every gap is 0: one bar with a straight top and bottom. Open, the gaps grow with the
   // hover amount: 4 px, 12 more around the current page, 6 more around the pointed item, 6 after the K.
+  // The footer: anchored left, the same gaps without the current page's (nothing in it is current).
   function layout() {
     const list = order.map((key) => nodes.get(key));
     const o = O.o;
+    if (footer) {
+      let left = 0;
+      list.forEach((nd, k) => {
+        nd.tw = nd.natural; nd.tx = left;
+        const next = list[k + 1];
+        if (next) left = nd.tx + nd.tw + o * (4 + 6 * Math.max(nd.hv, next.hv) + (nd.kind === 'origin' ? 6 : 0));
+      });
+    }
     let right = TW;
-    for (let k = list.length - 1; k >= 0; k--) {
+    for (let k = list.length - 1; k >= 0 && !footer; k--) {
       const nd = list[k];
       nd.tw = nd.natural; nd.tx = right - nd.tw;
       if (k === 0) break;
@@ -348,11 +440,17 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
       nd.el.style.width = `${Math.max(0, nd.w)}px`;
       nd.el.style.opacity = nd.tw > 0 ? clamp01((nd.w / nd.tw - 0.6) / 0.35) : Math.max(0, nd.w / 40 - 0.3);   // labels fade in over the last 40 %
     }
+    const m = marker(list.find((nd) => nd.current), now, still);
+    mark.setAttribute('d', m ? rr(m.l, Math.max(0, m.r - m.l), H - 9, 2, 1) : '');
+    if (footer) {   // the bar shows only as it parts: its opacity follows the hover (spec 5.3)
+      shape.style.opacity = String(Math.min(1, 1.25 * O.o));
+      const right = list.reduce((r, nd) => Math.max(r, nd.x + nd.w), 0);
+      Object.assign(hit.style, { left: `${-HIT}px`, width: `${right + 2 * HIT}px` });
+      return;
+    }
     const first = list[0];
     const left = first ? first.x : TW;
     Object.assign(hit.style, { left: `${left - HIT}px`, width: `${TW - left + HIT + 8}px` });
-    const m = marker(list.find((nd) => nd.current), now, still);
-    mark.setAttribute('d', m ? rr(m.l, Math.max(0, m.r - m.l), H - 9, 2, 1) : '');
     // The count rides the bar's left edge; the caption gives way to both (spec 9).
     const barW = TW - left;
     if (count) count.style.transform = `translateX(${-(barW + COUNT_GAP)}px)`;
@@ -373,7 +471,7 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
     return false;
   }
 
-  const phoneQuery = matchMedia('(max-width: 760px)');
+  const phoneQuery = matchMedia(phone);
   const isPhone = () => phoneQuery.matches;
 
   let raf = 0, last = 0;
@@ -429,12 +527,12 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
   const ask = list.querySelector('.tl-ask'), rows = list.querySelector('ol');
   const L = { o: 0, o1: 0, vo: 0, vo1: 0 };   // how far the list has unfolded, 0 to 1
   let listIsOpen = false, watcher = null;
-  // Newest first; the bottom row is the visit's first page, with how the visitor got here.
+  // The question with how the visitor got here, then the pages newest first (the footer: the way back).
   function fillList() {
-    ask.textContent = question(model);
-    rows.innerHTML = items(model).reverse().map((it) => `<li><a class="tl-row${it.current ? ' cur' : ''}${it.ahead ? ' fwd' : ''}"`
-      + ` href="${esc(it.hash)}" data-to="${it.index}" title="${esc(it.name)}" aria-label="${esc(it.name)}"${it.current ? ' aria-current="page"' : ''}>`
-      + `${it.first ? glyphOf(model.origin) : ''}<span>${esc(it.label)}</span></a></li>`).join('');
+    ask.innerHTML = `${glyphOf(model.origin)}<span>${esc(question(model))}</span>`;
+    rows.innerHTML = listItems(model, style).map((it) => `<li><a class="tl-row${it.current ? ' cur' : ''}"`
+      + ` href="${esc(it.url)}" data-url="${esc(it.url)}" title="${esc(it.name)}" aria-label="${esc(it.name)}"${it.current ? ' aria-current="page"' : ''}>`
+      + `${it.back ? CHEVRON : ''}<span>${esc(it.label)}</span></a></li>`).join('');
   }
   function drawList() {
     if (!listIsOpen && L.o < 0.01 && !list.hidden) { list.hidden = true; Object.assign(L, { o: 0, o1: 0, vo: 0, vo1: 0 }); }
@@ -490,9 +588,9 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
     const a = e.target.closest('a.tl-row');
     if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    const index = +a.dataset.to;
-    closeList(!moveTo(model, index));   // the page you are on: only closes, focus back to the K
-    goTo(index);
+    const url = a.dataset.url;
+    closeList(!moveTo(model, url, prevOf()));   // the page you are on: only closes, focus back to the K
+    goTo(url);
   });
   document.addEventListener('pointerdown', (e) => {
     if (listIsOpen && !list.contains(e.target) && !(k && k.contains(e.target))) closeList();   // the tap itself takes focus
@@ -501,22 +599,43 @@ export function mountTrail({ storage, hash, onMenu, k = null }) {
     if (listIsOpen && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeList(true); }
   }, true);
 
+  refreshK();
+  // The page this document is on when it is left: the next document's entry follows it (entryTag).
+  addEventListener('pagehide', () => {
+    const last = lastOf(model);
+    if (mounted && last) try { storage.setItem(HERE, last.url); } catch { /* blocked */ }
+  });
+
   return {
-    // The browser landed on an entry (app.js landHere); returns the id to tag history.state.kl with.
-    land(entry, opts = {}) {
+    // The browser landed on a page (`how`: 'same' inside this document, else this document's arrival
+    // or 'bfcache'). Tags the browser entry, and on a new page replays the step that led to it.
+    land(page, { hidden = false, how = 'same' } = {}) {
       clearTimeout(pending); pending = 0;
       closeList();
-      const r = landed(model, entry, opts);
-      model = r.model;
+      const before = readTrail(storage) || model;   // another page of this tab may have moved the history on
+      model = landed(before, page, { hidden });
+      const kl = history.state && history.state.kl;
+      const ref = history.length > 1 && document.referrer.startsWith(location.origin + '/') ? document.referrer : '';
+      let here = null;   // the page the last document was on when it was left (pagehide, below and index.html)
+      if (how === 'navigate') try { here = storage.getItem(HERE); } catch { /* blocked: the history's last page */ }
+      const tag = entryTag(kl, before, how, ref, here);
+      if (tag !== kl) history.replaceState({ ...history.state, kl: tag }, '', location.href);
       saveTrail(storage, model);
-      const rest = !mounted || !!opts.fresh;   // the first draw, and a return to this document, are at rest
+      const first = !mounted;
       mounted = true;
-      sync(rest);
-      return r.id;
+      if (first && replays(how, before) && !reducedMotion()) {
+        shown = before; sync(true);                 // the history as it was before the step, at rest
+        fontsReady().then(() => {                   // then the step, with the widths of the real font
+          if (shown !== before) return;             // a later landing already drew the newer history
+          widths.clear(); sync(true); shown = model; sync();
+        });
+      } else { shown = model; sync(first || how === 'bfcache'); }
     },
     // The loader opened: it asks what to see next from now on.
     opened() {
+      const was = model;
       model = opened(model);
+      if (shown === was) shown = model;
       saveTrail(storage, model);
       sync();
     },

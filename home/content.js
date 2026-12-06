@@ -137,5 +137,11 @@ export const UI = {
   // The loader's question: the first time, and on a reopen (history trail spec 7). The dashed pill
   // and the K on Home name the question the loader will ask.
   ask: { first: 'What brings you here?', next: 'What do you want to see next?' },
-  trail: { label: 'History', earlier: 'Earlier pages', later: 'Later pages' },
+  trail: { label: 'History', earlier: 'Earlier pages', back: 'Back to' },
+};
+
+// The CV's two pages in the history (cv-history spec 7): the short label and the full name.
+export const PAGES = {
+  cv: { label: 'CV', name: 'CV' },
+  portfolio: { label: 'Portfolio', name: 'Portfolio' },
 };

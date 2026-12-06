@@ -10,7 +10,7 @@ import { openLightbox, closeLightbox, isLightboxOpen } from './lightbox.js';
 import { moveFocus, focusFirst, focusedTile, trackFocus, setFocus } from './focus.js';
 import { isFirstVisit, markSeen } from './visit.js';
 import { UI } from './content.js';
-import { mountTrail } from './trail.js';
+import { mountTrail, arrival, startHow } from './trail.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -141,14 +141,12 @@ function onHash() {
 }
 
 // ---------- the history trail ----------
-// The entry the browser is on, told to the trail. An untagged entry gets the trail's id in
-// history.state.kl, so Back and Forward find it again. `fresh`: this document was just entered
-// ('reload', or 'other' for any other way in); see landed() in home/trail.js.
+// The page the browser is on, told to the trail, which tags the entry itself (history.state.kl).
+// `how`: 'same' inside this document, else how it was entered (arrival() in home/trail.js) or
+// 'bfcache'; see land() there.
 let landedHash = null;
-function landHere({ hidden = false, fresh = false } = {}) {
-  const id = history.state && history.state.kl;
-  const tag = trail.land({ id, hash: location.hash || '#/', ...state.view.trail }, { hidden, fresh });
-  if (tag !== id) history.replaceState({ ...history.state, kl: tag }, '', location.href);
+function landHere({ hidden = false, how = 'same' } = {}) {
+  trail.land({ url: '/' + (location.hash || '#/'), ...state.view.trail }, { hidden, how });
   landedHash = location.hash;
 }
 
@@ -296,7 +294,7 @@ async function start() {
   // the static Home on the stage and the page without the app's keys: never a blank stage (R11).
   // renderView builds all its markup before it writes, so a throw there leaves the static Home whole.
   try {
-    trail = mountTrail({ storage: session(), hash: hash0, onMenu: reopen, k: $('logo') });
+    trail = mountTrail({ storage: session(), url: '/' + hash0, onMenu: reopen, k: $('logo') });
     data = await loadData();
     const { route, view } = resolveHash();
     place(view, route, { animate: false });   // replaces the static Home without a second entrance
@@ -306,8 +304,9 @@ async function start() {
     return;
   }
   root.classList.remove('kl-route');
-  const nav = performance.getEntriesByType('navigation')[0];
-  landHere({ hidden: first, fresh: nav && nav.type === 'reload' ? 'reload' : 'other' });   // Home under the first-visit loader is not shown
+  // Home under the first-visit loader is not shown. A tap on the static page before the app started
+  // made the entry this lands on: a step inside this document (index.html's klLoadTag).
+  landHere({ hidden: first, how: startHow(history.state && history.state.kl, window.klLoadTag, arrival()) });
   const stage = $('stage');
   trackFocus();
   stage.addEventListener('click', onClick);
@@ -319,7 +318,7 @@ async function start() {
   addEventListener('hashchange', onHash);
   // A history move between two entries with the same hash fires no hashchange: the trail still moves.
   addEventListener('popstate', () => { if (location.hash === landedHash) landHere(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) landHere({ fresh: 'other' }); });   // back from the bfcache
+  addEventListener('pageshow', (e) => { if (e.persisted) landHere({ how: 'bfcache' }); });   // back from the bfcache
   if (first) {
     try {
       markSeen(storage());
