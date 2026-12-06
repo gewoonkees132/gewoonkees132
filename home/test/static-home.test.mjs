@@ -56,6 +56,12 @@ test('the frame text in index.html repeats content.js exactly', () => {
   assert.equal(textOf(/<a\b[^>]*\bid="cv"[^>]*>([^<]*)<\/a>/), UI.cv, 'CV pill');
   assert.equal(byId('button', 'fs').title, UI.fullScreen, 'full-screen title');
   assert.equal(byId('button', 'fs')['aria-label'], UI.fullScreen, 'full-screen label');
+  // The Explore rail's button, after full screen (explore-rail spec 4).
+  assert.equal(byId('button', 'menu').title, UI.menu, 'menu title');
+  assert.equal(byId('button', 'menu')['aria-label'], UI.menu, 'menu label');
+  assert.equal(byId('button', 'menu')['aria-controls'], 'toggles', 'menu controls the column');
+  assert.equal(byId('button', 'menu')['aria-expanded'], 'false', 'menu starts closed');
+  assert.ok(html.indexOf('id="fs"') < html.indexOf('id="menu"'), 'menu after full screen');
   assert.equal(byId('nav', 'path')['aria-label'], UI.path, 'path label');
   assert.equal(byId('nav', 'toggles')['aria-label'], UI.explore, 'toggles label');
   assert.equal(byId('a', 'logo')['aria-label'], UI.ask.next, "the K's label on Home");

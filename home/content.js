@@ -128,6 +128,7 @@ export const UI = {
   home: 'Home',                          // the K's label on the other views, where it links to Home
   cv: 'CV',
   fullScreen: 'Full screen (F)',
+  menu: 'Menu (M)',                      // the Explore rail's button (explore-rail spec 4)
   visit: 'Visit the site',
   code: 'Read the code',
   close: 'Close',

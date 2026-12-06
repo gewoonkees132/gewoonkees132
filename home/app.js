@@ -12,6 +12,7 @@ import { isFirstVisit, markSeen } from './visit.js';
 import { UI } from './content.js';
 import { mountTrail, arrival, startHow } from './trail.js';
 import { startMist } from './mist.js';
+import { mountRail } from './rail.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -23,6 +24,7 @@ if (SIM) document.documentElement.classList.add('sim');
 export const state = { view: null, route: null };
 let data = null;
 let trail = null;   // the history trail (home/trail.js), mounted in start()
+let rail = null;    // the Explore rail (home/rail.js), mounted in start()
 
 // A hash's segments as parseRoute reads them: decoded, lowercase, empty ones dropped
 // (so '', '#', '#/', '#//' and a trailing '/' are all the same).
@@ -205,9 +207,11 @@ function onKey(e) {
   const k = e.key;
   if ((k === 'Enter' || k === ' ') && e.repeat) e.preventDefault();   // held: opens once
   else if (k.startsWith('Arrow')) { e.preventDefault(); moveFocus(k); }
+  else if (k === 'Escape' && rail && rail.kept()) { e.preventDefault(); rail.close(); }   // one Esc closes a kept rail only
   else if (k === 'Escape' || k === 'Backspace') {
     if (state.view && state.view.up) { e.preventDefault(); go(state.view.up); }
   } else if ((k === 'f' || k === 'F') && !phone()) { e.preventDefault(); if (!e.repeat) toggleFullscreen(); }
+  else if ((k === 'm' || k === 'M') && !phone() && rail) { e.preventDefault(); if (!e.repeat) rail.toggle(); }
   else if (k === 'Enter' || k === ' ') open(e);
 }
 
@@ -292,6 +296,10 @@ async function start() {
   // (the head script of index.html decided on the same hash).
   const hash0 = location.hash;
   const first = SIM || isFirstVisit(hash0, storage());
+  // The rail first, so it sees the first render. Without it the column stays dots, the app works on.
+  try {
+    rail = mountRail({ nav: $('toggles'), button: $('menu'), stage: $('stage'), blocked: () => loaderOpen() || isLightboxOpen() || !!(trail && trail.listOpen()) });
+  } catch (err) { console.warn('The Explore rail did not start.', err); }
   // Any failure up to the first render (the data, a view that cannot be built, its markup) leaves
   // the static Home on the stage and the page without the app's keys: never a blank stage (R11).
   // renderView builds all its markup before it writes, so a throw there leaves the static Home whole.

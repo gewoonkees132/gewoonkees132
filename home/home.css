@@ -1,6 +1,7 @@
 /* The homepage: the look of draft/index.html (spec section 6), in the CV's cool grays (round 10). */
 :root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#ffffff; --accent:#0E8192; --gap:10px;
-        --top:72px; --right:224px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); }
+        --top:72px; --right:52px; --bottom:60px; --left:24px; --ease:cubic-bezier(.2,.7,.2,1); --soft:cubic-bezier(.65,0,.35,1); }
+/* --right is the pictures' right edge at rest: the Explore rail's dots (home/rail.js widens it to 224 px as the rail opens). */
 * { box-sizing:border-box; margin:0; padding:0; }
 [hidden] { display:none !important; }
 html, body { height:100%; overflow:hidden; color:var(--ink); font-family:"Nunito", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -23,8 +24,9 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .topbar .right { margin-left:auto; display:flex; gap:8px; align-items:center; flex:none; }
 .iconbtn { width:38px; height:38px; border-radius:9px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; box-shadow:0 1px 2px rgba(0,0,0,.05); }
 .iconbtn svg { width:16px; height:16px; stroke:var(--ink); fill:none; stroke-width:1.8; }
+.iconbtn svg .rail-fill { fill:var(--accent); stroke:none; }
 
-.toggles { position:fixed; top:var(--top); right:var(--left); width:calc(var(--right) - 40px); max-height:calc(100% - var(--top) - var(--bottom));
+.toggles { position:fixed; top:var(--top); right:var(--left); width:184px; max-height:calc(100% - var(--top) - var(--bottom));
            overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:2px 4px 8px 0; z-index:20; }
 .toggles::-webkit-scrollbar { display:none; }
 .tg-label { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:0 2px 2px 0; }
@@ -39,6 +41,36 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .pill[data-act="loader"] { white-space:normal; text-wrap:balance; }
 #cv { animation:none; }
 @keyframes pillIn { from { opacity:0; transform:translateX(10px); } }
+
+/* ---------- the Explore rail (docs/superpowers/specs/2026-12-06-explore-rail-design.md) ---------- */
+/* Desktop only; phones keep the row of pills. At rest a dot per item (a ring for an action) and the
+   teal dash where you are; open, the labels unroll to the left of their dots. home/rail.js sets --o
+   (how far the rail is open) on the nav, and on each item --e (how far it has unrolled) and --t (its
+   label's opacity). A label's color eases through --hc, so --t can change every frame. */
+@property --hc { syntax:'<color>'; inherits:false; initial-value:#586069; }
+.rail-mark { display:none; }
+@media (min-width: 761px) {
+  .toggles { --o:0; padding:2px 0 8px; pointer-events:none; }
+  .toggles.live .pill { pointer-events:auto; }
+  .toggles .tg-label { margin:0 22px 2px 0; opacity:clamp(0, calc((var(--o) - .45) / .55), 1); }
+  .toggles .pill { --e:0; --t:0; --hc:#586069; position:relative; height:32px; line-height:32px; padding:0 22px 0 0; border:0; border-radius:0; background:none; box-shadow:none;
+                   font-size:11px; color:color-mix(in srgb, var(--hc) calc(var(--t) * 100%), transparent);
+                   clip-path:inset(-4px -4px -4px calc((1 - var(--e)) * (100% - 22px) - 4px * var(--e)));
+                   transition:--hc .5s var(--soft), padding-right .5s var(--ease); animation-name:railIn; animation-duration:.35s; animation-timing-function:ease; }
+  .toggles .pill.ext { --hc:var(--mute); }
+  .toggles .pill.on { --hc:var(--ink); background:none; }
+  .toggles .pill:hover { transform:none; }
+  .toggles.live .pill:hover { --hc:var(--ink); padding-right:25px; }
+  /* Home's question wraps onto two lines. */
+  .toggles .pill[data-act="loader"] { height:auto; line-height:1.4; padding-top:7px; padding-bottom:7px; text-align:right; }
+  .toggles .pill::after { content:""; position:absolute; right:0; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:2px; background:#b3bbc4;
+                          transition:width .5s var(--ease), background-color .5s var(--soft), opacity .4s; }
+  .toggles .pill.ext::after { width:5px; height:5px; margin-top:-2.5px; border-radius:3px; background:transparent; box-shadow:inset 0 0 0 1.5px #b3bbc4; }
+  .toggles .pill.on::after { opacity:0; }
+  .toggles.live .pill:not(.on):not(.ext):hover::after { width:12px; background-color:#8d96a0; }
+  .rail-mark { display:block; position:absolute; right:0; top:0; width:14px; height:2px; border-radius:1px; background:var(--accent); pointer-events:none; }
+}
+@keyframes railIn { from { opacity:0; } }
 
 /* The caption gives way to the trail (history trail spec 9): --trail-w is set by home/trail.js. */
 .caption { position:fixed; left:var(--left); right:calc(var(--left) + var(--trail-w, 160px) + 24px); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:14px; z-index:20; min-width:0; overflow:hidden; }
@@ -144,7 +176,7 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
 /* ---------- phone ---------- */
 @media (max-width: 760px) {
   :root { --top:64px; --right:12px; --left:12px; --bottom:64px; --gap:8px; }
-  .caption, .trail, #fs { display:none; }
+  .caption, .trail, #fs, #menu { display:none; }
   .toggles { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-height:none; flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:2px; }
   .tg-label { display:none; }
   .stage { scroll-snap-type:none; }
