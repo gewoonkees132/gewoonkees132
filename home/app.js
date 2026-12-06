@@ -9,6 +9,8 @@ import { renderView, updateCount, reveal } from './render.js';
 import { openLightbox, closeLightbox, isLightboxOpen } from './lightbox.js';
 import { moveFocus, focusFirst, focusedTile, trackFocus, setFocus } from './focus.js';
 import { isFirstVisit, markSeen } from './visit.js';
+import { UI } from './content.js';
+import { mountTrail } from './trail.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -19,6 +21,7 @@ if (SIM) document.documentElement.classList.add('sim');
 // view on its way in), so Esc during a zoom goes up from where the visitor is going.
 export const state = { view: null, route: null };
 let data = null;
+let trail = null;   // the history trail (home/trail.js), mounted in start()
 
 // A hash's segments as parseRoute reads them: decoded, lowercase, empty ones dropped
 // (so '', '#', '#/', '#//' and a trailing '/' are all the same).
@@ -49,7 +52,9 @@ function place(view, route, opts) {
   $('stage').classList.remove('leaving');
   state.view = view;
   state.route = route;
-  return renderView(view, opts);
+  const out = renderView(view, { ...opts, question: trail.question() });
+  trail.refreshK();
+  return out;
 }
 
 export function show(route, { animate = true, held = false } = {}) {
@@ -65,7 +70,7 @@ function resolveHash() {
   const view = same(formatRoute(route), hash) ? buildView(route, data) : null;
   const out = view ? { route, view } : { route: HOME, view: buildView(HOME, data) };
   const want = formatRoute(out.route);
-  if (want !== (hash || '#/')) history.replaceState(null, '', want);
+  if (want !== (hash || '#/')) history.replaceState(history.state, '', want);   // keeps the trail's tag
   return out;
 }
 
@@ -94,7 +99,8 @@ function zoomCopy(tile, img) {
 // After a navigation: the new view, the first picture tile focused, the view announced (spec 10).
 function land(view) {
   $('stage').classList.remove('leaving');
-  renderView(view);
+  renderView(view, { question: trail.question() });
+  trail.refreshK();
   focusFirst();
   $('live').textContent = view.announce;
 }
@@ -131,6 +137,19 @@ function onHash() {
   const from = zoomFrom && same(zoomFrom.hash, location.hash) ? zoomFrom.el : null;
   zoomFrom = null;
   navigate(view, route, from);
+  landHere();
+}
+
+// ---------- the history trail ----------
+// The entry the browser is on, told to the trail. An untagged entry gets the trail's id in
+// history.state.kl, so Back and Forward find it again. `fresh`: this document was just entered
+// ('reload', or 'other' for any other way in); see landed() in home/trail.js.
+let landedHash = null;
+function landHere({ hidden = false, fresh = false } = {}) {
+  const id = history.state && history.state.kl;
+  const tag = trail.land({ id, hash: location.hash || '#/', ...state.view.trail }, { hidden, fresh });
+  if (tag !== id) history.replaceState({ ...history.state, kl: tag }, '', location.href);
+  landedHash = location.hash;
 }
 
 // `from`: the tile clicked, the zoom's source.
@@ -161,7 +180,7 @@ function onClick(e) {
 // The one guard of the global keys: off while the loader is open or a modifier key is held.
 // The lightbox has its own keys (one Esc closes it only, never also goes up).
 function keysOff(e) {
-  return e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || loaderOpen() || isLightboxOpen();
+  return e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || loaderOpen() || isLightboxOpen() || trail.listOpen();
 }
 
 // Enter or Space opens the lit tile (spec 6.2, ruling R15; the draft's activate(focusEl)). From a
@@ -198,6 +217,7 @@ document.getElementById('fs').addEventListener('click', toggleFullscreen);
 // ---------- the loader (spec 7, 8; loader/demo.html is the integration example) ----------
 // localStorage, or null where even reading it throws; visit.js treats both as a first visit.
 const storage = () => { try { return localStorage; } catch { return null; } };
+const session = () => { try { return sessionStorage; } catch { return null; } };
 
 // The view the loader moves into, rendered in place: held (chrome and other tiles back until the
 // loader reveals them), any navigation in flight ended (place), the tiles at `leads` held still
@@ -219,7 +239,10 @@ function onPick(id, picture) {
   const route = { branch: id, child: null, page: null };
   const lead = hold(route, { lead: picture });
   if (!lead) return null;
-  history.pushState(null, '', formatRoute(route));
+  const hash = formatRoute(route);
+  if (same(location.hash, hash)) history.replaceState(history.state, '', hash);   // the branch you are on: no second item
+  else history.pushState(null, '', hash);
+  landHere();
   return { firstTile: lead[0], ...handOff() };
 }
 
@@ -227,19 +250,21 @@ function onPick(id, picture) {
 // AI and Websites I built, all three held like the lead (R12). About has no picture tile on Home.
 function onSkip(pictures) {
   const lead = hold(HOME, { covers: pictures.slice(0, 3) }, [0, 2, 3]);
-  if (!same(location.hash, '#/')) history.replaceState(null, '', '#/');
+  if (!same(location.hash, '#/')) history.pushState(null, '', '#/');   // from a reopen on another page: a new entry
+  landHere();
   return { tiles: [...lead, null], ...handOff() };
 }
 
 // The latest loader's handle until its `done` resolves (the loader and its bird are gone). A reopen
 // closes it first, so a bird still on its exit from the last loader leaves with it (R20).
 let loader = null;
-function showLoader(firstVisit) {
+function showLoader(firstVisit, question) {
   if (loader) loader.close();
   const handle = loader = openLoader({
-    choices: loaderChoices(data), firstVisit, preload: preloadList(data), onPick, onSkip,
+    choices: loaderChoices(data), firstVisit, preload: preloadList(data), onPick, onSkip, question,
     reducedMotion: params.has('rm') ? true : undefined, manualClock: SIM,
   });
+  trail.opened();
   handle.done.then(() => { if (loader === handle) loader = null; });
   return handle;
 }
@@ -249,21 +274,29 @@ function showLoader(firstVisit) {
 function onReopen(e) {
   const k = e.target.closest('#logo');
   if (!k && !e.target.closest('[data-act="loader"]')) return;
+  if (k && phone()) return;   // on phones the K opens the history list (home/trail.js)
   if (!state.view || state.view.id !== 'home' || loaderOpen()) return;
   if (k && (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
   e.preventDefault();
-  showLoader(false);
+  showLoader(false, trail.question());
+}
+
+// The trail's K: the loader as the menu, on any page.
+function reopen() {
+  if (!loaderOpen()) showLoader(false, trail.question());
 }
 
 async function start() {
   const root = document.documentElement;
   // A first visit to the bare homepage, read before resolveHash can turn an unknown hash into '#/'
   // (the head script of index.html decided on the same hash).
-  const first = SIM || isFirstVisit(location.hash, storage());
+  const hash0 = location.hash;
+  const first = SIM || isFirstVisit(hash0, storage());
   // Any failure up to the first render (the data, a view that cannot be built, its markup) leaves
   // the static Home on the stage and the page without the app's keys: never a blank stage (R11).
   // renderView builds all its markup before it writes, so a throw there leaves the static Home whole.
   try {
+    trail = mountTrail({ storage: session(), hash: hash0, onMenu: reopen, k: $('logo') });
     data = await loadData();
     const { route, view } = resolveHash();
     place(view, route, { animate: false });   // replaces the static Home without a second entrance
@@ -273,6 +306,8 @@ async function start() {
     return;
   }
   root.classList.remove('kl-route');
+  const nav = performance.getEntriesByType('navigation')[0];
+  landHere({ hidden: first, fresh: nav && nav.type === 'reload' ? 'reload' : 'other' });   // Home under the first-visit loader is not shown
   const stage = $('stage');
   trackFocus();
   stage.addEventListener('click', onClick);
@@ -280,14 +315,19 @@ async function start() {
   addEventListener('resize', updateCount, { passive: true });
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', onReopen);
+  removeEventListener('hashchange', window.klEarlyTag);   // index.html's early tags end here: the trail tags from now on
   addEventListener('hashchange', onHash);
+  // A history move between two entries with the same hash fires no hashchange: the trail still moves.
+  addEventListener('popstate', () => { if (location.hash === landedHash) landHere(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) landHere({ fresh: 'other' }); });   // back from the bfcache
   if (first) {
     try {
       markSeen(storage());
-      const handle = showLoader(!params.has('visit'));
+      const handle = showLoader(!params.has('visit'), UI.ask.first);
       if (SIM) import('./sim.js').then(({ runSim }) => runSim(handle, params));
     } catch (err) {
       console.warn('The loader did not open; Home stays.', err);   // the app's Home works without it
+      landHere();   // Home shows, so the trail shows it
     }
   }
   root.classList.remove('kl-first');   // the loader covers the page now (or, if it failed, Home shows)

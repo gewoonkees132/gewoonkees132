@@ -13,6 +13,7 @@ const projectCover = (p) => projectSrc(stillOf(p.image || p.gallery[0].src));
 const photoOf = (photos, src) => photos.find((p) => nfc(p.src) === nfc(src));
 const categories = (photos) => [...new Set(photos.map((p) => p.category))];
 const nextOf = (b) => b.next.map((id) => ({ ...NEXT[id] }));
+const branchTrail = (b) => ({ label: b.short, name: b.label });
 
 function exploreToggles(active) {
   return { label: UI.explore, items: BRANCHES.map((b) => ({ label: b.label, hash: hashOf(b.id), active: b.id === active })) };
@@ -40,6 +41,7 @@ function finish(route, id, path, up, toggles, branch, tiles, extra = {}) {
     title: path.length === 1 ? SITE.title : `${last} | ${SITE.name}`,
     announce: `${last}, ${count} item${count === 1 ? '' : 's'}`,
     path, loaderPill: false,
+    trail: { label: last, name: last },   // the history trail's item; branches and Home override it
     next: branch ? nextOf(branch) : [],
     ...extra,
   };
@@ -65,7 +67,7 @@ function homeView(route, data, opts) {
     }),
     link(ai, 1), link(websites, 2), link(tools, 3),
   ];
-  return finish(route, 'home', [{ ...home, hash: null }], null, exploreToggles(null), null, tiles, { loaderPill: true });
+  return finish(route, 'home', [{ ...home, hash: null }], null, exploreToggles(null), null, tiles, { loaderPill: true, trail: { label: UI.home, name: UI.home } });
 }
 
 function photographyView(route, data, opts) {
@@ -89,7 +91,8 @@ function photographyView(route, data, opts) {
   };
   const path = [home, { label: b.label, hash: cat ? hashOf('photography') : null }];
   if (cat) path.push({ label: cat, hash: null });
-  return finish(route, cat ? `photography/${slug(cat)}` : 'photography', path, cat ? hashOf('photography') : '#/', toggles, b, tiles);
+  return finish(route, cat ? `photography/${slug(cat)}` : 'photography', path, cat ? hashOf('photography') : '#/', toggles, b, tiles,
+    cat ? {} : { trail: branchTrail(b) });
 }
 
 function aboutView(route, data, opts) {
@@ -102,7 +105,7 @@ function aboutView(route, data, opts) {
     },
     textTile('h2', b.about.kicker, b.about.heading, [b.about.text]),
   ];
-  return finish(route, 'about', [home, { label: b.label, hash: null }], '#/', exploreToggles('about'), b, tiles);
+  return finish(route, 'about', [home, { label: b.label, hash: null }], '#/', exploreToggles('about'), b, tiles, { trail: branchTrail(b) });
 }
 
 function projectToggles(b, data, active) {
@@ -124,7 +127,7 @@ function branchView(route, data, opts) {
     };
   });
   if (b.intro) tiles.splice(1, 0, textTile('h2', b.intro.kicker, b.intro.heading, [b.intro.text]));
-  return finish(route, b.id, [home, { label: b.label, hash: null }], '#/', projectToggles(b, data, null), b, tiles);
+  return finish(route, b.id, [home, { label: b.label, hash: null }], '#/', projectToggles(b, data, null), b, tiles, { trail: branchTrail(b) });
 }
 
 function projectView(route, data) {
@@ -143,7 +146,8 @@ function projectView(route, data) {
     label: p.title, sub: g.caption || '', lightbox: { items, index: i },
   }))];
   const path = [home, { label: b.label, hash: hashOf(b.id) }, { label: shortTitle(p.title), hash: null }];
-  return finish(route, `${b.id}/${route.child}`, path, hashOf(b.id), projectToggles(b, data, route.child), b, tiles);
+  return finish(route, `${b.id}/${route.child}`, path, hashOf(b.id), projectToggles(b, data, route.child), b, tiles,
+    { trail: { label: shortTitle(p.title), name: p.title } });
 }
 
 export function buildView(route, data, opts = {}) {

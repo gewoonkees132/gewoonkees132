@@ -38,8 +38,21 @@
 <link rel="stylesheet" href="/home/home.css">
 </head>
 <body>
+  <script>
+  /* The history trail (home/trail.js): this entry, and any reached before the app starts (a tap on
+     the static Home), carry a tag of their own, so Back to them is never taken for a new page.
+     home/app.js stops this when it takes over. */
+  (function () {
+    function tag() {
+      if (!(history.state && history.state.kl)) history.replaceState(Object.assign({}, history.state, { kl: 'p' + Math.random().toString(36).slice(2, 10) }), '', location.href);
+    }
+    tag();
+    addEventListener('hashchange', tag);
+    window.klEarlyTag = tag;
+  })();
+  </script>
   <header class="topbar">
-    <a class="logo" id="logo" href="#/" aria-label="What brings you here?"><svg viewBox="0 0 52.16 61.46" aria-hidden="true" focusable="false"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></a>
+    <a class="logo" id="logo" href="#/" aria-label="What do you want to see next?"><svg viewBox="0 0 52.16 61.46" aria-hidden="true" focusable="false"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></a>
     <nav class="path static" id="path" aria-label="Path"><span class="crumb"><span class="here" aria-current="page">Kees Leemeijer</span></span></nav>
     <div class="right">
       <a class="pill" id="cv" href="/cv/">CV</a>
@@ -54,7 +67,7 @@
     <a class="pill" href="#/websites" title="Websites I built">Websites I built</a>
     <a class="pill" href="#/tools" title="Tools I built">Tools I built</a>
     <a class="pill" href="#/about" title="About me">About me</a>
-    <button type="button" class="pill ext" data-act="loader">What brings you here?</button>
+    <button type="button" class="pill ext" data-act="loader">What do you want to see next?</button>
   </nav>
 
   <main class="stage" id="stage">
@@ -68,7 +81,7 @@
   </main>
 
   <div class="caption" id="caption"></div>
-  <div class="statusbar"><span class="keys"><kbd>Arrows</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> back</span><span class="count" id="count">4 items</span></div>
+  <div class="statusbar"><span class="count" id="count">4 items</span></div>
   <div class="sr" id="live" aria-live="polite"></div>
   <a id="mail" hidden href="mailto:kees@keesleemeijer.com"></a>
 

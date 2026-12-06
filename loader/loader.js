@@ -2,8 +2,9 @@
 // homepage. Plain ES module, no dependencies, no build step. It loads loader.css itself.
 //
 //   import { openLoader } from '/loader/loader.js';
-//   openLoader({ choices, firstVisit, preload, onPick, onSkip });
+//   openLoader({ choices, firstVisit, preload, onPick, onSkip, question });
 //
+//   question: the heading; default 'What brings you here?' (a reopen asks another).
 //   choices: four of { id, label, quote?, pictures:[{ src, caption?, focus? }] }. The quote shows
 //   under the row once the bird has landed on that choice (round 10).
 //
@@ -45,6 +46,11 @@ const K_ARM = 'M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,
 const TEXT = { kicker:'Kees Leemeijer', question:'What brings you here?', skip:'Skip, show me everything' };
 
 /* ---------- Pure helpers (unit tested in loader/test) ---------- */
+// The loader's text: a non-empty `question` option replaces the default question.
+export function loaderText(o = {}) {
+  const q = o.question;
+  return { ...TEXT, question: typeof q === 'string' && q.trim() ? q : TEXT.question };
+}
 // The homepage's ease, cubic-bezier(.2,.7,.2,1), so the move matches its own animations.
 export function bezier(x1, y1, x2, y2) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -111,6 +117,7 @@ class Loader {
   constructor(o) {
     this.o = o; this.id = ++SEQ;
     this.choices = o.choices.slice(0, 4); this.n = this.choices.length;
+    this.text = loaderText(o);
     this.first = o.firstVisit !== false;
     this.reduced = o.reducedMotion != null ? !!o.reducedMotion : matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.manual = !!o.manualClock;
@@ -178,7 +185,7 @@ class Loader {
       <div class="kl-top">
         <svg class="kl-k" viewBox="0 0 52.16 61.46" aria-hidden="true" focusable="false"><rect class="kl-k-bg" width="13.44" height="61.46" rx="3.66"/><rect class="kl-k-bar" width="13.44" height="61.46" rx="3.66"/><path class="kl-k-arm" d="${K_ARM}"/></svg>
         <p class="kl-kick">${TEXT.kicker}</p>
-        <h2 class="kl-q" id="kl-q${id}">${TEXT.question}</h2>
+        <h2 class="kl-q" id="kl-q${id}"></h2>
       </div>
       <div class="kl-stage">
         <svg class="kl-art" aria-hidden="true" focusable="false"></svg>
@@ -190,6 +197,7 @@ class Loader {
       </div>`;
     const $ = s => root.querySelector(s);
     Object.assign(this, { kEl:$('.kl-k'), kBar:$('.kl-k-bar'), kArm:$('.kl-k-arm'), kick:$('.kl-kick'), q:$('.kl-q'), stage:$('.kl-stage'), art:$('.kl-art'), list:$('.kl-choices'), under:$('.kl-under'), skipBtn:$('.kl-skip'), quoteEl:$('.kl-quote'), qRule:$('.kl-qrule'), qText:$('.kl-qt'), qWords:[], qt:null, qNext:null });
+    this.q.textContent = this.text.question;   // the question as text, never parsed as HTML
     setT(this.kBar, 'scaleY(0)'); setO(this.kArm, 0);
     [this.kick, this.q, this.skipBtn].forEach(e => setO(e, 0));
     setT(this.qRule, 'scaleX(0)');

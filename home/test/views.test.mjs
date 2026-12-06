@@ -97,3 +97,16 @@ test('preloadList: the Home covers then the loader pictures, unique, at most 12'
   assert.ok(l.length > 4 && l.length <= 12); assert.equal(new Set(l).size, l.length);
   assert.ok(l.every(s => s.startsWith('/') && !/\.gif$/i.test(s)));
 });
+
+test('every view names its trail item: short branch labels, the crumb elsewhere, the full name kept', () => {
+  const t = (h) => buildView(parseRoute(h), data).trail;
+  assert.deepEqual(t('#/'), { label: 'Home', name: 'Home' });
+  assert.deepEqual(t('#/photography'), { label: 'Photography', name: 'Photography' });
+  assert.deepEqual(t('#/ai'), { label: 'AI', name: 'How I work with AI' });
+  assert.deepEqual(t('#/websites'), { label: 'Websites', name: 'Websites I built' });
+  assert.deepEqual(t('#/tools'), { label: 'Tools', name: 'Tools I built' });
+  assert.deepEqual(t('#/about'), { label: 'About me', name: 'About me' });
+  assert.deepEqual(t('#/photography/urban'), { label: 'Urban', name: 'Urban' });
+  assert.deepEqual(t('#/websites/bl-sprinkler-inspecties'), { label: 'B&L Sprinkler Inspecties', name: 'B&L Sprinkler Inspecties' });
+  for (const r of allRoutes(data)) { const v = buildView(r, data); assert.ok(v.trail.label && v.trail.name, v.id); }
+});
