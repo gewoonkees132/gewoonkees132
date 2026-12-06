@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Explore menu, three examples (mockup)</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#fff; --accent:#0E8192; --ease:cubic-bezier(.2,.7,.2,1); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { background:#e4e7ea; font-family:"Nunito", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; padding-bottom:30px; }
+button, a { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-decoration:none; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ---------- the mockup's own controls ---------- */
+.panel { max-width:1280px; margin:16px auto 12px; padding:0 4px; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end; }
+.panel h1 { font-size:19px; font-weight:800; width:100%; }
+.panel .sub { font-size:13.5px; color:#4a525a; width:100%; margin-top:-4px; line-height:1.45; min-height:39px; }
+.grp { display:flex; flex-direction:column; gap:5px; }
+.grp .lbl { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+.seg { display:flex; background:#fff; border:1px solid var(--line); border-radius:9px; padding:3px; gap:2px; }
+.seg button { font-size:12px; font-weight:700; padding:6px 10px; border-radius:6px; color:#3d444b; white-space:nowrap; }
+.seg button.on { background:var(--ink); color:#fff; }
+.play { font-size:12px; font-weight:800; padding:9px 14px; border-radius:9px; background:var(--accent); color:#fff; }
+.hint { font-size:12px; color:var(--mute); padding-bottom:8px; }
+.wrap { max-width:1280px; margin:0 auto; }
+.scaler { width:1280px; height:760px; transform-origin:0 0; }
+
+/* ---------- the homepage, as built (home/home.css values) ---------- */
+.frame { position:relative; width:1280px; height:760px; background:var(--bg); border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(20,30,40,.18); }
+.topbar { position:absolute; top:0; left:0; right:0; height:72px; display:flex; align-items:center; gap:16px; padding:0 24px; z-index:8; pointer-events:none; }
+.topbar > * { pointer-events:auto; }
+.logo { width:30px; height:34px; flex:none; display:block; }
+.logo svg { width:100%; height:100%; fill:var(--ink); display:block; }
+.path { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); white-space:nowrap; }
+.path a { color:var(--ink); }
+.path .sep { opacity:.45; font-weight:500; } .path .here { color:var(--accent); }
+.path .crumb { animation:crumbIn .35s var(--ease) both; }
+@keyframes crumbIn { from { opacity:0; transform:translateX(-6px); } }
+.topbar .right { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.iconbtn { width:38px; height:38px; border-radius:9px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.iconbtn svg { width:16px; height:16px; stroke:var(--ink); fill:none; stroke-width:1.8; }
+.cvpill { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line); color:#2f363d; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+/* The new menu button: the same box as full screen; its glyph is drawn per example. */
+#menu svg { width:18px; height:18px; overflow:visible; }
+#menu svg * { stroke:var(--ink); stroke-width:1.8; stroke-linecap:round; fill:none; vector-effect:non-scaling-stroke; }
+#menu svg .fillpart { stroke:none; fill:var(--accent); }
+#menu.pinned { border-color:#b9c2cb; }
+/* Example 3: the button is part of the card's shape, drawn underneath it. */
+.frame.ex3 #menu { background:transparent; border-color:transparent; box-shadow:none; position:relative; z-index:2; }
+
+.stage { position:absolute; top:72px; right:24px; bottom:60px; left:24px; z-index:1; }
+.page { height:100%; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr); gap:10px; padding-bottom:10px; grid-auto-flow:dense; }
+.tile { position:relative; border-radius:8px; overflow:hidden; background:#e1e4e8; cursor:pointer; min-height:0; text-align:left;
+        transition:filter .45s, opacity .45s, transform .45s var(--ease), box-shadow .45s; animation:tileIn .55s var(--ease) backwards; }
+@keyframes tileIn { from { opacity:0; transform:translateY(14px) scale(.97); } }
+.stage.leaving .tile { opacity:0 !important; transform:scale(.97); transition:opacity .2s, transform .2s; }
+.tile img { width:100%; height:100%; object-fit:cover; display:block; }
+.stage:hover .tile:not(:hover):not(.flat) { filter:grayscale(1); opacity:.82; }
+.tile:not(.flat):hover { box-shadow:0 14px 34px rgba(20,30,40,.16); transform:translateY(-2px); }
+.tile .lab { position:absolute; left:14px; right:14px; bottom:12px; z-index:1; color:#fff; font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.tile .lab small { display:block; margin-top:3px; font-size:12.5px; font-weight:500; letter-spacing:.01em; text-transform:none; opacity:.92; }
+.tile.labelled::after { content:""; position:absolute; inset:auto 0 0 0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.6)); pointer-events:none; }
+.tile.flat { background:#fff; cursor:default; padding:20px; display:flex; flex-direction:column; gap:8px; box-shadow:inset 0 0 0 1px #e8ebee; }
+.flat .kicker { font-size:10.5px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); }
+.flat h2 { font-size:22px; line-height:1.15; font-weight:800; }
+.flat p { font-size:13.5px; line-height:1.55; color:#3d444b; }
+.flat .me { width:56px; height:56px; border-radius:50%; object-fit:cover; margin-bottom:auto; }
+.flat .ctas { display:flex; gap:8px; margin-top:12px; }
+.flat .ctas span { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; border:1px solid var(--line); color:#2f363d; }
+.s24{grid-column:span 2;grid-row:span 4} .s22{grid-column:span 2;grid-row:span 2}
+
+.caption { position:absolute; left:24px; bottom:0; height:60px; display:flex; align-items:center; gap:14px; z-index:5; }
+.caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.caption span { font-size:13px; color:var(--mute); }
+/* The history trail, quiet at rest: labels and the teal marker only (a stand-in, not the subject). */
+.trail { position:absolute; right:24px; bottom:13px; height:34px; display:flex; align-items:center; gap:26px; z-index:5; padding-right:15px; }
+.trail span { position:relative; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#586069; white-space:nowrap; }
+.trail span.cur { color:var(--ink); }
+.trail span.cur::after { content:""; position:absolute; left:0; bottom:-7px; width:16px; height:2px; border-radius:1px; background:var(--accent); }
+
+/* ---------- examples 1 and 2: the column of pills ---------- */
+/* One element per pill. Its look is its ::before, so example 2 can shrink it to a line (--e 0)
+   and grow it back into the pill (--e 1); --t is the label's opacity. */
+.toggles { position:absolute; top:72px; right:24px; width:184px; display:flex; flex-direction:column; align-items:flex-end; gap:8px; z-index:6; }
+.tg-label { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:0 2px 2px 0; }
+.tg-label.next { margin-top:14px; }
+.pill { --e:1; --t:1; --tw:12px; position:relative; isolation:isolate; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:9px 13px; border-radius:8px;
+        color:#2f363d; white-space:nowrap; transition:transform .25s var(--ease), color .6s; }
+.pill::before { content:""; position:absolute; z-index:-1; right:0; top:50%; transform:translateY(-50%);
+                width:calc(var(--tw) + (100% - var(--tw)) * var(--e)); height:calc(2px + (100% - 2px) * var(--e)); border-radius:calc(1px + 7px * var(--e));
+                background:color-mix(in srgb, #fff calc(var(--e) * 100%), #c1c8cf);
+                box-shadow:inset 0 0 0 1px rgba(225,228,232,var(--e)), 0 1px 2px rgba(0,0,0,calc(.05 * var(--e))); transition:background .6s; }
+.pill .tx { opacity:var(--t); }
+.pill.on { --tw:20px; color:#fff; }
+.pill.on::before { background:var(--accent); box-shadow:none; }
+.pill.ext::before { background:color-mix(in srgb, transparent calc(var(--e) * 100%), #c1c8cf); box-shadow:none; border:1px dashed rgba(196,202,209,var(--e)); }
+.frame.open .pill:hover { transform:translateX(-3px); }
+.frame.open .pill:not(.on):hover::before { box-shadow:inset 0 0 0 1px #c4cad1, 0 1px 2px rgba(0,0,0,.05); }
+/* "Floats over": a soft veil behind the column, so the pills read over the pictures. */
+.veil { position:absolute; top:64px; bottom:52px; right:12px; width:208px; border-radius:14px; background:rgba(247,248,249,.84);
+        backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 14px 34px rgba(20,30,40,.12); z-index:5; opacity:0; pointer-events:none; }
+
+/* ---------- example 3: one card unfolding from the button ---------- */
+.sheet-svg { position:absolute; left:0; top:0; width:1280px; height:760px; z-index:7; pointer-events:none; overflow:visible; }
+.sheet-svg path { fill:#fff; }
+.rows { position:absolute; left:1072px; top:64px; width:184px; padding:10px 18px 14px; z-index:9; }
+.rl { height:24px; display:flex; align-items:center; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+.rsep { height:1px; background:var(--line); margin:8px 0 6px; }
+.row { display:flex; align-items:center; gap:8px; width:100%; height:34px; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#586069;
+       text-align:left; white-space:nowrap; transition:color .8s cubic-bezier(.65,0,.35,1); }
+.row:hover, .row.cur { color:var(--ink); }
+.row.ext { color:var(--mute); }
+.row.ext svg { width:10px; height:10px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.marker { position:absolute; left:18px; top:0; width:16px; height:2px; border-radius:1px; background:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>The Explore menu: three examples</h1>
+  <p class="sub" id="sub"></p>
+  <div class="grp"><div class="lbl">Example</div>
+    <div class="seg" id="ex"><button data-v="1" class="on">1. Slides aside</button><button data-v="2">2. Quiet rail</button><button data-v="3">3. Unfolds from the button</button></div></div>
+  <div class="grp"><div class="lbl">The pictures</div>
+    <div class="seg" id="push"><button data-v="1" class="on">Make room</button><button data-v="0">Stay (menu floats over)</button></div></div>
+  <div class="grp"><div class="lbl">Speed</div>
+    <div class="seg" id="spd"><button data-v="0.8">0.8 s</button><button data-v="1" class="on">1 s</button><button data-v="1.3">1.3 s</button></div></div>
+  <button type="button" class="play" id="play">Play: open, pick, close</button>
+  <div class="hint">Or use the menu button at the top right, M, and Esc.</div>
+</div>
+
+<div class="wrap" id="wrap">
+  <div class="scaler" id="scaler">
+    <div class="frame" id="frame">
+      <header class="topbar">
+        <a class="logo" aria-label="Home"><svg viewBox="0 0 52.16 61.46" aria-hidden="true"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></a>
+        <nav class="path" id="path"></nav>
+        <div class="right">
+          <a class="cvpill">CV</a>
+          <button type="button" class="iconbtn" title="Full screen (F)" aria-label="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button type="button" class="iconbtn" id="menu" title="Menu (M)" aria-label="Menu (M)" aria-expanded="false"><svg id="glyph" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage"><section class="page" id="page"></section></main>
+
+      <div class="veil" id="veil"></div>
+      <nav class="toggles" id="toggles" aria-label="Explore"></nav>
+
+      <svg class="sheet-svg" id="sheetsvg" viewBox="0 0 1280 760" aria-hidden="true"><path id="sheet"/></svg>
+      <nav class="rows" id="rows" aria-label="Explore"></nav>
+
+      <div class="caption" id="caption"></div>
+      <div class="trail" id="trail"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const frame = $('frame'), stage = $('stage'), tog = $('toggles'), rows = $('rows'), btn = $('menu'), glyph = $('glyph');
+
+const PAGES = [
+  { id:'photography', label:'Photography', sub:'Urban, animals, architecture, portraits' },
+  { id:'ai', label:'How I work with AI', sub:'Projects built with and for AI agents' },
+  { id:'websites', label:'Websites I built', sub:'Brands and websites, for clients and my own projects' },
+  { id:'tools', label:'Tools I built', sub:'Plugins, web apps and engineering tools' },
+  { id:'about', label:'About me', sub:'The person behind the work' },
+];
+const NEXT = [ { id:'contact', label:'Contact' }, { id:'cv', label:'Read my CV' } ];
+const SUBS = {
+  1: 'Slides aside. Closed, the pictures take the whole width. The menu button opens the column of pills as it is today; the pictures make room while it opens, and the pills come in one by one. It stays open until you close it.',
+  2: 'Quiet rail. At rest only a short line per page at the right edge, teal where you are. Point at the rail or the menu button: the pictures make room and the lines grow into the pills. Move away and it folds back after half a second; a click on the button keeps it open.',
+  3: 'Unfolds from the button. The button stretches down into one white card, joined to it like the pills of the history trail. Plain rows inside, a teal line under where you are that slides when you pick. It stays open until you close it.',
+};
+
+const S = { ex:1, push:true, T:1, pinned:false, hover:false, cur:'about', trail:['Home', 'About me'] };
+
+// ---------- the homepage frame ----------
+const TILES = `
+  <a class="tile labelled s24"><img src="/images/Animals/Kees-Leemeijer_Juvenile-Robin-1024w.webp" alt="" style="object-position:47% 62%"><div class="lab">Photography<small>Urban, animals, architecture, portraits</small></div></a>
+  <article class="tile flat s22"><img class="me" src="/images/Portraits/Kees-Leemeijer-480w.webp" alt=""><div class="kicker">Rotterdam</div><h2>Kees Leemeijer</h2><p>Computational design and fabrication engineer. On this site: my photographs, the websites and tools I built, and how I work with AI.</p><div class="ctas"><span>About me</span></div></article>
+  <a class="tile labelled s22"><img src="/cv/images/print-board_cover.webp" alt="" style="object-position:30% 45%"><div class="lab">How I work with AI<small>Projects built with and for AI agents</small></div></a>
+  <a class="tile labelled s22"><img src="/cv/images/l2-photography_desktop.webp" alt="" style="object-position:47% 45%"><div class="lab">Websites I built<small>Brands and websites, for clients and my own projects</small></div></a>
+  <a class="tile labelled s22"><img src="/cv/images/vertico-slicer_toolpath-simulation.jpg" alt=""><div class="lab">Tools I built<small>Plugins, web apps and engineering tools</small></div></a>`;
+const page = (id) => PAGES.find((p) => p.id === id);
+
+function chrome() {
+  const p = page(S.cur);
+  $('path').innerHTML = `<span class="crumb"><a>Kees Leemeijer</a></span><span class="sep crumb">/</span><span class="crumb here">${p.label}</span>`;
+  $('caption').innerHTML = `<b>${p.label}</b><span>${p.sub}</span>`;
+  $('trail').innerHTML = S.trail.slice(-3).map((t, i, a) => `<span class="${i === a.length - 1 ? 'cur' : ''}">${t}</span>`).join('');
+}
+
+// Examples 1 and 2: the column (the Explore and Next groups of the About view).
+tog.innerHTML = `<div class="tg-label">Explore</div>` +
+  PAGES.map((p) => `<button type="button" class="pill" data-id="${p.id}"><span class="tx">${p.label}</span></button>`).join('') +
+  `<div class="tg-label next">Next</div>` +
+  NEXT.map((p) => `<button type="button" class="pill ext" data-id="${p.id}"><span class="tx">${p.label}</span></button>`).join('');
+const colItems = [...tog.children];
+const colPills = colItems.filter((el) => el.classList.contains('pill'));
+
+// Example 3: rows in one card.
+const ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5"/></svg>';
+rows.innerHTML = `<div class="rl">Explore</div>` +
+  PAGES.map((p) => `<button type="button" class="row" data-id="${p.id}"><span>${p.label}</span></button>`).join('') +
+  `<div class="rsep"></div><div class="rl">Next</div>` +
+  NEXT.map((p) => `<button type="button" class="row ext" data-id="${p.id}"><span>${p.label}</span>${ARROW}</button>`).join('') +
+  `<div class="marker" id="marker"></div>`;
+const rowItems = [...rows.children].filter((el) => !el.classList.contains('marker'));
+const marker = $('marker');
+
+function marks() {
+  for (const el of colPills) el.classList.toggle('on', el.dataset.id === S.cur);
+  for (const el of rows.querySelectorAll('.row')) el.classList.toggle('cur', el.dataset.id === S.cur);
+}
+
+// A pick: the page changes (tiles fade out, the new view comes in); the menu stays as it is.
+function pick(id) {
+  if (!page(id)) return;   // Contact and Read my CV leave the page in the real site
+  if (id === S.cur) return;
+  S.cur = id;
+  S.trail = S.trail.filter((t) => t !== page(id).label).concat(page(id).label);
+  marks();
+  stage.classList.add('leaving');
+  setTimeout(() => { stage.classList.remove('leaving'); $('page').innerHTML = TILES; chrome(); }, 200);
+}
+tog.addEventListener('click', (e) => { const b = e.target.closest('.pill'); if (b) pick(b.dataset.id); });
+rows.addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) pick(b.dataset.id); });
+
+// ---------- motion: the trail's ease2 (home/trail.js), two critically damped stages ----------
+function ease2(o, k, target, dt, w) {
+  const a1 = w * w * (target - o[k + '1']) - 2 * w * o['v' + k + '1']; o['v' + k + '1'] += a1 * dt; o[k + '1'] += o['v' + k + '1'] * dt;
+  const a = w * w * (o[k + '1'] - o[k]) - 2 * w * o['v' + k]; o['v' + k] += a * dt; o[k] += o['v' + k] * dt;
+}
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const O = { o:0, o1:0, vo:0, vo1:0 };      // open, 0 to 1
+const A = { o:0, o1:0, vo:0, vo1:0 };      // example 3: the card's width, a little behind its height
+const M = { y:0, y1:0, vy:0, vy1:0 };      // example 3: the teal line
+const wantOpen = () => S.pinned || (S.ex === 2 && S.hover);
+
+// ---------- the glyphs ----------
+function glyphFor(o) {
+  if (S.ex === 2) {   // a panel: its divider moves left as the menu opens, the column fills teal
+    const x = lerp(15.5, 12.5, o);
+    return `<rect class="fillpart" x="${x}" y="5" width="${20.5 - x}" height="14" rx="1" opacity="${(.85 * o).toFixed(3)}"/>
+            <rect x="3.5" y="5" width="17" height="14" rx="3"/><line x1="${x}" y1="5" x2="${x}" y2="19"/>`;
+  }
+  if (S.ex === 1) {   // three lines into a cross
+    return `<line x1="5" y1="7" x2="19" y2="7" transform="rotate(${45 * o} 12 12) translate(0 ${5 * o})"/>
+            <line x1="5" y1="12" x2="19" y2="12" opacity="${1 - o}" transform="translate(${12 * o * .5} 0) scale(${1 - o * .5} 1)"/>
+            <line x1="5" y1="17" x2="19" y2="17" transform="rotate(${-45 * o} 12 12) translate(0 ${-5 * o})"/>`;
+  }
+  // example 3: two lines into a cross
+  return `<line x1="5.5" y1="9" x2="18.5" y2="9" transform="rotate(${45 * o} 12 12) translate(0 ${3 * o})"/>
+          <line x1="5.5" y1="15" x2="18.5" y2="15" transform="rotate(${-45 * o} 12 12) translate(0 ${-3 * o})"/>`;
+}
+
+// ---------- example 3's shape: the button, a short neck, the card ----------
+const BX = 1218, BR = 1256, BT = 17, BB = 55, CW = 184, NECK = 9;
+let cardH = 330;
+function sheetPath(B, Aw) {
+  if (B < 0.002) return `M${BX + 9} ${BT}H${BR - 9}Q${BR} ${BT} ${BR} ${BT + 9}V${BB - 9}Q${BR} ${BB} ${BR - 9} ${BB}H${BX + 9}Q${BX} ${BB} ${BX} ${BB - 9}V${BT + 9}Q${BX} ${BT} ${BX + 9} ${BT}Z`;
+  const w = lerp(38, CW, Aw), st = BB + NECK * B, h = cardH * B, sb = st + h, sl = BR - w, gap = BX - sl;
+  const rbr = Math.min(lerp(9, 14, B), (sb - BT) / 2, w / 2);
+  const rbl = gap < 2 ? rbr : Math.min(rbr, h / 2);
+  const f = Math.min(8, gap / 2);
+  const rtl = Math.max(0, Math.min(rbl, gap - f, h / 2));
+  return `M${BX + 9} ${BT}H${BR - 9}Q${BR} ${BT} ${BR} ${BT + 9}V${sb - rbr}Q${BR} ${sb} ${BR - rbr} ${sb}` +
+         `H${sl + rbl}Q${sl} ${sb} ${sl} ${sb - rbl}V${st + rtl}Q${sl} ${st} ${sl + rtl} ${st}` +
+         `H${BX - f}Q${BX} ${st} ${BX} ${st - f}V${BT + 9}Q${BX} ${BT} ${BX + 9} ${BT}Z`;
+}
+
+// ---------- each frame ----------
+function render() {
+  const o = clamp(O.o);
+  frame.classList.toggle('open', o > .6);
+  btn.setAttribute('aria-expanded', String(wantOpen()));
+  btn.classList.toggle('pinned', S.ex === 2 && S.pinned);
+  glyph.innerHTML = glyphFor(o);
+
+  // The pictures' right edge: whole width when closed; room for the menu when open.
+  const closedR = S.ex === 2 ? 52 : 24;
+  let r = closedR;
+  if (S.push) r = S.ex === 3 ? lerp(24, 224, clamp(A.o)) : lerp(closedR, 224, o);
+  stage.style.right = `${r}px`;
+  $('veil').style.opacity = (!S.push && S.ex !== 3) ? o : 0;
+
+  if (S.ex === 1) {
+    colItems.forEach((el, i) => {
+      const p = clamp((o - .25 - i * .045) / .35);
+      el.style.opacity = p; el.style.translate = `${(1 - p) * 12}px 0`;
+      el.style.setProperty('--e', 1); el.style.setProperty('--t', 1);
+    });
+    tog.style.pointerEvents = o > .6 ? 'auto' : 'none';
+  } else if (S.ex === 2) {
+    let j = 0;
+    for (const el of colItems) {
+      el.style.translate = '0 0';
+      if (el.classList.contains('pill')) {
+        const e = clamp((o - j * .035) / (1 - 6 * .035)); j++;
+        el.style.opacity = 1; el.style.setProperty('--e', e); el.style.setProperty('--t', clamp((e - .55) / .45));
+      } else el.style.opacity = clamp((o - .45) / .55);
+    }
+    tog.style.pointerEvents = o > .6 ? 'auto' : 'none';
+  } else {
+    const B = o, Aw = clamp(A.o);
+    $('sheet').setAttribute('d', sheetPath(B, Aw));
+    const shadow = `drop-shadow(0 0 .7px rgba(20,30,40,.32)) drop-shadow(0 3px 8px rgba(20,30,40,${(.07 + .06 * B).toFixed(3)}))`;
+    $('sheetsvg').style.filter = S.push ? shadow : `${shadow} drop-shadow(0 14px 34px rgba(20,30,40,${(.14 * B).toFixed(3)}))`;
+    // The rows ride on the card's left edge and never show outside it as it grows.
+    const w = lerp(38, CW, Aw), st = BB + NECK * B, sb = st + cardH * B, dx = Math.max(0, BR - w - 1072);
+    rows.style.translate = `${dx}px 0`;
+    rows.style.clipPath = `inset(${Math.max(0, st - 64)}px ${dx}px ${Math.max(0, 64 + cardH - sb)}px 0 round 12px)`;
+    rowItems.forEach((el, i) => {
+      const p = clamp((Math.min(B, Aw) - .55 - i * .02) / .25);
+      el.style.opacity = p; el.style.translate = `0 ${(1 - p) * 6}px`;
+    });
+    const cur = rows.querySelector('.row.cur');
+    const curP = cur ? Number(cur.style.opacity) : 0;
+    marker.style.opacity = curP;
+    marker.style.transform = `translateY(${M.y}px)`;
+    rows.style.pointerEvents = B > .6 ? 'auto' : 'none';
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const W = 9 / S.T, target = wantOpen() ? 1 : 0;
+  ease2(O, 'o', target, dt, S.ex === 2 ? 9 / (1.3 * S.T) : W);
+  ease2(A, 'o', target, dt, W * .8);
+  const cur = rows.querySelector('.row.cur');
+  if (cur) ease2(M, 'y', cur.offsetTop + cur.offsetHeight - 8, dt, W);
+  render();
+  requestAnimationFrame(loop);
+}
+
+// ---------- example 2: open on hover (120 ms in, 500 ms out, as the trail) ----------
+let inZone = false, openT = null, closeT = null;
+function setZone(z) {
+  if (z === inZone) return;
+  inZone = z; clearTimeout(openT); clearTimeout(closeT);
+  if (z) openT = setTimeout(() => { S.hover = true; }, 120);
+  else closeT = setTimeout(() => { S.hover = false; }, 500);
+}
+let scale = 1;
+frame.addEventListener('pointermove', (e) => {
+  if (S.ex !== 2 || playing) return;
+  const fr = frame.getBoundingClientRect(), x = (e.clientX - fr.left) / scale, y = (e.clientY - fr.top) / scale;
+  const zw = lerp(52, 236, clamp(O.o));
+  setZone(btn.contains(e.target) || (x >= 1280 - zw && y >= 60 && y <= 712));
+});
+frame.addEventListener('pointerleave', () => { if (S.ex === 2 && !playing) setZone(false); });
+
+// ---------- controls ----------
+btn.addEventListener('click', () => { S.pinned = !S.pinned; });
+addEventListener('keydown', (e) => {
+  if (e.key === 'm' || e.key === 'M') S.pinned = !S.pinned;
+  if (e.key === 'Escape') { S.pinned = false; S.hover = false; }
+});
+function seg(id, fn) {
+  $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of $(id).children) x.classList.toggle('on', x === b);
+    fn(b.dataset.v);
+  });
+}
+function setEx(v) {
+  S.ex = Number(v); S.pinned = false; S.hover = false; inZone = false;
+  Object.assign(O, { o:0, o1:0, vo:0, vo1:0 }); Object.assign(A, { o:0, o1:0, vo:0, vo1:0 });
+  frame.className = `frame ex${S.ex}`;
+  tog.hidden = S.ex === 3; $('veil').hidden = S.ex === 3;
+  $('sheetsvg').style.display = S.ex === 3 ? '' : 'none'; rows.hidden = S.ex !== 3;
+  $('sub').textContent = SUBS[S.ex];
+  if (S.ex === 3) cardH = rows.offsetHeight;
+}
+seg('ex', setEx);
+seg('push', (v) => { S.push = v === '1'; });
+seg('spd', (v) => { S.T = Number(v); });
+
+let playing = false;
+const wait = (ms) => new Promise((d) => setTimeout(d, ms));
+$('play').addEventListener('click', async () => {
+  if (playing) return;
+  playing = true;
+  S.pinned = false; S.hover = false;
+  await wait(300);
+  if (S.ex === 2) S.hover = true; else S.pinned = true;
+  await wait(1900 * S.T);
+  pick(S.cur === 'websites' ? 'photography' : 'websites');
+  await wait(1700 * S.T);
+  if (S.ex === 2) { await wait(500); S.hover = false; } else S.pinned = false;
+  await wait(400);
+  playing = false;
+});
+
+// For frame checks: mock.jump(1) opens at once, mock.jump(0) closes.
+window.mock = { S, jump(v) { S.pinned = !!v; for (const c of [O, A]) Object.assign(c, { o:v, o1:v, vo:0, vo1:0 }); } };
+
+function fit() {
+  scale = Math.min(1, (innerWidth - 24) / 1280);
+  $('scaler').style.transform = `scale(${scale})`;
+  $('wrap').style.height = `${760 * scale}px`;
+  $('wrap').style.width = `${1280 * scale}px`;
+}
+addEventListener('resize', fit);
+
+$('page').innerHTML = TILES;
+chrome(); marks(); fit();
+const start = new URLSearchParams(location.hash.slice(1));
+setEx(start.get('ex') || 1);
+if (start.get('ex')) for (const x of $('ex').children) x.classList.toggle('on', x.dataset.v === start.get('ex'));
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

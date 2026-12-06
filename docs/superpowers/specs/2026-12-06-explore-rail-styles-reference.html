@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The quiet rail, three styles (mockup)</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f7f8f9; --ink:#1a1f24; --mute:#6b7480; --line:#e1e4e8; --card:#fff; --accent:#0E8192; --ease:cubic-bezier(.2,.7,.2,1); --soft:cubic-bezier(.65,0,.35,1); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { background:#e4e7ea; font-family:"Nunito", system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; padding-bottom:30px; }
+button, a { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-decoration:none; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ---------- the mockup's own controls ---------- */
+.panel { max-width:1280px; margin:16px auto 12px; padding:0 4px; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end; }
+.panel h1 { font-size:19px; font-weight:800; width:100%; }
+.panel .sub { font-size:13.5px; color:#4a525a; width:100%; margin-top:-4px; line-height:1.45; min-height:39px; }
+.grp { display:flex; flex-direction:column; gap:5px; }
+.grp .lbl { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+.seg { display:flex; background:#fff; border:1px solid var(--line); border-radius:9px; padding:3px; gap:2px; }
+.seg button { font-size:12px; font-weight:700; padding:6px 10px; border-radius:6px; color:#3d444b; white-space:nowrap; }
+.seg button.on { background:var(--ink); color:#fff; }
+.play { font-size:12px; font-weight:800; padding:9px 14px; border-radius:9px; background:var(--accent); color:#fff; }
+.hint { font-size:12px; color:var(--mute); padding-bottom:8px; }
+.wrap { max-width:1280px; margin:0 auto; }
+.scaler { width:1280px; height:760px; transform-origin:0 0; }
+
+/* ---------- the homepage, as built (home/home.css values) ---------- */
+.frame { position:relative; width:1280px; height:760px; background:var(--bg); border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(20,30,40,.18); }
+.topbar { position:absolute; top:0; left:0; right:0; height:72px; display:flex; align-items:center; gap:16px; padding:0 24px; z-index:8; pointer-events:none; }
+.topbar > * { pointer-events:auto; }
+.logo { width:30px; height:34px; flex:none; display:block; }
+.logo svg { width:100%; height:100%; fill:var(--ink); display:block; }
+.path { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); white-space:nowrap; }
+.path a { color:var(--ink); }
+.path .sep { opacity:.45; font-weight:500; } .path .here { color:var(--accent); }
+.path .crumb { animation:crumbIn .35s var(--ease) both; }
+@keyframes crumbIn { from { opacity:0; transform:translateX(-6px); } }
+.topbar .right { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.iconbtn { width:38px; height:38px; border-radius:9px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.iconbtn svg { width:16px; height:16px; stroke:var(--ink); fill:none; stroke-width:1.8; }
+.cvpill { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line); color:#2f363d; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+#menu svg { width:18px; height:18px; overflow:visible; }
+#menu svg * { stroke:var(--ink); stroke-width:1.8; stroke-linecap:round; fill:none; vector-effect:non-scaling-stroke; }
+#menu svg .fillpart { stroke:none; fill:var(--accent); }
+#menu.pinned { border-color:#b9c2cb; }
+
+.stage { position:absolute; top:72px; right:52px; bottom:60px; left:24px; z-index:1; }
+.page { height:100%; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(4,1fr); gap:10px; padding-bottom:10px; grid-auto-flow:dense; }
+.tile { position:relative; border-radius:8px; overflow:hidden; background:#e1e4e8; cursor:pointer; min-height:0; text-align:left;
+        transition:filter .45s, opacity .45s, transform .45s var(--ease), box-shadow .45s; animation:tileIn .55s var(--ease) backwards; }
+@keyframes tileIn { from { opacity:0; transform:translateY(14px) scale(.97); } }
+.stage.leaving .tile { opacity:0 !important; transform:scale(.97); transition:opacity .2s, transform .2s; }
+.tile img { width:100%; height:100%; object-fit:cover; display:block; }
+.stage:hover .tile:not(:hover):not(.flat) { filter:grayscale(1); opacity:.82; }
+.tile:not(.flat):hover { box-shadow:0 14px 34px rgba(20,30,40,.16); transform:translateY(-2px); }
+.tile .lab { position:absolute; left:14px; right:14px; bottom:12px; z-index:1; color:#fff; font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.tile .lab small { display:block; margin-top:3px; font-size:12.5px; font-weight:500; letter-spacing:.01em; text-transform:none; opacity:.92; }
+.tile.labelled::after { content:""; position:absolute; inset:auto 0 0 0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.6)); pointer-events:none; }
+.tile.flat { background:#fff; cursor:default; padding:20px; display:flex; flex-direction:column; gap:8px; box-shadow:inset 0 0 0 1px #e8ebee; }
+.flat .kicker { font-size:10.5px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); }
+.flat h2 { font-size:22px; line-height:1.15; font-weight:800; }
+.flat p { font-size:13.5px; line-height:1.55; color:#3d444b; }
+.flat .me { width:56px; height:56px; border-radius:50%; object-fit:cover; margin-bottom:auto; }
+.flat .ctas { display:flex; gap:8px; margin-top:12px; }
+.flat .ctas span { font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:8px 12px; border-radius:8px; border:1px solid var(--line); color:#2f363d; }
+.s24{grid-column:span 2;grid-row:span 4} .s22{grid-column:span 2;grid-row:span 2}
+
+.caption { position:absolute; left:24px; bottom:0; height:60px; display:flex; align-items:center; gap:14px; z-index:5; }
+.caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.caption span { font-size:13px; color:var(--mute); }
+.trail { position:absolute; right:24px; bottom:13px; height:34px; display:flex; align-items:center; gap:26px; z-index:5; padding-right:15px; }
+.trail span { position:relative; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#586069; white-space:nowrap; }
+.trail span.cur { color:var(--ink); }
+.trail span.cur::after { content:""; position:absolute; left:0; bottom:-7px; width:16px; height:2px; border-radius:1px; background:var(--accent); }
+
+/* ---------- the rail: shared ---------- */
+/* Every item sits where its pill will be (right edge 24 px in, 32 px tall); each style draws it.
+   --e: this item's open amount (0 to 1), --t: its label's opacity. */
+.rail { position:absolute; inset:0; z-index:6; pointer-events:none; }
+.rail.live .it { pointer-events:auto; }
+.it { --e:0; --t:0; position:absolute; right:24px; height:32px; display:flex; align-items:center; justify-content:center; isolation:isolate;
+      font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#2f363d; white-space:nowrap; transition:color .6s var(--soft), transform .25s var(--ease); }
+.it .tx { display:flex; align-items:center; height:100%; opacity:var(--t); }
+.lb { position:absolute; right:26px; height:14px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); opacity:0; }
+.dot { display:none; }
+.bar { position:absolute; left:0; top:0; width:1280px; height:760px; z-index:5; pointer-events:none; overflow:visible; display:none; }
+.mk3 { display:none; }
+
+/* ---------- style 1: lines into pills ---------- */
+/* The line first reaches its full length (--a), then opens to the pill's height (--b); the label
+   shows through the opening, from its middle out. */
+.st1 .it { --a:0; --b:0; --tw:12px; }
+.st1 .it::before { content:""; position:absolute; z-index:-1; right:0; top:50%; transform:translateY(-50%);
+                   width:calc(var(--tw) + (100% - var(--tw)) * var(--a)); height:calc(2px + 30px * var(--b)); border-radius:calc(1px + 7px * var(--b));
+                   background:color-mix(in srgb, #fff calc(var(--b) * 100%), #c3c9d0);
+                   box-shadow:inset 0 0 0 1px rgba(225,228,232,var(--b)), 0 1px 2px rgba(0,0,0,calc(.05 * var(--b))); transition:background .25s; }
+.st1 .it .tx { clip-path:inset(calc((1 - var(--b)) * 50%) 0); opacity:1; }
+.st1 .it.on { --tw:22px; color:#fff; }
+.st1 .it.on::before { background:var(--accent); box-shadow:none; }
+.st1 .it.ext { --tw:7px; }
+.st1 .it.ext::before { background:rgba(195,201,208,calc(1 - var(--b))); box-shadow:none; border:1px dashed rgba(190,197,205,var(--b)); }
+.frame.open.st1 .it:hover { transform:translateX(-3px); }
+.frame.open.st1 .it:not(.on):hover::before { box-shadow:inset 0 0 0 1px #c4cad1, 0 1px 2px rgba(0,0,0,.05); }
+
+/* ---------- style 2: the parting bar ---------- */
+/* At rest one hairline per group with a teal piece where you are. Opening, it widens into a white
+   bar that parts into pills held by short necks: the history trail, standing up. Drawn in .bar. */
+.st2 .bar { display:block; }
+.st2 .it { color:#2f363d; }
+.st2 .it.on { color:#fff; }
+.st2 .it.ext { color:var(--mute); }
+.frame.open.st2 .it:not(.on):hover { color:var(--accent); }
+
+/* ---------- style 3: labels from dots ---------- */
+/* No boxes. A dot per page at rest, a teal dash where you are; the labels unroll to the left of
+   their dots. On hover a dot stretches into a dash. */
+.st3 .it { right:24px; justify-content:flex-end; padding-right:22px; color:#586069; font-size:11px; }
+.st3 .it .tx { clip-path:inset(-4px 0 -4px calc((1 - var(--e)) * 100%)); transition:translate .5s var(--ease); }
+.st3 .dot { display:block; position:absolute; right:0; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:2px; background:#b3bbc4;
+            transition:width .5s var(--ease), background .5s var(--soft), opacity .4s; }
+.st3 .it.ext { color:var(--mute); }
+.st3 .it.ext .dot { width:5px; height:5px; margin-top:-2.5px; border-radius:3px; background:transparent; box-shadow:inset 0 0 0 1.5px #b3bbc4; }
+.st3 .it.on { color:var(--ink); }
+.st3 .it.on .dot { opacity:0; }
+.frame.open.st3 .it:hover { color:var(--ink); }
+.frame.open.st3 .it:hover .tx { translate:-3px 0; }
+.frame.open.st3 .it:not(.on):not(.ext):hover .dot { width:12px; background:#8d96a0; }
+.st3 .lb { right:46px; }
+.st3 .mk3 { display:block; position:absolute; right:24px; top:0; width:14px; height:2px; border-radius:1px; background:var(--accent); z-index:7; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>The quiet rail: three styles</h1>
+  <p class="sub" id="sub"></p>
+  <div class="grp"><div class="lbl">Style</div>
+    <div class="seg" id="st"><button data-v="1" class="on">1. Lines into pills</button><button data-v="2">2. The parting bar</button><button data-v="3">3. Labels from dots</button></div></div>
+  <div class="grp"><div class="lbl">Speed</div>
+    <div class="seg" id="spd"><button data-v="0.8">0.8 s</button><button data-v="1" class="on">1 s</button><button data-v="1.3">1.3 s</button></div></div>
+  <button type="button" class="play" id="play">Play: point, pick, leave</button>
+  <div class="hint">Point at the right edge or the menu button. A click on the button keeps it open; M and Esc too.</div>
+</div>
+
+<div class="wrap" id="wrap">
+  <div class="scaler" id="scaler">
+    <div class="frame st1" id="frame">
+      <header class="topbar">
+        <a class="logo" aria-label="Home"><svg viewBox="0 0 52.16 61.46" aria-hidden="true"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg></a>
+        <nav class="path" id="path"></nav>
+        <div class="right">
+          <a class="cvpill">CV</a>
+          <button type="button" class="iconbtn" title="Full screen (F)" aria-label="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button type="button" class="iconbtn" id="menu" title="Menu (M)" aria-label="Menu (M)" aria-expanded="false"><svg id="glyph" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage"><section class="page" id="page"></section></main>
+
+      <svg class="bar" id="bar" viewBox="0 0 1280 760" aria-hidden="true"><path id="barpath"/><path id="barmark" fill="#0E8192"/></svg>
+      <nav class="rail" id="rail" aria-label="Explore"></nav>
+
+      <div class="caption" id="caption"></div>
+      <div class="trail" id="trail"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const frame = $('frame'), stage = $('stage'), rail = $('rail'), btn = $('menu'), glyph = $('glyph');
+
+const PAGES = [
+  { id:'photography', label:'Photography', sub:'Urban, animals, architecture, portraits' },
+  { id:'ai', label:'How I work with AI', sub:'Projects built with and for AI agents' },
+  { id:'websites', label:'Websites I built', sub:'Brands and websites, for clients and my own projects' },
+  { id:'tools', label:'Tools I built', sub:'Plugins, web apps and engineering tools' },
+  { id:'about', label:'About me', sub:'The person behind the work' },
+];
+const NEXT = [ { id:'contact', label:'Contact' }, { id:'cv', label:'Read my CV' } ];
+const SUBS = {
+  1: 'Lines into pills. At rest a short grey line per page, a longer teal one where you are, a shorter one for Next. Opening, each line first stretches to its pill’s length, then opens up to the pill, and the label shows through the opening.',
+  2: 'The parting bar. At rest one hairline down the right edge, with a teal piece where you are. Opening, it widens into a white bar that parts into pills held together by short necks, as the history trail does along the bottom. The teal piece slides when you pick.',
+  3: 'Labels from dots. No boxes at all. At rest a dot per page and a teal dash where you are. Opening, the labels unroll to the left of their dots. Under the pointer a dot stretches into a dash; the teal dash slides when you pick.',
+};
+
+const S = { st:1, T:1, pinned:false, hover:false, cur:'about', trail:['Home', 'About me'] };
+
+// ---------- the homepage frame ----------
+const TILES = `
+  <a class="tile labelled s24"><img src="/images/Animals/Kees-Leemeijer_Juvenile-Robin-1024w.webp" alt="" style="object-position:47% 62%"><div class="lab">Photography<small>Urban, animals, architecture, portraits</small></div></a>
+  <article class="tile flat s22"><img class="me" src="/images/Portraits/Kees-Leemeijer-480w.webp" alt=""><div class="kicker">Rotterdam</div><h2>Kees Leemeijer</h2><p>Computational design and fabrication engineer. On this site: my photographs, the websites and tools I built, and how I work with AI.</p><div class="ctas"><span>About me</span></div></article>
+  <a class="tile labelled s22"><img src="/cv/images/print-board_cover.webp" alt="" style="object-position:30% 45%"><div class="lab">How I work with AI<small>Projects built with and for AI agents</small></div></a>
+  <a class="tile labelled s22"><img src="/cv/images/l2-photography_desktop.webp" alt="" style="object-position:47% 45%"><div class="lab">Websites I built<small>Brands and websites, for clients and my own projects</small></div></a>
+  <a class="tile labelled s22"><img src="/cv/images/vertico-slicer_toolpath-simulation.jpg" alt=""><div class="lab">Tools I built<small>Plugins, web apps and engineering tools</small></div></a>`;
+const page = (id) => PAGES.find((p) => p.id === id);
+function chrome() {
+  const p = page(S.cur);
+  $('path').innerHTML = `<span class="crumb"><a>Kees Leemeijer</a></span><span class="sep crumb">/</span><span class="crumb here">${p.label}</span>`;
+  $('caption').innerHTML = `<b>${p.label}</b><span>${p.sub}</span>`;
+  $('trail').innerHTML = S.trail.slice(-3).map((t, i, a) => `<span class="${i === a.length - 1 ? 'cur' : ''}">${t}</span>`).join('');
+}
+
+// ---------- the rail's items: the Explore and Next groups of the About view ----------
+const R = 1256, H = 32;   // the column's right edge in the frame; an item's height
+const ITEMS = [];
+{
+  let y = 76;
+  ITEMS.push({ kind:'label', label:'Explore', y }); y += 22;
+  for (const p of PAGES) { ITEMS.push({ kind:'page', ...p, y, g:0 }); y += 40; }
+  y += 14;
+  ITEMS.push({ kind:'label', label:'Next', y }); y += 22;
+  for (const p of NEXT) { ITEMS.push({ kind:'next', ...p, y, g:1 }); y += 40; }
+}
+const PILLS = ITEMS.filter((it) => it.kind !== 'label');
+rail.innerHTML = ITEMS.map((it) => it.kind === 'label'
+  ? `<div class="lb" style="top:${it.y}px">${it.label}</div>`
+  : `<button type="button" class="it${it.kind === 'next' ? ' ext' : ''}" data-id="${it.id}" style="top:${it.y}px"><span class="tx">${it.label}</span><i class="dot"></i></button>`).join('') +
+  `<i class="mk3" id="mk3"></i>`;
+ITEMS.forEach((it, i) => { it.el = rail.children[i]; });
+function measure() {   // each pill's width, as the site's pills (13 px each side)
+  for (const it of PILLS) { it.el.style.width = ''; it.W = Math.ceil(it.el.querySelector('.tx').getBoundingClientRect().width) + 26; }
+  applyWidths();
+}
+function applyWidths() { for (const it of PILLS) it.el.style.width = S.st === 3 ? '' : `${it.W}px`; }
+
+function marks() { for (const it of PILLS) it.el.classList.toggle('on', it.id === S.cur); }
+function pick(id) {
+  if (!page(id) || id === S.cur) return;   // Contact and Read my CV leave the page on the real site
+  S.cur = id;
+  S.trail = S.trail.filter((t) => t !== page(id).label).concat(page(id).label);
+  marks();
+  stage.classList.add('leaving');
+  setTimeout(() => { stage.classList.remove('leaving'); $('page').innerHTML = TILES; chrome(); }, 200);
+}
+rail.addEventListener('click', (e) => { const b = e.target.closest('.it'); if (b) pick(b.dataset.id); });
+
+// ---------- motion: the trail's ease2 (home/trail.js) ----------
+function ease2(o, k, target, dt, w) {
+  const a1 = w * w * (target - o[k + '1']) - 2 * w * o['v' + k + '1']; o['v' + k + '1'] += a1 * dt; o[k + '1'] += o['v' + k + '1'] * dt;
+  const a = w * w * (o[k + '1'] - o[k]) - 2 * w * o['v' + k]; o['v' + k] += a * dt; o[k] += o['v' + k] * dt;
+}
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const O = { o:0, o1:0, vo:0, vo1:0 };
+const M = { y:0, y1:0, vy:0, vy1:0, w:0, w1:0, vw:0, vw1:0 };   // the teal piece (styles 2 and 3)
+const wantOpen = () => S.pinned || S.hover;
+const curItem = () => PILLS.find((it) => it.id === S.cur);
+
+function glyphFor(o) {   // a panel: its divider moves left as the menu opens, the column fills teal
+  const x = lerp(15.5, 12.5, o);
+  return `<rect class="fillpart" x="${x}" y="5" width="${20.5 - x}" height="14" rx="1" opacity="${(.85 * o).toFixed(3)}"/>
+          <rect x="3.5" y="5" width="17" height="14" rx="3"/><line x1="${x}" y1="5" x2="${x}" y2="19"/>`;
+}
+
+// ---------- style 2's shape ----------
+const rr = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+function neck(x0, x1, a, b, f) {   // from one pill's foot to the next one's head, flared into both
+  a -= .5; b += .5;
+  return `M${x0 - f} ${a}H${x1 + f}Q${x1} ${a} ${x1} ${a + f}V${b - f}Q${x1} ${b} ${x1 + f} ${b}H${x0 - f}Q${x0} ${b} ${x0} ${b - f}V${a + f}Q${x0} ${a} ${x0 - f} ${a}Z`;
+}
+function barPath() {
+  let d = '';
+  PILLS.forEach((it, i) => {
+    const w = lerp(2, it.W, it.e), r = Math.min(lerp(1, 8, it.e), w / 2);
+    d += rr(R - w, it.y, w, H, r);
+    const n = PILLS[i + 1];
+    if (n && n.g === it.g) {
+      const en = Math.min(it.e, n.e);
+      d += neck(R - lerp(2, 24, en), R - lerp(0, 12, en), it.y + H, n.y, 4 * en);
+    }
+  });
+  return d;
+}
+const mixHex = (a, b, t) => '#' + [0, 2, 4].map((i) => Math.round(lerp(parseInt(a.substr(i + 1, 2), 16), parseInt(b.substr(i + 1, 2), 16), t)).toString(16).padStart(2, '0')).join('');
+
+// ---------- each frame ----------
+function render() {
+  const o = clamp(O.o);
+  frame.classList.toggle('open', o > .6);
+  rail.classList.toggle('live', o > .6);
+  btn.setAttribute('aria-expanded', String(wantOpen()));
+  btn.classList.toggle('pinned', S.pinned);
+  glyph.innerHTML = glyphFor(o);
+  stage.style.right = `${lerp(52, 224, o)}px`;   // the pictures make room
+
+  const lag = { 1: .04, 2: .03, 3: .035 }[S.st];
+  PILLS.forEach((it, j) => { it.e = clamp((o - j * lag) / (1 - (PILLS.length - 1) * lag)); });
+  for (const it of ITEMS) if (it.kind === 'label') it.el.style.opacity = clamp((o - .45) / .55);
+
+  if (S.st === 1) {
+    for (const it of PILLS) {
+      it.el.style.setProperty('--a', clamp(it.e / .6));
+      it.el.style.setProperty('--b', clamp((it.e - .4) / .6));
+    }
+  } else if (S.st === 2) {
+    for (const it of PILLS) it.el.style.setProperty('--t', clamp((it.e - .55) / .45));
+    $('barpath').setAttribute('d', barPath());
+    $('barpath').setAttribute('fill', mixHex('#c9cfd6', '#ffffff', clamp(o * 3)));   // white early, so it never reads as grey blocks
+    const sh = clamp(o * 3); $('bar').style.filter = `drop-shadow(0 0 .7px rgba(20,30,40,${(.32 * sh).toFixed(3)})) drop-shadow(0 3px 8px rgba(20,30,40,${(.07 * sh).toFixed(3)}))`;
+    const c = curItem(), mw = lerp(2, M.w, c.e);
+    $('barmark').setAttribute('d', rr(R - mw, M.y, mw, H, Math.min(lerp(1, 8, c.e), mw / 2)));
+  } else {
+    for (const it of PILLS) { it.el.style.setProperty('--e', it.e); it.el.style.setProperty('--t', clamp(it.e * 1.6 - .2)); }
+    $('mk3').style.top = `${M.y + H / 2 - 1}px`;
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  ease2(O, 'o', wantOpen() ? 1 : 0, dt, 9 / (1.3 * S.T));
+  const c = curItem();
+  ease2(M, 'y', c.y, dt, 9 / S.T); ease2(M, 'w', c.W, dt, 9 / S.T);
+  render();
+  requestAnimationFrame(loop);
+}
+
+// ---------- open on hover: 120 ms in, 500 ms out (the trail's numbers) ----------
+let inZone = false, openT = null, closeT = null, scale = 1, playing = false;
+function setZone(z) {
+  if (z === inZone) return;
+  inZone = z; clearTimeout(openT); clearTimeout(closeT);
+  if (z) openT = setTimeout(() => { S.hover = true; }, 120);
+  else closeT = setTimeout(() => { S.hover = false; }, 500);
+}
+frame.addEventListener('pointermove', (e) => {
+  if (playing) return;
+  const fr = frame.getBoundingClientRect(), x = (e.clientX - fr.left) / scale, y = (e.clientY - fr.top) / scale;
+  setZone(btn.contains(e.target) || (x >= 1280 - lerp(52, 236, clamp(O.o)) && y >= 60 && y <= 712));
+});
+frame.addEventListener('pointerleave', () => { if (!playing) setZone(false); });
+
+// ---------- controls ----------
+btn.addEventListener('click', () => { S.pinned = !S.pinned; });
+addEventListener('keydown', (e) => {
+  if (e.key === 'm' || e.key === 'M') S.pinned = !S.pinned;
+  if (e.key === 'Escape') { S.pinned = false; S.hover = false; }
+});
+function seg(id, fn) {
+  $(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of $(id).children) x.classList.toggle('on', x === b);
+    fn(b.dataset.v);
+  });
+}
+function setSt(v) {
+  S.st = Number(v);
+  frame.className = `frame st${S.st}`;
+  $('sub').textContent = SUBS[S.st];
+  for (const it of PILLS) for (const p of ['--a', '--b', '--e', '--t']) it.el.style.removeProperty(p);
+  applyWidths();
+}
+seg('st', setSt);
+seg('spd', (v) => { S.T = Number(v); });
+
+const wait = (ms) => new Promise((d) => setTimeout(d, ms));
+$('play').addEventListener('click', async () => {
+  if (playing) return;
+  playing = true; S.pinned = false; S.hover = false; inZone = false;
+  await wait(300);
+  S.hover = true;
+  await wait(2000 * S.T);
+  pick(S.cur === 'websites' ? 'photography' : 'websites');
+  await wait(1800 * S.T);
+  await wait(500); S.hover = false;
+  await wait(400);
+  playing = false;
+});
+
+// For frame checks: mock.at(v) sets the open amount at once.
+window.mock = { S, at(v) { Object.assign(O, { o:v, o1:v, vo:0, vo1:0 }); render(); } };
+
+function fit() {
+  scale = Math.min(1, (innerWidth - 24) / 1280);
+  $('scaler').style.transform = `scale(${scale})`;
+  $('wrap').style.height = `${760 * scale}px`;
+  $('wrap').style.width = `${1280 * scale}px`;
+}
+addEventListener('resize', fit);
+
+$('page').innerHTML = TILES;
+chrome(); marks(); fit();
+const start = new URLSearchParams(location.hash.slice(1)).get('s');
+setSt(start || 1);
+if (start) for (const x of $('st').children) x.classList.toggle('on', x.dataset.v === start);
+measure();
+{ const c = curItem(); Object.assign(M, { y:c.y, y1:c.y, w:c.W, w1:c.W }); }
+document.fonts.ready.then(() => { measure(); const c = curItem(); Object.assign(M, { w:c.W, w1:c.W }); });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
