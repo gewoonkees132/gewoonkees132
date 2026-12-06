@@ -138,7 +138,7 @@ export function restage(view) {
 export function stageHTML(view, { still = false, held = false, geom = null } = {}) {
   if (view.layout === 'tess') return tessHTML(view, { still, held, geom: geom || DESK });
   let n = 0;
-  return screens(view.tiles).map((cells, p) => `<section class="page${held ? ' held' : ''}">`
+  return screens(view.tiles, view.pattern).map((cells, p) => `<section class="page${held ? ' held' : ''}">`
     + cells.map(({ tile, cls }, i) => tileHTML(tile, cls, { lead: n++ === 0, lazy: p > 0, still, held, i })).join('')
     + '</section>').join('');
 }

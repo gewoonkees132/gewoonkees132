@@ -7,17 +7,19 @@ import { readData } from './helpers.mjs';
 
 const data = await readData();
 
-test('Home: five tiles in order, four pictures, the loader pill, no next', () => {
+test('Home: four tiles in order, three pictures, the loader pill, no next', () => {
   const v = buildView(parseRoute('#/'), data);
-  assert.deepEqual(v.tiles.map(t => t.kind), ['link', 'text', 'link', 'link', 'link']);
-  assert.deepEqual(v.tiles.filter(t => t.kind === 'link').map(t => t.hash), ['#/photography', '#/ai', '#/websites', '#/tools']);
+  assert.deepEqual(v.tiles.map(t => t.kind), ['link', 'text', 'link', 'link']);
+  assert.deepEqual(v.tiles.filter(t => t.kind === 'link').map(t => t.hash), ['#/photography', '#/tools', '#/websites']);
   assert.equal(v.tiles[1].heading, 'h1'); assert.deepEqual(v.tiles[1].pills, [{ label:'About me', hash:'#/about' }]);
-  assert.equal(v.count, 4); assert.equal(v.loaderPill, true); assert.deepEqual(v.next, []); assert.equal(v.up, null);
+  assert.deepEqual(v.pattern, ['s24', 's22', 's24', 's22']);
+  assert.equal(v.count, 3); assert.equal(v.loaderPill, true); assert.deepEqual(v.next, []); assert.equal(v.up, null);
   assert.equal(v.title, 'Kees Leemeijer | Photography, websites and tools');
-  assert.deepEqual(v.toggles.items.map(i => i.hash), ['#/photography', '#/ai', '#/websites', '#/tools', '#/about']);
+  assert.deepEqual(v.toggles.items.map(i => i.hash), ['#/photography', '#/tools', '#/websites', '#/about']);
+  assert.deepEqual(v.toggles.items.map(i => i.label), ['Photography', 'Tools', 'Websites', 'About me']);
 });
 test('Home covers from a skip replace the first three branch pictures', () => {
-  const c = [{ src:'/a.webp', focus:[.1,.2] }, { src:'/b.webp', focus:[.3,.4] }, null, null];
+  const c = [{ src:'/a.webp', focus:[.1,.2] }, { src:'/b.webp', focus:[.3,.4] }, null];
   const v = buildView(parseRoute('#/'), data, { covers:c });
   assert.deepEqual(v.tiles[0].img, c[0]); assert.deepEqual(v.tiles[2].img, c[1]);
   assert.notEqual(v.tiles[3].img.src, undefined);
@@ -34,7 +36,7 @@ test('Photography: the 94 L2 photos in the tessellation, L2 collections as theme
   assert.deepEqual([v.tiles[0].label, v.tiles[0].sub], ['European Robin', 'Erithacus rubecula']);
   assert.deepEqual(v.tiles[0].lightbox.items[0], { src:'/images/L2/Birds/P1-European_Robin-1920w.webp', title:'European Robin', sub:'Erithacus rubecula' });
   assert.equal(v.announce, 'Photography, 94 items');
-  assert.equal(buildView(parseRoute('#/ai'), data).layout, undefined);   // the other branches keep the mosaic
+  assert.equal(buildView(parseRoute('#/tools'), data).layout, undefined);   // the other branches keep the mosaic
 });
 test('Photography tiles carry the photo shape, focal point and width variants', () => {
   const v = buildView(parseRoute('#/photography'), data);
@@ -58,11 +60,12 @@ test('A pick puts its picture first, at its focus', () => {
   assert.deepEqual(v.tiles[0].img.focus, pic.focus); assert.equal(v.tiles.length, 94);
   assert.equal(v.tiles[0].photo.srcset, null);   // the one picture the loader showed, so its copy lands on it
 });
-test('AI: lead project, intro text second, then the other three', () => {
-  assert.deepEqual(buildView(parseRoute('#/ai'), data).tiles.map(t => t.kind), ['link', 'text', 'link', 'link', 'link']);
+test('Tools: the AI projects, then the other tools, eight to one screen; a loader pick leads', () => {
+  const keys = ['print-board', 'ifc-sql', 'agentic-mesh-audit', 'vasecreator-codesign', 'vertico-slicer', 'evapmargin', 'dc2026-guide', 'parametric-bench-configurator'];
+  assert.deepEqual(buildView(parseRoute('#/tools'), data).tiles.map(t => t.hash), keys.map(k => `#/tools/${k}`));
   const pic = loaderChoices(data)[1].pictures[1];                        // ifc-sql
-  const v = buildView(parseRoute('#/ai'), data, { lead:pic });
-  assert.deepEqual(v.tiles.map(t => t.hash ?? 'text'), ['#/ai/ifc-sql', 'text', '#/ai/print-board', '#/ai/agentic-mesh-audit', '#/ai/vasecreator-codesign']);
+  const v = buildView(parseRoute('#/tools'), data, { lead:pic });
+  assert.deepEqual(v.tiles.map(t => t.hash).slice(0, 3), ['#/tools/ifc-sql', '#/tools/print-board', '#/tools/agentic-mesh-audit']);
 });
 test('About: portrait first, text second, Contact and CV next', () => {
   const v = buildView(parseRoute('#/about'), data);
@@ -70,26 +73,26 @@ test('About: portrait first, text second, Contact and CV next', () => {
   assert.deepEqual(v.next, [{ label:'Contact', mail:true }, { label:'Read my CV', href:'/cv/' }]);
 });
 test('A project view: text tile with links, then its gallery', () => {
-  const v = buildView(parseRoute('#/ai/ifc-sql'), data);
+  const v = buildView(parseRoute('#/tools/ifc-sql'), data);
   assert.equal(v.tiles[0].kind, 'text'); assert.equal(v.tiles.length, 1 + 7);
   assert.deepEqual(v.tiles[0].links.map(l => l.label), ['Visit the site', 'Read the code']);
   assert.equal(v.tiles[0].kicker, 'Open Source: Data Pipeline & MCP Server, 2026');
-  assert.deepEqual(v.path.map(p => p.label), ['Kees Leemeijer', 'How I work with AI', 'ifc-sql']);
-  assert.equal(v.toggles.items.find(i => i.active).hash, '#/ai/ifc-sql');
+  assert.deepEqual(v.path.map(p => p.label), ['Kees Leemeijer', 'Tools', 'ifc-sql']);
+  assert.equal(v.toggles.items.find(i => i.active).hash, '#/tools/ifc-sql');
   assert.equal(buildView(parseRoute('#/tools/vertico-slicer'), data).tiles.length, 2);   // no gallery: the cover
   assert.deepEqual(buildView(parseRoute('#/websites/burnout-help'), data).next, [{ label:'Ask me about a website', mail:true }]);
 });
 test('Unknown routes give null', () => {
-  for (const h of ['#/zzz', '#/ai/nope', '#/photography/nope', '#/websites/print-board', '#/ai/page/notes', '#/about/x'])
+  for (const h of ['#/zzz', '#/ai', '#/ai/ifc-sql', '#/tools/nope', '#/photography/nope', '#/websites/print-board', '#/tools/page/notes', '#/about/x'])
     assert.equal(buildView(parseRoute(h), data), null, h);
 });
 test('No GIF on Home or a branch view', () => {
-  for (const h of ['#/', '#/ai', '#/websites', '#/tools', '#/photography'])
+  for (const h of ['#/', '#/tools', '#/websites', '#/photography'])
     assert.ok(buildView(parseRoute(h), data).tiles.every(t => !t.img || !/\.gif$/i.test(t.img.src)), h);
 });
 test('loaderChoices: four in row order with the branch labels, pictures are tile pictures', () => {
   const ch = loaderChoices(data);
-  assert.deepEqual(ch.map(c => c.label), ['Photography', 'How I work with AI', 'Websites', 'About me']);
+  assert.deepEqual(ch.map(c => c.label), ['Photography', 'Tools', 'Websites', 'About me']);
   assert.deepEqual(ch[0].pictures.map(p => p.caption), ['European Robin', 'Portraits I', 'Lifestyle II']);
   for (const p of ch[0].pictures) assert.deepEqual(p.focus, data.photos.find(x => baseOf('/' + x.src) === baseOf(p.src)).focus, p.src);
   assert.equal(ch[1].pictures[0].caption, 'Print Board: AI-built Print Review');
@@ -118,7 +121,6 @@ test('every view names its trail item: short branch labels, the crumb elsewhere,
   const t = (h) => buildView(parseRoute(h), data).trail;
   assert.deepEqual(t('#/'), { label: 'Home', name: 'Home' });
   assert.deepEqual(t('#/photography'), { label: 'Photography', name: 'Photography' });
-  assert.deepEqual(t('#/ai'), { label: 'AI', name: 'How I work with AI' });
   assert.deepEqual(t('#/websites'), { label: 'Websites', name: 'Websites' });
   assert.deepEqual(t('#/tools'), { label: 'Tools', name: 'Tools' });
   assert.deepEqual(t('#/about'), { label: 'About me', name: 'About me' });

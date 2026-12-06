@@ -45,7 +45,8 @@ test('the static Home repeats content.js exactly', () => {
     assert.ok(html.includes(`>${esc(b.label)}<`), b.label);
     if (b.id !== 'about') assert.ok(staticHome.includes(`>${esc(b.label)}<small>${esc(b.sub)}</small>`), `${b.id} label and sub`);
   }
-  for (const h of ['#/photography', '#/ai', '#/websites', '#/tools', '#/about']) assert.ok(staticHome.includes(`href="${h}"`), h);
+  for (const h of ['#/photography', '#/tools', '#/websites', '#/about']) assert.ok(staticHome.includes(`href="${h}"`), h);
+  assert.ok(!html.includes('href="#/ai"'), 'no AI branch: it merged into Tools');
   assert.ok(html.includes(`>${esc(UI.ask.next)}</button>`), 'loader pill');
 });
 

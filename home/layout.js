@@ -11,7 +11,9 @@ export const PATTERNS = {
   8: ['s24', 's22', 's21', 's21', 's21', 's21', 's21', 's21'],
 };
 
-export function screens(tiles) {
+// `pattern`: a view's own classes for a single screen, in place of PATTERNS (Home).
+export function screens(tiles, pattern = null) {
+  if (pattern && pattern.length === tiles.length && tiles.length <= 8) return [tiles.map((tile, i) => ({ tile, cls: pattern[i] }))];
   const out = [];
   for (let s = 0; s < tiles.length; s += 8) {
     const chunk = tiles.slice(s, s + 8);

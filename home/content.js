@@ -26,17 +26,13 @@ export const BRANCHES = [
     next: ['contact'],
   },
   {
-    id: 'ai',
-    label: 'How I work with AI',
-    short: 'AI',
-    sub: 'Projects built with and for AI agents',
+    id: 'tools',
+    label: 'Tools',
+    short: 'Tools',
+    sub: 'AI agents, plugins, web apps and engineering tools',
     next: ['contact'],
-    projects: ['print-board', 'ifc-sql', 'agentic-mesh-audit', 'vasecreator-codesign'],
-    intro: {
-      kicker: 'How I work with AI',
-      heading: 'AI agents at work',
-      text: 'AI agents built a print-log review at Vertico, query building models in plain language, audit robot models, and design clay pots together with a person. Written notes on the method come here later.',
-    },
+    projects: ['print-board', 'ifc-sql', 'agentic-mesh-audit', 'vasecreator-codesign',
+      'vertico-slicer', 'evapmargin', 'dc2026-guide', 'parametric-bench-configurator'],
   },
   {
     id: 'websites',
@@ -45,14 +41,6 @@ export const BRANCHES = [
     sub: 'Brands and websites, for clients and my own projects',
     next: ['website'],
     projects: ['burnout-help', 'l2-photography', 'bl-sprinkler-inspecties', 'vasecreator-web-platform'],
-  },
-  {
-    id: 'tools',
-    label: 'Tools',
-    short: 'Tools',
-    sub: 'Plugins, web apps and engineering tools',
-    next: ['contact'],
-    projects: ['vertico-slicer', 'evapmargin', 'dc2026-guide', 'parametric-bench-configurator'],
   },
   {
     id: 'about',
@@ -87,7 +75,7 @@ export const LOADER = [
     ],
   },
   {
-    id: 'ai',
+    id: 'tools',
     quote: 'You can outsource your thinking, but never your understanding. When answers are everywhere, asking the right question becomes everything.',
     projects: [
       { key: 'print-board', focus: [0.3, 0.45] },

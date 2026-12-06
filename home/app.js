@@ -66,14 +66,15 @@ export function show(route, { animate = true, held = false } = {}) {
 }
 
 // The view of the current hash. An unknown hash (no view, or parts parseRoute ignored) shows Home;
-// a known one in another spelling is canonicalized. Neither adds a history entry.
+// a known one in another spelling is canonicalized. Neither adds a history entry. The AI branch
+// merged into Tools: its old links land there.
 function resolveHash() {
-  const hash = location.hash;
+  const hash = location.hash.replace(/^#\/ai(?=\/|$)/i, '#/tools');
   const route = parseRoute(hash);
   const view = same(formatRoute(route), hash) ? buildView(route, data) : null;
   const out = view ? { route, view } : { route: HOME, view: buildView(HOME, data) };
   const want = formatRoute(out.route);
-  if (want !== (hash || '#/')) history.replaceState(history.state, '', want);   // keeps the trail's tag
+  if (want !== (location.hash || '#/')) history.replaceState(history.state, '', want);   // keeps the trail's tag
   return out;
 }
 
@@ -267,8 +268,8 @@ function onPick(id, picture) {
   return { firstTile: lead[0], ...handOff() };
 }
 
-// A skip: Home, with the pictures the blocks showed as the covers of Photography, How I work with
-// AI and Websites, all three held like the lead (R12). About has no picture tile on Home.
+// A skip: Home, with the pictures the blocks showed as the covers of Photography, Tools and
+// Websites, all three held like the lead (R12). About has no picture tile on Home.
 function onSkip(pictures) {
   const lead = hold(HOME, { covers: pictures.slice(0, 3) }, [0, 2, 3]);
   if (!same(location.hash, '#/')) history.pushState(null, '', '#/');   // from a reopen on another page: a new entry

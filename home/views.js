@@ -61,24 +61,25 @@ function finish(route, id, path, up, toggles, branch, tiles, extra = {}) {
 function defaultCovers(data) {
   const photo = LOADER[0].photos[0];
   const proj = (i) => { const l = LOADER[i].projects[0]; return img(projectCover(data.projects[l.key]), l.focus); };
-  const tools = data.projects[branchOf('tools').projects[0]];
-  return [img(photoSrc(photo.src, 1024), photo.focus), proj(1), proj(2), img(projectCover(tools))];
+  return [img(photoSrc(photo.src, 1024), photo.focus), proj(1), proj(2)];
 }
 
 function homeView(route, data, opts) {
   const defaults = defaultCovers(data);
   const cover = (i) => (opts.covers && opts.covers[i]) ? leadImg(opts.covers[i]) : defaults[i];
   const link = (b, i) => ({ kind: 'link', hash: hashOf(b.id), img: cover(i), label: b.label, sub: b.sub, branch: true });
-  const [photography, ai, websites, tools] = ['photography', 'ai', 'websites', 'tools'].map(branchOf);
+  const [photography, tools, websites] = ['photography', 'tools', 'websites'].map(branchOf);
   const tiles = [
     link(photography, 0),
     textTile('h1', HOME.kicker, HOME.heading, [HOME.text], {
       portrait: photoSrc(HOME.portrait),
       pills: [{ label: HOME.aboutPill, hash: hashOf('about') }],
     }),
-    link(ai, 1), link(websites, 2), link(tools, 3),
+    link(tools, 1), link(websites, 2),
   ];
-  return finish(route, 'home', [{ ...home, hash: null }], null, exploreToggles(null), null, tiles, { loaderPill: true, trail: { label: UI.home, name: UI.home } });
+  // Photography and Tools full height either side; the intro over Websites in the middle.
+  return finish(route, 'home', [{ ...home, hash: null }], null, exploreToggles(null), null, tiles,
+    { loaderPill: true, trail: { label: UI.home, name: UI.home }, pattern: ['s24', 's22', 's24', 's22'] });
 }
 
 function photographyView(route, data, opts) {
