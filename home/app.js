@@ -5,7 +5,7 @@ import { openLoader } from '/loader/loader.js';
 import { parseRoute, formatRoute } from './routes.js';
 import { loadData } from './data.js';
 import { buildView, loaderChoices, preloadList } from './views.js';
-import { renderView, updateCount, reveal } from './render.js';
+import { renderView, reveal } from './render.js';
 import { openLightbox, closeLightbox, isLightboxOpen } from './lightbox.js';
 import { moveFocus, focusFirst, focusedTile, trackFocus, setFocus } from './focus.js';
 import { isFirstVisit, markSeen } from './visit.js';
@@ -310,8 +310,6 @@ async function start() {
   const stage = $('stage');
   trackFocus();
   stage.addEventListener('click', onClick);
-  stage.addEventListener('scroll', updateCount, { passive: true });
-  addEventListener('resize', updateCount, { passive: true });
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', onReopen);
   removeEventListener('hashchange', window.klEarlyTag);   // index.html's early tags end here: the trail tags from now on

@@ -76,23 +76,6 @@ export function togglesHTML(view, { still = false, mail = '', question = UI.ask.
   return s;
 }
 
-export function countText(n, screen, of) {
-  return of > 1 ? `${n} items, screen ${screen} of ${of}` : `${n} item${n === 1 ? '' : 's'}`;
-}
-
-// The screen in view (1 to of): each screen is one stage high, snapped, so the nearest one.
-export function screenAt(scrollTop, height, of) {
-  return Math.min(of, Math.max(1, Math.round(scrollTop / Math.max(1, height)) + 1));
-}
-
-// The count of the view on the stage, for its screen in view (scroll and resize call this).
-let shown = null;
-export function updateCount() {
-  if (!shown) return;
-  const stage = $('stage');
-  $('count').textContent = countText(shown.n, screenAt(stage.scrollTop, stage.clientHeight, shown.of), shown.of);
-}
-
 // The email link's address as served (Cloudflare decodes the static link after load).
 export function mailHref() {
   return $('mail').href;
@@ -128,8 +111,6 @@ export function renderView(view, { held = false, animate = true, question = UI.a
   tiles.forEach((el, i) => { el._tile = view.tiles[i]; });
   stage.classList.remove('has-focus');   // the new tiles start without a visual focus
   setCaption(null);
-  shown = { n: view.count, of: pages.length };
-  updateCount();
   document.body.classList.toggle('held', held);
   return { pages, tiles };
 }

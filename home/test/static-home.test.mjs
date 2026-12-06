@@ -60,7 +60,8 @@ test('the frame text in index.html repeats content.js exactly', () => {
   assert.equal(byId('nav', 'toggles')['aria-label'], UI.explore, 'toggles label');
   assert.equal(byId('a', 'logo')['aria-label'], UI.ask.next, "the K's label on Home");
   assert.ok(!/class="keys"|<kbd>/.test(html), 'no key hints');
-  assert.match(html, /<div class="statusbar"><span class="count" id="count">4 items<\/span><\/div>/);
+  // The quiet trail (2026-12-06-quiet-trail-design.md): no item count beside it, no status bar.
+  assert.ok(!/id="count"|class="statusbar"/.test(html), 'no count, no status bar');
 });
 
 test('the email address is only in the static mailto link (spec 9.4)', () => {

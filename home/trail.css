@@ -3,7 +3,7 @@
    the two pages name their tokens differently. */
 
 /* ---------- the bar and the CV's footer ---------- */
-/* One white bar at rest; on hover it parts into pills joined by necks. */
+/* Quiet at rest (labels and marker only); on hover the white bar fades in and parts into pills joined by necks. */
 .trail > svg { position:absolute; left:0; top:0; width:100%; height:34px; overflow:visible; }
 .trail .hit { position:absolute; top:-14px; height:62px; pointer-events:auto; }
 .trail .shape { filter:drop-shadow(0 0 .7px rgba(20,30,40,.32)) drop-shadow(0 3px 8px rgba(20,30,40,.07)); }

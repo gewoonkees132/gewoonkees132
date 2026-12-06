@@ -37,17 +37,15 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 #cv { animation:none; }
 @keyframes pillIn { from { opacity:0; transform:translateX(10px); } }
 
-/* The caption gives way to the count and the trail (history trail spec 9): --trail-w is set by home/trail.js. */
+/* The caption gives way to the trail (history trail spec 9): --trail-w is set by home/trail.js. */
 .caption { position:fixed; left:var(--left); right:calc(var(--left) + var(--trail-w, 160px) + 24px); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:14px; z-index:20; min-width:0; overflow:hidden; }
 .caption b { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 /* The line under the title gives way first, then the title. */
 .caption span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1000 auto; }
-.statusbar { position:fixed; right:var(--left); bottom:0; height:var(--bottom); display:flex; align-items:center; gap:18px; z-index:20; font-size:11px; color:var(--mute); }
-.count { font-variant-numeric:tabular-nums; font-weight:700; color:var(--mute); letter-spacing:.06em; white-space:nowrap; }
 
 /* ---------- the history trail (docs/superpowers/specs/2026-12-06-history-trail-design.md) ---------- */
-/* Its place here; its look is home/trail.css. home/trail.js draws the shape and places the items;
-   the count rides the bar's left edge. */
+/* Its place here; its look is home/trail.css. home/trail.js draws the shape and places the items.
+   Quiet until hover (2026-12-06-quiet-trail-design.md): at rest only the labels and the marker. */
 .trail { position:fixed; right:var(--left); bottom:13px; width:900px; height:34px; z-index:20; pointer-events:none; }
 
 /* The history list behind the K, on phones only (history trail spec 8); home/trail.js unfolds it. */
@@ -95,7 +93,7 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 
 /* Held back while the loader moves in (loader/demo.html): reveal.chrome() and reveal.tiles() end it.
    The lead tile carries class static, so it does not enter a second time. */
-body.held .path, body.held .topbar .right, body.held .toggles, body.held .caption, body.held .statusbar, body.held .trail { visibility:hidden; }
+body.held .path, body.held .topbar .right, body.held .toggles, body.held .caption, body.held .trail { visibility:hidden; }
 body.held .path *, body.held .toggles * { animation:none; }
 /* The second selector outweighs the gray of .stage.has-focus (the lead tile is focused while held). */
 .page.held .tile:not(.lead), .stage.has-focus .page.held .tile:not(.lead) { opacity:0; animation:none; }
@@ -136,7 +134,7 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
 /* ---------- phone ---------- */
 @media (max-width: 760px) {
   :root { --top:64px; --right:12px; --left:12px; --bottom:64px; --gap:8px; }
-  .caption, .statusbar, .trail, #fs { display:none; }
+  .caption, .trail, #fs { display:none; }
   .toggles { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-height:none; flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:2px; }
   .tg-label { display:none; }
   .stage { scroll-snap-type:none; }

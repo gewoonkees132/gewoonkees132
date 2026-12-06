@@ -1,7 +1,8 @@
 // The history trail (docs/superpowers/specs/2026-12-06-history-trail-design.md, changed by
-// 2026-12-06-cv-history-design.md): the pages this tab has been to, each once, in the order the
-// visitor was last on them, the page they are on at the end. Shown at the bottom right of the
-// homepage, as a quiet footer in the CV's sidebar, and as a list behind the logo on phones.
+// 2026-12-06-cv-history-design.md and 2026-12-06-quiet-trail-design.md): the pages this tab has
+// been to, each once, in the order the visitor was last on them, the page they are on at the end.
+// Shown at the bottom right of the homepage and as a footer in the CV's sidebar, both quiet until
+// hover, and as a list behind the logo on phones.
 // The model below is pure (node tests in home/test/trail.test.mjs); the view comes after it.
 //
 // A model: { v: 2, origin: 'k' | 'link', asked, seq, pages }, a page { url, label, name, hidden, n }
@@ -205,7 +206,7 @@ export function ease2(o, k, target, dt, w) {
 // settings: the whole bar parts, the marker slides, 1 s).
 const H = 34, R = 11, PADX = 15, TW = 900, T = 1, NECK = 36, HIT = 14;
 const W_MOVE = 9 / T, W_HOVER = 9 / 1.3, HV_TAU = 0.3, OPEN_AFTER = 120, CLOSE_AFTER = 500;
-const COUNT_GAP = 16, CAPTION_MIN = 240;   // the count sits 16 px left of the bar; the caption keeps 240 px
+const CAPTION_MIN = 240;   // the caption keeps 240 px beside the bar
 const TEAL = '#0E8192';
 const K_GLYPH = `<svg class="kg" viewBox="0 0 52.16 61.46" fill="${TEAL}" aria-hidden="true" focusable="false"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg>`;
 const LINK_GLYPH = `<svg class="kg" viewBox="0 0 24 24" fill="none" stroke="${TEAL}" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`;
@@ -250,7 +251,7 @@ const fontsReady = () => (document.fonts ? document.fonts.ready : Promise.resolv
 // The trail in the page: `storage` keeps it for the tab, `url` is this page's URL (the tab's first
 // page if the history is new), `onMenu` opens the loader, `k` is the top-left logo (under `phone`,
 // a media query, it opens the history list). `style`: 'bar', the homepage's, at the bottom right;
-// 'footer', the CV's, the K and the way back in `mount`, left-anchored and quiet until hover.
+// 'footer', the CV's, the K and the way back in `mount`, left-anchored. Both are quiet until hover.
 // Returns the handle the page drives.
 export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', mount = null, phone = '(max-width: 760px)' }) {
   const footer = style === 'footer';
@@ -265,11 +266,10 @@ export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', moun
   nav.setAttribute('aria-label', UI.trail.label);
   nav.innerHTML = '<div class="hit"></div><svg aria-hidden="true" focusable="false"><g class="shape"><path class="necks"/>'
     + '<path class="pills"/></g><path class="mark"/></svg><ol></ol><span class="meas" aria-hidden="true"></span>';
-  const status = document.querySelector('.statusbar');
-  if (footer) mount.append(nav); else if (status) status.after(nav); else document.body.append(nav);
+  const caption = document.getElementById('caption');   // the bar follows the caption in reading order
+  if (footer) mount.append(nav); else if (caption) caption.after(nav); else document.body.append(nav);
   const [hit, ol, meas] = ['.hit', 'ol', '.meas'].map((s) => nav.querySelector(s));
   const [shape, necks, pills, mark] = ['.shape', '.necks', '.pills', '.mark'].map((s) => nav.querySelector(s));
-  const count = document.getElementById('count');
   const root = document.documentElement;
 
   // ---------- widths ----------
@@ -283,10 +283,9 @@ export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', moun
     widths.set(html, Math.max(H, w + 2 * PADX));
     return widths.get(html);
   }
-  const countW = () => (count ? count.offsetWidth : 0);
-  // The most pages that fit next to the count and a caption of 240 px (spec 9); at least one.
+  // The most pages that fit next to a caption of 240 px (spec 9); at least one.
   function fitMax() {
-    const room = innerWidth - 2 * 24 - CAPTION_MIN - COUNT_GAP - countW();
+    const room = innerWidth - 2 * 24 - CAPTION_MIN;
     for (let m = MAX; m > 1; m--) if (barItems(shown, m).reduce((s, d) => s + natural(htmlOf(d)), 0) <= room) return m;
     return 1;
   }
@@ -442,8 +441,10 @@ export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', moun
     }
     const m = marker(list.find((nd) => nd.current), now, still);
     mark.setAttribute('d', m ? rr(m.l, Math.max(0, m.r - m.l), H - 9, 2, 1) : '');
-    if (footer) {   // the bar shows only as it parts: its opacity follows the hover (spec 5.3)
-      shape.style.opacity = String(Math.min(1, 1.25 * O.o));
+    // Quiet until hover: the bar shows only as it parts, its opacity following the hover
+    // (cv-history spec 5.3; on the homepage too, quiet-trail spec). The marker stays at rest.
+    shape.style.opacity = String(Math.min(1, 1.25 * O.o));
+    if (footer) {
       const right = list.reduce((r, nd) => Math.max(r, nd.x + nd.w), 0);
       Object.assign(hit.style, { left: `${-HIT}px`, width: `${right + 2 * HIT}px` });
       return;
@@ -451,10 +452,8 @@ export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', moun
     const first = list[0];
     const left = first ? first.x : TW;
     Object.assign(hit.style, { left: `${left - HIT}px`, width: `${TW - left + HIT + 8}px` });
-    // The count rides the bar's left edge; the caption gives way to both (spec 9).
-    const barW = TW - left;
-    if (count) count.style.transform = `translateX(${-(barW + COUNT_GAP)}px)`;
-    const tw = Math.round(barW + COUNT_GAP + countW());
+    // The caption gives way to the bar (spec 9).
+    const tw = Math.round(TW - left);
     if (tw !== trailW) { trailW = tw; root.style.setProperty('--trail-w', `${tw}px`); }
   }
   let trailW = -1;
@@ -507,8 +506,6 @@ export function mountTrail({ storage, url, onMenu, k = null, style = 'bar', moun
   }
   document.addEventListener('visibilitychange', kick);
   addEventListener('resize', () => sync());
-  // The count's text comes with the view, after the landing: the fit is measured again.
-  if (count) new MutationObserver(() => sync()).observe(count, { childList: true, characterData: true, subtree: true });
   // Widths measured before Nunito arrived, or while the bar was hidden on a phone, are measured again.
   const remeasure = () => { widths.clear(); sync(); };
   if (document.fonts) document.fonts.ready.then(remeasure);
