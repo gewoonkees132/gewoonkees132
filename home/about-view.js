@@ -6,6 +6,7 @@
 
 import { UI } from './content.js';
 import { mailtoHref, aboutStacked, boxWidth, currentChapter, dotTop, essayKey } from './about-plan.js';
+import { Drawing } from './about-drawing.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -58,6 +59,7 @@ const narrow = () => matchMedia('(max-width: 760px)').matches;
 const sim = () => document.documentElement.classList.contains('sim');   // the fake clock: no motion of its own
 const still = () => reduced() || sim();
 const LANDED = 500;   // after a loader pick: the 0.45 s fade-in has ended, the chapters' own 0.9 s fade is back
+const FIRST = 300;    // the first scene's morph starts this long after the fonts are ready (5.6)
 
 // What the page lends the essay: the site's mail link as served (home/render.js).
 const hooks = { mail: () => '' };
@@ -81,9 +83,17 @@ class About {
     stage.classList.add('ab-on');
     stage.scrollTop = 0;
     this.layout();
+    this.drawing = new Drawing({
+      fig: this.fig, reduced: reduced(), stacked: this.stacked, questionY: () => this.questionY(),
+      onWheel: (e) => this.essay.scrollBy({ top: e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * this.essay.clientHeight : e.deltaY }),
+    });
     this.wire();
     this.placeRule(true);
-    if (!this.held) this.essay.focus({ preventScroll: true });   // the keys scroll the essay from the start (5.7)
+    this.keepPlace();
+    if (!this.held) {
+      this.drawing.start(this.k, FIRST);
+      this.essay.focus({ preventScroll: true });   // the keys scroll the essay from the start (5.7)
+    }
   }
 
   // ---------- layout (5.1, 5.8) ----------
@@ -100,9 +110,28 @@ class About {
     return changed;
   }
   resized() {
-    this.layout();
+    if (this.layout()) this.drawing.layout(this.stacked);
+    this.restorePlace();
     this.placeRule(true);
     this.onScroll();
+  }
+  // Where you are, kept when the essay re-wraps (a resize, the layout switch, the rail in the stacked layout): the
+  // current chapter's top as a share of the essay's height. If that no longer keeps it current, its dot's place does.
+  keepPlace() {
+    const c = this.chapters[this.k - 1];
+    this.place = (c.offsetTop - this.essay.scrollTop) / (this.essay.clientHeight || 1);
+  }
+  restorePlace() {
+    const e = this.essay, c = this.chapters[this.k - 1];
+    if (this.place == null || !e.clientHeight) return;
+    e.scrollTop = c.offsetTop - this.place * e.clientHeight;
+    if (this.current() !== this.k) e.scrollTop = dotTop(c.offsetTop, e.clientHeight);
+  }
+  // The question's middle in the drawing's px, for the ending's point (5.4); none in the stacked layout.
+  questionY() {
+    if (this.stacked) return null;
+    const q = this.root.querySelector('#ab-q').getBoundingClientRect(), c = this.drawing.canvas.getBoundingClientRect();
+    return q.top + q.height / 2 - c.top;
   }
 
   // ---------- input ----------
@@ -112,8 +141,9 @@ class About {
     this.steps.forEach((b, i) => on(b, 'click', () => this.goTo(i)));
     on(this.next, 'click', () => this.goTo(Math.min(this.chapters.length - 1, this.k)));
     on(this.cta, 'click', () => { this.cta.href = mailtoHref(hooks.mail(), this.view.essay.mail); });   // Cloudflare decodes the address after load
+    for (const [type, hot] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) on(this.cta, type, () => this.drawing.hot(hot));
     on(window, 'resize', () => this.resized());
-    this.ro = new ResizeObserver(() => this.placeRule());
+    this.ro = new ResizeObserver(() => { this.restorePlace(); this.placeRule(); });
     this.ro.observe(this.essay);
     if (document.fonts) document.fonts.ready.then(() => { if (live() === this) { this.placeRule(true); this.onScroll(); } });   // the text's heights in Nunito
   }
@@ -128,13 +158,16 @@ class About {
   onScroll() {
     const k = this.current();
     if (k !== this.k) this.setChapter(k);
+    this.keepPlace();
+    this.drawing.scrolled();
   }
-  // Its text comes into focus, the rule glides to it, the step under the essay follows.
+  // Its text comes into focus, the rule glides to it, the step under the essay follows; the drawing 450 ms later.
   setChapter(k) {
     this.k = k;
     this.chapters.forEach((c, i) => c.classList.toggle('on', i + 1 === k));
     this.steps.forEach((b, i) => { if (i + 1 === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     this.placeRule();
+    this.drawing.scene(k);
   }
   // The teal rule beside the current chapter, from the top of its kicker to the bottom of its last line.
   placeRule(instant = false) {
@@ -171,12 +204,14 @@ class About {
     this.held = false;
     this.root.classList.remove('held');
     this.later(LANDED, () => this.root.classList.remove('landing'));
+    this.drawing.start(this.k, FIRST);   // the lines can take chapter 1's shape while the loader's bird is still out
   }
 
   destroy() {
     this.offs.forEach((off) => off()); this.offs = [];
     this.timers.forEach(clearTimeout); this.timers = [];
     if (this.ro) this.ro.disconnect();
+    this.drawing.destroy();
     this.stage.classList.remove('ab-on');
     delete this.root.__about;
   }
@@ -211,4 +246,9 @@ export function aboutFocus() {
 export function aboutFocusTarget() {
   const x = live();
   return x ? x.essay : null;
+}
+// After a loader pick: the page's bird waits until the loader's bird has flown off (one bird at a time, 5.10).
+export function aboutBirdAfter(promise) {
+  const x = live();
+  if (x) x.drawing.wait(promise);
 }
