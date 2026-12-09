@@ -141,6 +141,92 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .page.tess.flow .tile { aspect-ratio:2/3; }
 .page.tess.flow .tile.wide { aspect-ratio:3/2; }
 
+/* ---------- the Websites index (docs/superpowers/specs/2026-12-09-websites-index-design.md) ---------- */
+/* Numbered rows on the left, one open; a window on the right that stays where it is while the list scrolls
+   beside it (sticky). home/index-view.js sets the columns on the stage: the list --ixL, the gap --ixG, the
+   top --ixT and the window's width at rest --ixW (the Explore rail narrows it further, at 16:10). */
+.stage.ix-on { scroll-snap-type:none; overflow-anchor:none; --ft:0px; --fb:0px;
+  /* The list fades out at an edge with more rows beyond it (28 px at the top, 64 px at the bottom); the window never fades. */
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%), linear-gradient(#000, #000);
+          mask-image:linear-gradient(to bottom, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%), linear-gradient(#000, #000);
+  -webkit-mask-size:var(--ixL) 100%, calc(100% - var(--ixL)) 100%; mask-size:var(--ixL) 100%, calc(100% - var(--ixL)) 100%;
+  -webkit-mask-position:0 0, 100% 0; mask-position:0 0, 100% 0; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
+.stage.ix-on.ix-top { --ft:28px; } .stage.ix-on.ix-bottom { --fb:64px; }
+.stage.leaving .ix { opacity:0; transition:opacity .2s; }
+.ix { --dim:#b1b8c0; }
+/* The room under the last row lifts it and the pill clear of the bottom fade; a list that fits needs none. */
+.ix .cols { display:grid; grid-template-columns:var(--ixL) var(--ixG) minmax(0, 1fr); grid-template-rows:auto 1fr; align-items:start; padding:var(--ixT) 0 120px; }
+.ix.fits .cols { padding-bottom:24px; }
+.ix .lt { grid-column:1; grid-row:1; }
+.ix .list { position:relative; }
+.ix .side { grid-column:3; grid-row:1 / span 2; position:sticky; top:var(--ixT); width:min(100%, var(--ixW)); }
+.ix .ask { grid-column:1; grid-row:2; justify-self:start; margin:26px 0 0 56px; }
+.ix .head { display:grid; grid-template-columns:56px 1fr auto; padding:0 0 9px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+.ix .head span:first-child { padding-left:24px; }
+.ix .rows { list-style:none; }
+.ix .row { position:relative; display:grid; grid-template-columns:56px minmax(0, 1fr); padding:20px 0; border-top:1px solid var(--line); }
+.ix .row:last-child { border-bottom:1px solid var(--line); }
+.ix .num { padding:9px 0 0 24px; font-size:11.5px; font-weight:800; letter-spacing:.14em; color:var(--mute); }
+.ix .name { display:block; font-size:26px; font-weight:800; line-height:1.15; color:var(--ink); }
+/* The whole row is the link; a row with keyboard focus carries the focus ring. */
+.ix .name::after { content:""; position:absolute; inset:0 -12px 0 0; border-radius:8px; }   /* the ring clears the year */
+.ix .name:focus-visible { outline:none; }
+.ix .name:focus-visible::after { outline:2px solid var(--accent); outline-offset:-2px; }
+.ix .meta { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-top:6px; font-size:13.5px; color:#3d444b; }
+.ix .yr { font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--mute); white-space:nowrap; }
+.ix .dom { margin-top:5px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#8d96a0; overflow-wrap:anywhere; }
+.ix .d { font-size:13.5px; line-height:1.55; color:#3d444b; }
+.ix :is(.num, .name, .meta, .yr, .dom, .d) { transition:color .45s; }
+/* Hover and keys: the other rows go gray. */
+.ix.hovering .row:not(.on) :is(.num, .name, .meta, .yr, .dom, .d) { color:var(--dim); }
+/* The open row: its height in 1 s, the text fading in from 0.45 s (0.6 s); closing, the text fades in 0.35 s. */
+.ix .dw { grid-column:1 / -1; display:grid; grid-template-rows:0fr; transition:grid-template-rows 1s var(--soft); }
+.ix .dw > div { min-height:0; overflow:hidden; }
+.ix .in { margin-left:56px; padding-top:12px; opacity:0; visibility:hidden; transition:opacity .35s, visibility 0s 1s; }
+.ix .row.open .dw { grid-template-rows:1fr; }
+.ix .row.open .in { opacity:1; visibility:visible; transition:opacity .6s .45s, visibility 0s; }
+.ix .foot { display:none; }
+/* "You are here": the teal dash, level with the open row's name. */
+.ix .dash { position:absolute; left:0; top:0; width:14px; height:2px; border-radius:1px; background:var(--accent); pointer-events:none; transition:transform 1s var(--soft); }
+/* The window: a white card, a bar with the domain, and the screen showing the open site whole at 16:10. The
+   screen is not inside the card's frame, so it keeps its own opacity while the frame fades in (the landing). */
+.ix .win { position:relative; }
+.ix .frame { position:absolute; inset:0; border-radius:8px; background:#fff; box-shadow:0 14px 34px rgba(20,30,40,.16), 0 0 0 1px #e8ebee; }
+.ix .bar { position:relative; height:30px; display:flex; align-items:center; padding:0 14px; border-bottom:1px solid #eef0f2; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); white-space:nowrap; overflow:hidden; }
+.ix .screen { position:relative; aspect-ratio:16 / 10; overflow:hidden; border-radius:0 0 8px 8px; background:#eef0f2; }
+.ix .layer { position:absolute; inset:0; opacity:0; transition:opacity .8s var(--soft); }
+.ix .layer.on { opacity:1; }
+.ix .layer img { position:absolute; left:0; top:0; width:100%; display:block; }
+.ix .layer :is(.cover, .step) { height:100%; object-fit:cover; object-position:50% 0%; }
+.ix .layer .cover { transform-origin:50% 40%; transition:transform 1.2s var(--soft); }
+.ix .layer.drift .cover { transform:scale(1.06); transition:transform 9s ease-out; }
+.ix .layer .step { opacity:0; transition:opacity .8s var(--soft); }
+.ix .layer .full { height:auto; opacity:0; will-change:transform; }
+.ix .layer :is(.step, .full).on { opacity:1; }
+/* Under the window: the open site's result and "Visit the site". */
+.ix .under { display:flex; align-items:flex-end; justify-content:space-between; gap:40px; margin-top:24px; }
+.ix .res { display:grid; min-width:0; }
+.ix .res .metric { grid-area:1 / 1; opacity:0; transition:opacity .8s var(--soft); }
+.ix .res .metric.on { opacity:1; }
+.ix .metric b { display:block; font-size:30px; font-weight:800; line-height:1; }
+.ix .metric span { display:block; margin-top:5px; font-size:12px; color:var(--mute); }
+.ix .pill { animation:none; flex:none; }
+.ix .pill:hover { transform:none; }
+/* The entrance: the rows 45 ms apart, the window with them. */
+@keyframes rowIn { from { opacity:0; transform:translateY(12px); } }
+@keyframes winIn { from { opacity:0; transform:translateY(14px); } }
+@keyframes dashIn { from { opacity:0; } }
+.ix :is(.head, .row, .ask) { animation:rowIn .55s var(--ease) backwards; }
+.ix .dash { animation:dashIn .55s var(--ease) backwards; }
+.ix :is(.win, .under) { animation:winIn .55s var(--ease) backwards; }
+.ix.static *, .ix.landing :is(.win, .under, .dash) { animation:none; }
+/* Held back while the loader moves in (section 5): reveal.tiles() ends it at 0.45 s. The window's frame, bar
+   and result line fade in; never its screen, which the loader shows when its copy has landed (0.72 s). */
+.ix.held :is(.head, .row, .ask) { opacity:0; animation:none; }
+.ix.held :is(.frame, .bar, .under, .dash) { opacity:0; }
+.ix.landing :is(.frame, .bar, .under) { transition:opacity .45s; }
+.ix.landing .dash { transition:transform 1s var(--soft), opacity .45s; }
+
 /* No entrance: the static Home in index.html and the app's first render (animate:false). */
 .tile.static, .tile.static .pill, .path.static .crumb, .toggles.static > * { animation:none; }
 
@@ -210,6 +296,39 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
   .lightbox .lbcap b { overflow:hidden; text-overflow:ellipsis; }
 }
 
+/* The Websites index on a phone (section 4): two tiles. The window on top, still; under it, after the gap, the
+   list in its own white tile that fills the stage, scrolling inside it. Nothing slides under the window. */
+@media (max-width: 760px) {
+  .stage.ix-on { overflow:hidden; -webkit-mask-image:none; mask-image:none; }
+  .ix, .ix .cols { height:100%; }
+  .ix .cols { display:flex; flex-direction:column; align-items:stretch; gap:var(--gap); padding:0; }
+  .ix .side { order:-1; flex:none; position:static; width:auto; }
+  .ix .lt { flex:1 1 0; min-height:0; display:flex; flex-direction:column; border-radius:8px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 0 0 1px #e8ebee; }
+  .ix.held .lt { opacity:0; }   /* the list's tile comes in with its rows, as the window's frame does */
+  .ix.landing .lt { transition:opacity .45s; }
+  .ix .list { flex:1 1 0; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; overflow-anchor:none; scrollbar-width:none; padding:0 14px 48px; }
+  .ix .list::-webkit-scrollbar { display:none; }
+  .ix .list.more { -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
+  .ix :is(.head, .ask, .under) { display:none; }
+  .ix .frame { box-shadow:0 1px 2px rgba(0,0,0,.05), 0 0 0 1px #e8ebee; }
+  .ix .bar { height:26px; padding:0 11px; font-size:9px; }
+  .ix.short .screen { aspect-ratio:2 / 1; }   /* stages under 600 px tall: the open text keeps room */
+  .ix .row { grid-template-columns:40px minmax(0, 1fr); padding:16px 0; -webkit-tap-highlight-color:transparent; }
+  .ix .row:first-child { border-top:0; }
+  .ix .row:last-child { border-bottom:0; }
+  .ix .num { padding:6px 0 0 20px; font-size:10.5px; }
+  .ix .name { font-size:20px; line-height:1.2; }
+  .ix .meta { gap:10px; margin-top:4px; font-size:12.5px; }
+  .ix .yr { font-size:10px; }
+  .ix .dom { margin-top:4px; font-size:9.5px; }
+  .ix .dash { left:14px; width:12px; }
+  .ix .name::after { inset:0 -8px; }
+  .ix .in { margin-left:40px; padding-top:14px; }
+  .ix .foot { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-top:16px; }
+  .ix .foot .metric b { display:block; font-size:26px; font-weight:800; line-height:1; }
+  .ix .foot .metric span { display:block; margin-top:4px; font-size:11.5px; color:var(--mute); }
+}
+
 /* Short or narrow desktop windows (a 1366 x 768 laptop at 125% is 1093 x 614): the text tiles
    tighten their type and spacing, so all their text and links show without an inner scroll. */
 @media (min-width: 761px) and (max-height: 700px), (min-width: 761px) and (max-width: 1100px) {
@@ -225,4 +344,6 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
 /* ---------- reduced motion (spec 6.6) ---------- */
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile img, .path .crumb, .path a, .pill, .stage.leaving .tile, .zoom, .lightbox.on, .lightbox img, .tn, #mist { animation:none !important; transition:none !important; }
+  /* The Websites index: rows open and close at once, crossfades are instant (index-view.js moves nothing). */
+  .ix, .ix *, .ix *::before, .ix *::after { animation:none !important; transition:none !important; }
 }

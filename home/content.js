@@ -41,6 +41,7 @@ export const BRANCHES = [
     sub: 'Brands and websites, for clients and my own projects',
     next: ['website'],
     projects: ['burnout-help', 'l2-photography', 'bl-sprinkler-inspecties', 'vasecreator-web-platform'],
+    layout: 'index',   // numbered rows and one window (home/index-view.js), not the mosaic
   },
   {
     id: 'about',
@@ -107,6 +108,19 @@ export const STILLS = [
   'images/vasecreator-web-platform_ui-render.gif',
 ];
 
+// Project pages that show their cover's still, not its GIF (Websites index design, section 7).
+// Vertico Slicer keeps its toolpath GIF.
+export const STILL_PAGES = ['vasecreator-web-platform'];
+
+// What the Websites window does while the pointer rests on a site (Websites index design, 3.4):
+// `glide` down a full-page capture (a path in cv/), or `steps` through the first pictures of its
+// gallery. Any other site drifts, as the tiles do.
+export const WINDOW = {
+  'burnout-help': { glide: 'images/burnout-help_full.webp' },
+  'l2-photography': { steps: 4 },
+  'bl-sprinkler-inspecties': { glide: 'images/bl-sprinkler_full.webp' },
+};
+
 export const UI = {
   explore: 'Explore',
   themes: 'Themes',
@@ -122,6 +136,7 @@ export const UI = {
   previous: 'Previous',
   nextPhoto: 'Next',
   path: 'Path',
+  index: { no: 'No', site: 'Website', year: 'Year' },   // the Websites list's header
   // The loader's question: the first time, and on a reopen (history trail spec 7). The dashed pill
   // and the K on Home name the question the loader will ask.
   ask: { first: 'What brings you here?', next: 'What do you want to see next?' },
