@@ -1,8 +1,9 @@
 // Pure: a route plus the data becomes a View (spec sections 5, 6.2 to 6.4, 9).
 
-import { SITE, HOME, BRANCHES, NEXT, LOADER, UI, STILL_PAGES } from './content.js';
+import { SITE, HOME, BRANCHES, NEXT, LOADER, UI, STILL_PAGES, WINDOW } from './content.js';
 import { formatRoute } from './routes.js';
 import { slug, photoSrc, projectSrc, stillOf, baseOf, shortTitle } from './data.js';
+import { clientWork, domainOf, number } from './index-plan.js';
 
 const nfc = (s) => s.normalize('NFC');
 const home = { label: SITE.name, hash: '#/' };
@@ -131,8 +132,45 @@ function projectToggles(b, data, active) {
   };
 }
 
+// What a site's window does while the pointer rests on it (content.js WINDOW).
+function motionOf(k, p) {
+  const w = WINDOW[k] || {};
+  if (w.glide) return { kind: 'glide', src: projectSrc(w.glide) };
+  if (w.steps && p.gallery) return { kind: 'steps', srcs: p.gallery.slice(0, w.steps).map((g) => projectSrc(stillOf(g.src))) };
+  return { kind: 'drift' };
+}
+
+// Websites (docs/superpowers/specs/2026-12-09-websites-index-design.md): numbered rows, one open, and a
+// window on the open one. A loader pick keeps its place in the list, so the numbers never change: the
+// view carries which row is open (`open`), and that site's window shows the picture the loader flew.
+// opts.open: a project key, to open its row (Back from its project page).
+function indexView(route, data, opts, b) {
+  const covers = b.projects.map((k) => projectCover(data.projects[k]));
+  let open = 0;
+  if (opts.lead) {
+    const i = covers.findIndex((c) => nfc(baseOf(c)) === nfc(baseOf(opts.lead.src)));
+    if (i >= 0) open = i;
+  } else if (opts.open && b.projects.includes(opts.open)) open = b.projects.indexOf(opts.open);
+  const tiles = b.projects.map((k, i) => {
+    const p = data.projects[k];
+    const lead = i === open && opts.lead && nfc(baseOf(covers[i])) === nfc(baseOf(opts.lead.src));
+    return {
+      kind: 'link', hash: hashOf(b.id, k), img: lead ? leadImg(opts.lead) : img(covers[i]),
+      label: p.title, sub: p.subtitle, alt: p.alt || p.title,
+      site: {
+        key: k, n: number(i), ...clientWork(p.subtitle), year: p.year, domain: domainOf(p.url), url: p.url || '',
+        description: p.description, metric: p.metrics ? { primary: p.metrics.primary, secondary: p.metrics.secondary } : null,
+        motion: motionOf(k, p),
+      },
+    };
+  });
+  return finish(route, b.id, [home, { label: b.label, hash: null }], '#/', projectToggles(b, data, null), b, tiles,
+    { trail: branchTrail(b), layout: 'index', open });
+}
+
 function branchView(route, data, opts) {
   const b = branchOf(route.branch);
+  if (b.layout === 'index') return indexView(route, data, opts, b);
   const keys = withLead(b.projects, opts.lead, (k) => projectCover(data.projects[k]));
   const tiles = keys.map((k, i) => {
     const p = data.projects[k];

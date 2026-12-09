@@ -96,8 +96,11 @@ test('loaderChoices: four in row order with the branch labels, pictures are tile
   assert.deepEqual(ch[0].pictures.map(p => p.caption), ['European Robin', 'Portraits I', 'Lifestyle II']);
   for (const p of ch[0].pictures) assert.deepEqual(p.focus, data.photos.find(x => baseOf('/' + x.src) === baseOf(p.src)).focus, p.src);
   assert.equal(ch[1].pictures[0].caption, 'Print Board: AI-built Print Review');
-  for (const c of ch) for (const p of c.pictures)
-    assert.ok(buildView({ branch:c.id, child:null, page:null }, data, { lead:p }).tiles[0].img.src === p.src, p.src);
+  // The picture lands on the lead tile; in the Websites index on the picked site's window, in its place.
+  for (const c of ch) for (const p of c.pictures) {
+    const v = buildView({ branch:c.id, child:null, page:null }, data, { lead:p });
+    assert.ok(v.tiles[v.layout === 'index' ? v.open : 0].img.src === p.src, p.src);
+  }
 });
 test('loaderChoices: every choice carries its quote, in keyboard characters only (voice.md)', () => {
   const ch = loaderChoices(data);
@@ -135,4 +138,38 @@ test("Vasecreator's project page shows its still, not the 11 MB GIF; Vertico Sli
   assert.deepEqual([...new Set(vsrcs)], ['/cv/images/vasecreator-web-platform_ui-render.jpg']);
   const slicer = buildView(parseRoute('#/tools/vertico-slicer'), data);
   assert.equal(slicer.tiles[1].img.src, '/cv/images/vertico-slicer_toolpath-simulation.gif');
+});
+
+test('Websites: the index, four numbered sites in their order, each with what its row and window show', () => {
+  const v = buildView(parseRoute('#/websites'), data);
+  assert.equal(v.layout, 'index'); assert.equal(v.open, 0); assert.equal(v.announce, 'Websites, 4 items');
+  assert.deepEqual(v.tiles.map(t => t.site.n), ['01', '02', '03', '04']);
+  assert.deepEqual(v.tiles.map(t => t.hash), ['#/websites/burnout-help', '#/websites/l2-photography', '#/websites/bl-sprinkler-inspecties', '#/websites/vasecreator-web-platform']);
+  assert.deepEqual(v.tiles.map(t => t.site.domain), ['burnout-help.nl', 'l2fotografie.nl', 'sprinklertankinspectie.com', 'vasecreator.com']);
+  const [bh, l2, bl, vase] = v.tiles;
+  assert.deepEqual([bh.label, bh.sub, bh.site.client, bh.site.work, bh.site.year], ['Burnout Help', 'Fysio Jaap: Brand, Website & SEO', 'Fysio Jaap', 'Brand, Website & SEO', '2025-2026']);
+  assert.equal(bh.site.description, data.projects['burnout-help'].description);
+  assert.deepEqual(bh.site.metric, { primary: '27', secondary: 'Free Recovery Exercises' });
+  assert.equal(bh.site.url, 'https://burnout-help.nl/'); assert.equal(bh.alt, data.projects['burnout-help'].alt);
+  assert.deepEqual(v.tiles.map(t => t.img.src), ['/cv/images/burnout-help_desktop.webp', '/cv/images/l2-photography_desktop.webp',
+    '/cv/images/bl-sprinkler_desktop.webp', '/cv/images/vasecreator-web-platform_ui-render.jpg']);
+  // At rest: Burnout Help and B&L glide down a full-page capture, L2 steps through four pages, Vasecreator drifts.
+  assert.deepEqual(bh.site.motion, { kind: 'glide', src: '/cv/images/burnout-help_full.webp' });
+  assert.deepEqual(bl.site.motion, { kind: 'glide', src: '/cv/images/bl-sprinkler_full.webp' });
+  assert.deepEqual(l2.site.motion, { kind: 'steps', srcs: ['desktop', 'focus', 'collection', 'rates'].map(s => `/cv/images/l2-photography_${s}.webp`) });
+  assert.deepEqual(vase.site.motion, { kind: 'drift' });
+  assert.deepEqual(v.next, [{ label: 'Ask me about a website', mail: true }]);
+  assert.deepEqual(v.toggles.items.map(i => i.label), ['Burnout Help', 'L2. Photography', 'B&L Sprinkler Inspecties', 'Vasecreator Web App']);
+});
+test('Websites: a loader pick keeps its place and opens its row; Back from a project page opens that row', () => {
+  for (const [k, p] of loaderChoices(data)[2].pictures.entries()) {
+    const v = buildView(parseRoute('#/websites'), data, { lead: p });
+    assert.deepEqual(v.tiles.map(t => t.site.n), ['01', '02', '03', '04'], `pick ${k}`);
+    assert.equal(v.tiles[v.open].img.src, p.src); assert.deepEqual(v.tiles[v.open].img.focus, p.focus);
+  }
+  const l2 = loaderChoices(data)[2].pictures[0];
+  assert.equal(buildView(parseRoute('#/websites'), data, { lead: l2 }).open, 1);
+  assert.equal(buildView(parseRoute('#/websites'), data, { open: 'bl-sprinkler-inspecties' }).open, 2);
+  assert.equal(buildView(parseRoute('#/websites'), data, { open: 'print-board' }).open, 0);   // not a website: row 01
+  assert.equal(buildView(parseRoute('#/websites'), data, { lead: { src: '/images/elsewhere.webp' } }).open, 0);
 });
