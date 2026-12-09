@@ -118,6 +118,7 @@ class Screen {
     if (L.classList.contains('on')) {   // a quick way back: it still shows under the newer ones, which fade out over it
       let above = false;
       for (const x of [...this.el.children]) { if (x === L) above = true; else if (above) x.classList.remove('on'); }
+      this.stop(L, { force: true });   // and it eases back from where it stopped
       done();
       return;
     }
@@ -172,11 +173,12 @@ class Screen {
     };
     this.later(L, STEP, next);
   }
-  // Leave and scroll: the motion eases back (1.2 s, soft). freeze: it stops where it is (a site fading out).
-  stop(L, { freeze = false } = {}) {
+  // Leave and scroll: the motion eases back (1.2 s, soft). freeze: it stops where it is (a site fading out);
+  // force: it eases back even when not resting (a frozen site shown again).
+  stop(L, { freeze = false, force = false } = {}) {
     if (!L) return;
     (L._t || []).forEach(clearTimeout); L._t = [];
-    if (!L._rest && !freeze) return;
+    if (!L._rest && !freeze && !force) return;
     L._rest = false;
     const full = L.querySelector('.full'), cover = L.querySelector('.cover');
     if (freeze) {
@@ -188,6 +190,7 @@ class Screen {
       full.style.transform = 'translateY(0)';
       this.later(L, BACK, () => { full.style.transition = `opacity ${CUT_IN}ms ${SOFT}`; full.classList.remove('on'); });
     }
+    if (cover) { cover.style.transition = ''; cover.style.transform = ''; }   // back to the stylesheet's 1.2 s, soft
     for (const im of L.querySelectorAll('.step.on')) { im.style.transition = `opacity ${BACK}ms ${SOFT}`; im.classList.remove('on'); }
     L.classList.remove('drift');
   }
@@ -223,6 +226,7 @@ class Index {
     this.wire();
     hooks.caption(view.tiles[this.sel]);
     this.toOpen();   // Back from a project page: its row in view
+    this.mode = phone() ? 'phone' : 'desk';
   }
 
   // ---------- geometry ----------
@@ -278,7 +282,13 @@ class Index {
     if (this.fadeRaf) return;
     this.fadeRaf = requestAnimationFrame(() => { this.fadeRaf = 0; this.fades(); });
   }
-  resized() { this.layout(); if (phone()) this.screen.calm(); }
+  resized() {
+    const was = this.mode;
+    this.layout();
+    this.mode = phone() ? 'phone' : 'desk';
+    if (this.mode === 'phone') this.screen.calm();
+    if (was && was !== this.mode) this.toOpen();   // across the breakpoint the list scrolls in another box
+  }
 
   // ---------- input ----------
   wire() {
