@@ -15,6 +15,11 @@
 //                        object-position at the focus) as the first, focused tile. Hold back the
 //                        chrome (path, side buttons, caption, status bar) and the other tiles.
 //                        Return { firstTile, logo, path, revealChrome, revealTiles, focus? }.
+//                        firstTile is the box the picture lands in: a branch may give its own box
+//                        instead of a tile (the homepage's Websites index gives its window's
+//                        screen, the picture whole at 16:10, and the picked site keeps its place
+//                        in the list). The copy lands on that box's own crop (its img's
+//                        object-fit: cover and object-position).
 //   onSkip(pictures)     The same for Home, with the four pictures the blocks were showing (row
 //                        order) as the branch covers where it can. Return
 //                        { tiles: [four branch tiles, null where there is none], logo, path,

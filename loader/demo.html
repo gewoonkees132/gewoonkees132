@@ -59,6 +59,26 @@
   .tile.labelled::after { content:""; position:absolute; inset:auto 0 0 0; height:60%; background:linear-gradient(transparent, rgba(0,0,0,.6)); pointer-events:none; }
   .s24{grid-column:span 2;grid-row:span 4} .s22{grid-column:span 2;grid-row:span 2} .s21{grid-column:span 2;grid-row:span 1}
 
+  /* Websites: the index of the homepage (home/index-view.js), simplified. Numbered rows, the picked site's
+     row open in its place, and a window whose screen the picture lands in, whole at 16:10. */
+  .page.ixd { display:grid; grid-template-columns:minmax(0, 40%) minmax(0, 1fr); grid-template-rows:none; gap:0 40px; align-items:start; padding:28px 0 0; }
+  .ixd ol { list-style:none; }
+  .ixd .row { position:relative; display:grid; grid-template-columns:44px 1fr; padding:16px 0; border-top:1px solid var(--line); animation:tileIn .55s var(--ease) backwards; }
+  .ixd .row:last-child { border-bottom:1px solid var(--line); }
+  .ixd .num { padding-top:7px; font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--mute); }
+  .ixd .name { font-size:22px; font-weight:800; line-height:1.15; }
+  .ixd .sub { margin-top:4px; font-size:13px; color:#3d444b; }
+  .ixd .dom { margin-top:4px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#8d96a0; }
+  .ixd .row.open::before { content:""; position:absolute; left:-20px; top:28px; width:14px; height:2px; border-radius:1px; background:var(--accent); }
+  .ixd .win { position:relative; }
+  .ixd .frame { position:absolute; inset:0; border-radius:8px; background:#fff; box-shadow:0 14px 34px rgba(20,30,40,.16), 0 0 0 1px #e8ebee; transition:opacity .45s; }
+  .ixd .bar { position:relative; height:30px; display:flex; align-items:center; padding:0 14px; border-bottom:1px solid #eef0f2; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); transition:opacity .45s; }
+  .ixd .screen { position:relative; aspect-ratio:16 / 10; overflow:hidden; border-radius:0 0 8px 8px; background:#eef0f2; }
+  .ixd .screen img { width:100%; height:100%; object-fit:cover; object-position:50% 0%; display:block; }
+  /* Held: the rows come in with the tiles' entrance, the window's frame and bar fade in; the screen is the loader's. */
+  .ixd.held .row { opacity:0; animation:none; }
+  .ixd.held :is(.frame, .bar) { opacity:0; }
+
   /* Held back while the loader moves in: the loader calls revealChrome() and revealTiles(). */
   body.held .path, body.held .topbar .right, body.held .toggles, body.held .caption, body.held .statusbar { visibility:hidden; }
   body.held .path *, body.held .toggles * { animation:none; }
@@ -74,6 +94,9 @@
     .page { height:auto; grid-template-columns:repeat(2,1fr); grid-template-rows:none; grid-auto-rows:30vw; }
     .s24{grid-column:span 1;grid-row:span 2} .s22{grid-column:span 1;grid-row:span 1} .s21{grid-column:span 1;grid-row:span 1}
     .statusbar { display:none; }
+    .page.ixd { display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:8px; padding:0; }
+    .ixd .row.open::before { left:2px; width:10px; }
+    .ixd .num { padding-left:16px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:1ms !important; animation-delay:0s !important; transition:none !important; } }
   /* The fake clock (?sim=): the stand-in's own animations jump to their end. */
@@ -132,6 +155,13 @@ const MORE = {
 const SUB = { photography:'Birds, events, products, portraits, lifestyle', ai:'Tools built by directing AI agents', web:'Sites for brands and small businesses', about:'Who I am, my CV, how to reach me' };
 const PILLS = { photography:['All', 'Birds', 'Events', 'Products', 'Portraits', 'Lifestyle'], ai:['Print Board', 'ifc-sql', 'Agentic Mesh Audit', 'Vasecreator'], web:['Burnout Help', 'L2. Photography', 'B&L Sprinkler', 'Vasecreator'], about:['About me', 'CV', 'Contact'] };
 const PAT = { 5:['s24', 's22', 's22', 's22', 's22'], 6:['s24', 's22', 's22', 's22', 's21', 's21'] };
+// Websites is an index, not a mosaic (docs/superpowers/specs/2026-12-09-websites-index-design.md).
+const SITES = [
+  { name:'Burnout Help', sub:'Fysio Jaap / Brand, Website & SEO', dom:'burnout-help.nl', src:'cv/images/burnout-help_desktop.webp' },
+  { name:'L2. Photography', sub:'Independent Project / Brand & Website', dom:'l2fotografie.nl', src:'cv/images/l2-photography_desktop.webp' },
+  { name:'B&L Sprinkler Inspecties', sub:'B&L Duikbedrijf Zuid / Brand & Website', dom:'sprinklertankinspectie.com', src:'cv/images/bl-sprinkler_desktop.webp' },
+  { name:'Vasecreator Web App', sub:'Independent Project / Web App', dom:'vasecreator.com', src:'cv/images/vasecreator-web-platform_ui-render.jpg' }
+];
 const url = src => src.startsWith('..') ? src : '../' + src.split('/').map(encodeURIComponent).join('/');
 
 const stage = $('stage'), pathEl = $('path'), togglesEl = $('toggles'), captionEl = $('caption');
@@ -149,6 +179,7 @@ function render(id, { lead = null, covers = null, held = false } = {}) {
   togglesEl.innerHTML = `<div class="tg-label">${c ? (id === 'photography' ? 'Themes' : 'Projects') : 'Explore'}</div>` +
     pills.map((l, i) => `<button class="pill${c && i === 0 ? ' on' : ''}" ${c ? '' : `data-go="${CHOICES[i].id}"`} style="animation-delay:${i * 30}ms">${esc(l)}</button>`).join('') +
     (c ? '' : `<button class="pill ext" data-act="loader" style="animation-delay:200ms">What brings you here?</button>`);
+  if (id === 'web') return renderIndex(lead, held);
   let tiles;
   if (c) {
     const first = lead || c.pictures[0];
@@ -181,11 +212,35 @@ function render(id, { lead = null, covers = null, held = false } = {}) {
   document.body.classList.toggle('held', held);
   return page;
 }
+// The index: the picked site keeps its place (the numbers never change); its row opens and the window shows
+// the picture the loader flew. The window's screen is the box the copy lands in (onPick's firstTile).
+function renderIndex(lead, held) {
+  const src = lead ? lead.src : url(SITES[0].src);
+  const open = Math.max(0, SITES.findIndex(x => url(x.src) === src));
+  stage.innerHTML = '';
+  stage.classList.remove('has-focus');
+  page = document.createElement('section'); page.className = 'page ixd' + (held ? ' held' : '');
+  page.innerHTML = `<ol>${SITES.map((x, i) => `<li class="row${i === open ? ' open' : ''}"><span class="num">0${i + 1}</span><div><div class="name">${esc(x.name)}</div>`
+    + `<div class="sub">${esc(x.sub)}</div><div class="dom">${esc(x.dom)}</div></div></li>`).join('')}</ol>`
+    + `<div class="win"><div class="frame"></div><div class="bar">${esc(SITES[open].dom)}</div><div class="screen"><img src="${src}" alt="" draggable="false"></div></div>`;
+  stage.appendChild(page);
+  page.screen = page.querySelector('.screen');
+  focusEl = { _t:{ label:SITES[open].name, sub:SITES[open].sub } };
+  caption(focusEl);
+  $('count').textContent = `${SITES.length} items`;
+  document.body.classList.toggle('held', held);
+  return page;
+}
 function caption(el) { const t = el._t; captionEl.innerHTML = `<b>${esc(t.label)}</b><span>${esc(t.sub)}</span>`; }
-function setFocus(el) { if (focusEl) focusEl.classList.remove('focus'); focusEl = el; el.classList.add('focus'); caption(el); }
+function setFocus(el) { if (focusEl && focusEl.classList) focusEl.classList.remove('focus'); focusEl = el; el.classList.add('focus'); caption(el); }
 const reveal = {
   revealChrome:() => document.body.classList.remove('held'),
-  revealTiles:() => { if (!page) return; [...page.children].filter(t => !t.classList.contains('lead')).forEach((t, i) => { t.style.animationDelay = (i * 45) + 'ms'; }); page.classList.remove('held'); }
+  revealTiles:() => {
+    if (!page) return;
+    const items = page.classList.contains('ixd') ? [...page.querySelectorAll('.row')] : [...page.children].filter(t => !t.classList.contains('lead'));
+    items.forEach((t, i) => { t.style.animationDelay = (i * 45) + 'ms'; });
+    page.classList.remove('held');
+  }
 };
 
 stage.addEventListener('mouseover', e => { const t = e.target.closest('.tile'); if (t && t !== focusEl) setFocus(t); });
@@ -207,7 +262,7 @@ function open(firstVisit) {
     manualClock:SIM,
     onPick(id, picture) {
       const pg = render(id, { lead:picture, held:true });
-      return { firstTile:pg.firstChild, logo:$('logo'), path:pathEl, ...reveal };
+      return { firstTile:pg.screen || pg.firstChild, logo:$('logo'), path:pathEl, ...reveal };
     },
     onSkip(pictures) {
       const pg = render('', { covers:pictures, held:true });
