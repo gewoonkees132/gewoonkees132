@@ -45,9 +45,23 @@ without the dotted grid) and the plan `docs/superpowers/plans/2026-12-09-about-p
   phones, 0.45 the reverse. Side by side with the old picture the block looks right, so the loader picture changed
   without a question (spec 5.10). The portrait frame is 4:5, the crop's own shape, so its object-position does not
   matter; it carries the same 0.4.
-- With the essay focused the keys are native; from anywhere else on the page the scroll keys scroll the essay (and
-  focus it), and the app's tile keys never take them. Esc, F and M stay the app's.
+- With the essay focused the keys are native. On the site's own controls (top bar, Explore, trail) Enter and Space
+  stay theirs and the scroll keys scroll the essay; with nothing focused the scroll keys and Space scroll the essay
+  and focus it. The app's tile keys never take them; Esc, F and M stay the app's.
+- A wheel over the drawing scrolls the essay; a sideways swipe (back and forward on a Mac) and a pinch zoom stay the
+  browser's.
+- A resize draws the lines at once (a sized canvas is blank until drawn), so they never blink while the Explore rail
+  moves. A jump across chapters keeps morphing from the scene on screen with its own marks; a change in mid-morph
+  fades the marks out from how visible they are.
+- Under a loader pick the page has no entrance of its own, so the portrait frame is still when the copy lands.
 - `loader/demo.html` keeps its own simplified homepage and its own About picture; the loader did not change.
+
+## Open after the review
+
+- The essay has no visible focus ring (as the approved mockup); Tab still rings the dots, next and Contact me.
+- Labels drawn in the fallback font (Nunito later than 1.5 s) stay so until the next redraw.
+- Mouse-wheel notches over the drawing move the essay in instant steps; over the essay they are smooth.
+- Not yet checked on a real phone, Safari or Firefox.
 
 ## How to check
 
