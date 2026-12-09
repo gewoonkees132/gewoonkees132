@@ -76,7 +76,7 @@ export const BRANCHES = [
     },
     // The head-and-shoulders crop (tools/crop-portrait.py); focus is its object-position, the face.
     portrait: 'images/Portraits/Kees-Leemeijer_head.webp',
-    focus: [0.5, 0.35],
+    focus: [0.5, 0.4],
   },
 ];
 
@@ -119,7 +119,7 @@ export const LOADER = [
     id: 'about',
     quote: 'Every project starts with a question I could not let go of.',
     pictures: [
-      { src: 'images/Portraits/Kees-Leemeijer-1024w.webp', caption: 'Kees Leemeijer', focus: [0.5, 0.3] },
+      { src: 'images/Portraits/Kees-Leemeijer_head-1024w.webp', caption: 'Kees Leemeijer', focus: [0.5, 0.4] },
     ],
   },
 ];

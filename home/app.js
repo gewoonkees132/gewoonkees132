@@ -14,7 +14,7 @@ import { mountTrail, arrival, startHow } from './trail.js';
 import { startMist } from './mist.js';
 import { mountRail } from './rail.js';
 import { setIndexHooks, indexKey, indexActivate, indexFocus, indexFocusTarget } from './index-view.js';
-import { aboutKey, aboutFocus, aboutFocusTarget } from './about-view.js';
+import { aboutKey, aboutFocus, aboutFocusTarget, aboutBirdAfter } from './about-view.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -270,6 +270,7 @@ function onPick(id, picture) {
   const route = { branch: id, child: null, page: null };
   const lead = hold(route, { lead: picture });
   if (!lead) return null;
+  if (id === 'about') aboutBirdAfter(loader ? loader.done : null);   // one bird at a time: the page's waits for the loader's
   const hash = formatRoute(route);
   if (same(location.hash, hash)) history.replaceState(history.state, '', hash);   // the branch you are on: no second item
   else history.pushState(null, '', hash);

@@ -71,7 +71,7 @@ test('About: its own layout, the portrait crop as tile 0, the essay in nine chap
   const v = buildView(parseRoute('#/about'), data);
   assert.equal(v.layout, 'about'); assert.equal(v.id, 'about'); assert.equal(v.title, 'About me | Kees Leemeijer');
   assert.deepEqual(v.tiles.map(t => t.kind), ['photo']);
-  assert.deepEqual(v.tiles[0].img, { src: '/images/Portraits/Kees-Leemeijer_head-480w.webp', focus: [0.5, 0.35] });
+  assert.deepEqual(v.tiles[0].img, { src: '/images/Portraits/Kees-Leemeijer_head-480w.webp', focus: [0.5, 0.4] });
   assert.equal(v.tiles[0].alt, 'Portrait of Kees Leemeijer');
   assert.deepEqual(v.tiles[0].photo.srcset.map(s => s[1]), [240, 320, 480, 768, 1024]);
   assert.deepEqual(v.essay.chapters.map(c => c.label), ['Civil engineering', 'Architecture', 'Sustainability',
@@ -81,9 +81,12 @@ test('About: its own layout, the portrait crop as tile 0, the essay in nine chap
   assert.equal(v.essay.ask.button, 'Contact me');
   assert.deepEqual(v.essay.mail, { subject: 'My question', body: ['Hi Kees,', '', 'My question:', ''] });
   assert.deepEqual(v.next, [{ label:'Contact', mail:true }, { label:'Read my CV', href:'/cv/' }]);
-  const lead = { src: '/images/Portraits/Kees-Leemeijer_head-1024w.webp', focus: [0.5, 0.35] };
+  // The loader's About picture is the frame's own crop, so a pick lands without a jump (design 5.10).
+  const lead = loaderChoices(data)[3].pictures[0];
+  assert.deepEqual([lead.src, lead.focus], ['/images/Portraits/Kees-Leemeijer_head-1024w.webp', [0.5, 0.4]]);
+  assert.ok(v.tiles[0].photo.srcset.some(([u]) => u === lead.src));
   const p = buildView(parseRoute('#/about'), data, { lead });
-  assert.deepEqual(p.tiles[0].img, lead); assert.equal(p.tiles[0].photo.srcset, null);
+  assert.deepEqual(p.tiles[0].img, { src: lead.src, focus: lead.focus }); assert.equal(p.tiles[0].photo.srcset, null);
 });
 test('A project view: text tile with links, then its gallery', () => {
   const v = buildView(parseRoute('#/tools/ifc-sql'), data);

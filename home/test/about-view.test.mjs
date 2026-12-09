@@ -57,8 +57,8 @@ test('visible text is keyboard characters only; quotes are escaped in the markup
 test("Contact me opens the mail; the portrait has its alt, crop and widths; a loader pick keeps the loader's picture", () => {
   assert.ok(html.includes('href="mailto:kees@keesleemeijer.com?subject=My%20question&amp;body=Hi%20Kees%2C%0D%0A%0D%0AMy%20question%3A%0D%0A"'));
   assert.match(html, /<img src="\/images\/Portraits\/Kees-Leemeijer_head-480w\.webp" srcset="[^"]*-240w\.webp 240w, [^"]*-1024w\.webp 1024w" sizes="\(max-width: 760px\) 96px, 172px" alt="Portrait of Kees Leemeijer"/);
-  assert.match(html, /object-position:50% 35%/);
-  const lead = aboutHTML(buildView(parseRoute('#/about'), data, { lead: { src: '/images/Portraits/Kees-Leemeijer_head-1024w.webp', focus: [0.5, 0.35] } }), {});
+  assert.match(html, /object-position:50% 40%/);
+  const lead = aboutHTML(buildView(parseRoute('#/about'), data, { lead: { src: '/images/Portraits/Kees-Leemeijer_head-1024w.webp', focus: [0.5, 0.4] } }), {});
   assert.match(lead, /<img src="\/images\/Portraits\/Kees-Leemeijer_head-1024w\.webp" sizes/);
   assert.ok(!/srcset/.test(lead));
 });
