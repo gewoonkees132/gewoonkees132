@@ -216,7 +216,7 @@ class Index {
     this.visit = q('.under .visit');
     this.sel = view.open || 0; this.pend = -1;
     this.t = { pick: 0, leave: 0, rest: 0 };
-    this.glideRaf = 0; this.fadeRaf = 0; this.downAt = -1e9; this.downType = 'mouse'; this.focusing = false;
+    this.glideRaf = 0; this.fadeRaf = 0; this.downAt = -1e9; this.downType = 'mouse'; this.ptr = ''; this.focusing = false;
     this.screen = new Screen(q('.screen'), view.tiles, this.sel);
     stage.classList.add('ix-on');
     this.layout();
@@ -283,7 +283,8 @@ class Index {
   // ---------- input ----------
   wire() {
     const { root, lt, list, win } = this;
-    root.addEventListener('pointerdown', (e) => { this.downAt = performance.now(); this.downType = e.pointerType; }, true);
+    root.addEventListener('pointerdown', (e) => { this.downAt = performance.now(); this.downType = this.ptr = e.pointerType; }, true);
+    root.addEventListener('pointermove', (e) => { this.ptr = e.pointerType; }, { capture: true, passive: true });
     lt.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.preload(); });
     lt.addEventListener('pointermove', (e) => this.onMove(e));
     lt.addEventListener('pointerleave', (e) => this.onLeave(e));
@@ -340,7 +341,8 @@ class Index {
   calm() { this.setGray(false); clearTimeout(this.t.rest); this.screen.calm(); }
   setGray(on) { this.root.classList.toggle('hovering', on && !phone()); }
   restSoon(ms) { clearTimeout(this.t.rest); this.t.rest = setTimeout(() => this.rest(), ms); }
-  rest() { if (!phone() && this.hovered()) this.screen.rest(); }
+  // Only a mouse rests: touch screens have no hover (a tap leaves :hover behind), so their window stays still.
+  rest() { if (!phone() && this.ptr === 'mouse' && this.hovered()) this.screen.rest(); }
   // Scrolling alone changes nothing: the window and the open row keep their site; the gray lifts so the whole
   // list reads, and any rest motion eases back. Moving the pointer then picks again (3.6).
   userScroll() {
@@ -438,9 +440,12 @@ class Index {
     const sc = this.scroller(), g = this.settled(i, sc);
     this.glide(sc, revealTarget({ top: g.top, h: g.h, y: sc.scrollTop, vh: sc.clientHeight, max: g.max }), ms);
   }
-  // At once, the open row in view: after Back from its project page, or a pick of a row further down.
+  // At once, the open row in view: after Back from its project page, or a pick of a row further down. A row
+  // whose name already shows with room under it stays where it is (the first row rests unscrolled).
   toOpen() {
-    const sc = this.scroller(), to = this.tapTo(this.sel, sc);
+    const sc = this.scroller(), g = this.settled(this.sel, sc), y = sc.scrollTop, vh = sc.clientHeight;
+    const shows = g.top >= y && g.top + Math.min(g.h, vh / 3) <= y + vh;
+    const to = shows ? null : this.tapTo(this.sel, sc);
     if (to != null) this.setScroll(sc, to);
     this.fades();
   }
