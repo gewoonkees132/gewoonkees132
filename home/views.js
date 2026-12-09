@@ -112,17 +112,20 @@ function photographyView(route, data, opts) {
     { layout: 'tess', ...(cat ? {} : { trail: branchTrail(b) }) });
 }
 
+// About (docs/superpowers/specs/2026-12-09-about-page-experience-design.md): the essay in a box inside the drawing
+// (home/about-view.js). Tile 0 is the portrait beside the name, the box a loader pick lands in: with a pick it shows
+// the one picture the loader flew, else the crop at the width the frame needs, with its other widths for srcset.
+export const PORTRAIT_WIDTHS = [240, 320, 480, 768, 1024];
 function aboutView(route, data, opts) {
-  const b = branchOf('about');
-  const portrait = opts.lead ? leadImg(opts.lead) : img(photoSrc(b.portrait));
-  const tiles = [
-    {
-      kind: 'photo', img: portrait, alt: SITE.name, label: SITE.name, sub: 'Portrait',
-      lightbox: { items: [{ src: photoSrc(b.portrait.replace(/-1024w\.webp$/, '.webp'), 1920), title: SITE.name, sub: 'Portrait' }], index: 0 },
-    },
-    textTile('h2', b.about.kicker, b.about.heading, [b.about.text]),
-  ];
-  return finish(route, 'about', [home, { label: b.label, hash: null }], '#/', exploreToggles('about'), b, tiles, { trail: branchTrail(b) });
+  const b = branchOf('about'), a = b.about;
+  const tiles = [{
+    kind: 'photo', alt: a.alt, label: SITE.name, sub: 'Portrait',
+    img: opts.lead ? leadImg(opts.lead) : img(photoSrc(b.portrait, 480), b.focus),
+    photo: { srcset: opts.lead ? null : PORTRAIT_WIDTHS.map((w) => [photoSrc(b.portrait, w), w]) },
+  }];
+  const essay = { kicker: a.kicker, heading: a.heading, chapters: a.chapters.map((c) => ({ ...c })), ask: { ...a.ask }, mail: { ...a.mail, body: [...a.mail.body] } };
+  return finish(route, 'about', [home, { label: b.label, hash: null }], '#/', exploreToggles('about'), b, tiles,
+    { trail: branchTrail(b), layout: 'about', essay });
 }
 
 function projectToggles(b, data, active) {
