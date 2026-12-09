@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as content from '../content.js';
 import { readData, gitFiles } from './helpers.mjs';
 
-const { BRANCHES, LOADER, HOME, STILLS } = content;
+const { BRANCHES, LOADER, HOME, STILLS, WINDOW } = content;
 const { photos, projects } = await readData();
 const files = gitFiles();
 const nfc = (s) => s.normalize('NFC');
@@ -39,7 +39,17 @@ test('every path content.js names exists in git with exact case', () => {
   need.push(BRANCHES.find((b) => b.id === 'about').portrait, HOME.portrait);
   for (const s of STILLS) need.push(`cv/${s}`, `cv/${s.replace(/\.gif$/, '.jpg')}`);
   for (const l of LOADER) for (const p of l.projects || []) need.push(`cv/${projects[p.key].image}`);
+  for (const w of Object.values(WINDOW)) if (w.glide) need.push(`cv/${w.glide}`);
   for (const f of need) assert.ok(files.has(nfc(f)), `not in git: ${f}`);
+});
+
+test('the Websites window: a site for each entry, glides on full-page captures, steps within the gallery', () => {
+  const sites = BRANCHES.find((b) => b.id === 'websites').projects;
+  for (const [k, w] of Object.entries(WINDOW)) {
+    assert.ok(sites.includes(k), `${k} is not a website`);
+    if (w.glide) assert.match(w.glide, /^images\/[\w-]+_full\.webp$/, k);
+    if (w.steps) assert.ok(projects[k].gallery && projects[k].gallery.length >= w.steps, k);
+  }
 });
 
 test('content.js text is keyboard characters only', () => {
