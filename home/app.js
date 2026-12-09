@@ -14,6 +14,7 @@ import { mountTrail, arrival, startHow } from './trail.js';
 import { startMist } from './mist.js';
 import { mountRail } from './rail.js';
 import { setIndexHooks, indexKey, indexActivate, indexFocus, indexFocusTarget } from './index-view.js';
+import { aboutKey, aboutFocus, aboutFocusTarget } from './about-view.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -109,7 +110,7 @@ function land(view) {
   $('stage').classList.remove('leaving');
   renderView(view, { question: trail.question() });
   trail.refreshK();
-  if (view.layout === 'index') indexFocus(); else focusFirst();
+  if (view.layout === 'index') indexFocus(); else if (view.layout === 'about') aboutFocus(); else focusFirst();
   $('live').textContent = view.announce;
 }
 
@@ -227,6 +228,7 @@ function open(e) {
 
 function onKey(e) {
   if (keysOff(e)) return;
+  if (aboutKey(e)) return;   // About: the arrows, Page Up and Down, Home, End, Space and Enter are the essay's (its design, 5.7)
   const k = e.key;
   if ((k === 'Enter' || k === ' ') && e.repeat) e.preventDefault();   // held: opens once
   else if (k.startsWith('Arrow')) { e.preventDefault(); if (!indexKey(k)) moveFocus(k); }   // the index: row by row
@@ -254,7 +256,7 @@ function hold(route, opts, leads = [0]) {
   const view = buildView(route, data, opts);
   if (!view) return null;
   const { tiles } = place(view, route, { held: true });
-  if (view.layout === 'index') return tiles;
+  if (view.layout === 'index' || view.layout === 'about') return tiles;   // About: the portrait frame
   const lead = leads.map((i) => tiles[i] || null);
   for (const t of lead) if (t) t.classList.add('lead', 'static');
   setFocus(tiles[0], { quiet: true });
@@ -272,7 +274,7 @@ function onPick(id, picture) {
   if (same(location.hash, hash)) history.replaceState(history.state, '', hash);   // the branch you are on: no second item
   else history.pushState(null, '', hash);
   landHere();
-  const focus = indexFocusTarget();   // the index: the open row's link, not its window
+  const focus = indexFocusTarget() || aboutFocusTarget();   // the index: the open row's link, not its window; About: the essay
   return { firstTile: lead[0], ...handOff(), ...(focus ? { focus } : {}) };
 }
 

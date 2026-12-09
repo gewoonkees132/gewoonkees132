@@ -234,6 +234,88 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .ix.landing :is(.frame, .bar, .under) { transition:opacity .45s; }
 .ix.landing .dash { transition:transform 1s var(--soft), opacity .45s; }
 
+/* ---------- the About page (docs/superpowers/specs/2026-12-09-about-page-experience-design.md) ---------- */
+/* One white tile across the stage, the drawing, with the essay scrolling in a box inside it on the right: the lines
+   run toward the box, and nothing is drawn under it (the bird is clipped to the drawing too). home/about-view.js sets
+   the box's width at rest (--abBox), so the Explore rail narrows the drawing, never the essay; .stack is the stacked
+   layout (5.8), .held the loader's landing (5.10). Plain white: no dot paper (Kees, approving the design). */
+.stage.ab-on { overflow:hidden; scroll-snap-type:none; }
+.ab { --abIn:28px; --abBox:min(46%, 640px); --read:clamp(17px, calc(.95vw + 6px), 21px);
+      height:100%; display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr); padding-bottom:var(--gap); }
+.ab-fig { grid-area:1 / 1; position:relative; min-width:0; min-height:0; border-radius:8px; overflow:hidden; background:#fff; box-shadow:inset 0 0 0 1px #e8ebee; }
+.ab-draw { position:absolute; left:0; top:0; bottom:0; right:calc(var(--abBox) + var(--abIn)); }
+.ab-draw canvas, .ab-draw svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.ab-draw svg { --kl-bg:#fff; pointer-events:none; overflow:hidden; }
+/* The box: the essay scrolls inside it, clipped at its edge; the steps sit under it. Its card (the white, the edge
+   and the shadow) is a layer of its own, so it can fade in around the portrait when the loader lands. */
+.ab-box { grid-area:1 / 1; justify-self:end; align-self:stretch; position:relative; z-index:1; width:var(--abBox); margin:var(--abIn); min-height:0; display:flex; flex-direction:column; }
+.ab-card { position:absolute; inset:0; z-index:-1; border-radius:8px; background:#fff; pointer-events:none;
+           box-shadow:inset 0 0 0 1px #e8ebee, 0 1px 2px rgba(26,31,36,.05), 0 12px 32px rgba(26,31,36,.08); }
+.ab-essay { position:relative; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:40px 46px 0 56px; outline:none; }
+.ab-essay::-webkit-scrollbar { display:none; }
+.ab-essay::after { content:""; display:block; height:15vh; }   /* the ask can come up to the middle of the box */
+/* The essay has no ring of its own: while it holds keyboard focus, the box's edge turns teal. */
+.ab-box:has(.ab-essay:focus-visible) .ab-card { box-shadow:inset 0 0 0 1px var(--accent), 0 1px 2px rgba(26,31,36,.05), 0 12px 32px rgba(26,31,36,.08); }
+.ab .kicker { display:block; font-size:10.5px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); }
+/* The header scrolls away with the essay: the portrait beside "About me" and the name, bottom-aligned. */
+.ab-head { display:flex; align-items:flex-end; gap:26px; padding-bottom:44px; }
+.ab-head .kicker { margin-bottom:14px; }
+.ab h1 { font-size:clamp(36px, 3.3vw, 50px); line-height:1; font-weight:800; letter-spacing:-.015em; }
+.ab-face { position:relative; flex:none; width:clamp(132px, 11.5vw, 172px); aspect-ratio:4 / 5; overflow:hidden; border-radius:8px; background:#dfe5dc; }
+.ab-face img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.ab-who { padding-bottom:4px; }
+/* The chapter you are reading is in full ink, with the teal rule beside it; the rest stays faint. No emphasis anywhere. */
+.ab-ch { padding-bottom:50px; transition:opacity .9s var(--soft); }
+.ab-ch:not(.on) { opacity:.22; }
+.ab-ch .kicker { margin-bottom:12px; }
+.ab-ch p { font-size:var(--read); line-height:1.66; color:#3d444b; text-wrap:pretty; }
+.ab-ch.big p { font-size:clamp(19px, calc(1.2vw + 5px), 24px); line-height:1.5; color:#2c3238; }
+.ab-rule { position:absolute; left:30px; top:0; width:2px; height:0; border-radius:1px; background:var(--accent); pointer-events:none; transition:top 1s var(--soft), height 1s var(--soft); }
+.ab-ask .lead { font-size:var(--read); line-height:1.6; color:#3d444b; text-wrap:pretty; }
+.ab h2 { font-size:clamp(38px, 3.9vw, 58px); line-height:1.02; font-weight:800; letter-spacing:-.015em; margin:16px 0 28px; }
+.ab .btn { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; padding:14px 20px; border-radius:8px;
+           background:var(--accent); color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.08); transition:background-color .7s var(--soft), box-shadow .7s var(--soft); }
+.ab .btn:hover { background:#0b6f7d; box-shadow:0 10px 24px rgba(14,129,146,.24); }
+/* Where you are: a dot per chapter (the current one the rail's teal dash) and a next button, under the essay. */
+.ab-nav { flex:none; display:flex; align-items:center; padding:9px 14px 9px 44px; border-top:1px solid #eef0f2; }
+.ab-steps { display:flex; align-items:center; flex:1; margin-left:-9px; }
+.ab-steps button { width:22px; height:24px; display:grid; place-items:center; border-radius:4px; }
+.ab-steps button i { width:4px; height:4px; border-radius:2px; background:#b3bbc4; transition:width .5s var(--soft), background-color .5s var(--soft); }
+.ab-steps button:hover i { width:10px; background:#8d96a0; }
+.ab-steps button[aria-current] i { width:14px; height:2px; border-radius:1px; background:var(--accent); }
+.ab-steps .ab-next { margin-left:auto; width:34px; height:34px; border-radius:9px; background:#fff; border:1px solid var(--line); box-shadow:0 1px 2px rgba(0,0,0,.05);
+                     transition:border-color .5s var(--soft), transform .9s var(--soft); }
+.ab-steps .ab-next svg { width:14px; height:14px; stroke:var(--ink); fill:none; stroke-width:1.8; }
+.ab-steps .ab-next:hover { border-color:#c4cad1; transform:translateY(2px); }
+/* The entrance: the drawing, then the box, rise and fade in; none on the first render or under the loader. */
+@keyframes abIn { from { opacity:0; transform:translateY(14px); } }
+.ab :is(.ab-fig, .ab-box) { animation:abIn .55s var(--ease) backwards; }
+.ab .ab-box { animation-delay:45ms; }
+.ab.static :is(.ab-fig, .ab-box), .ab.held :is(.ab-fig, .ab-box) { animation:none; }
+.stage.leaving .ab { opacity:0; transition:opacity .2s; }
+/* Held back while the loader moves in: everything but the portrait frame, which the loader shows when its copy has
+   landed (0.72 s); revealTiles() fades the rest in (0.45 s). */
+.ab.held :is(.ab-fig, .ab-card, .ab-who, .ab-ch, .ab-rule, .ab-nav) { opacity:0; }
+.ab.landing :is(.ab-fig, .ab-card, .ab-who, .ab-ch, .ab-rule, .ab-nav) { transition:opacity .45s; }
+/* The stacked layout (phones, and short, upright or narrow windows): the drawing in a tile on top, the essay in its
+   own tile under it, the same white box with only its edge. On a window wider than a phone the lines keep a reading width. */
+.ab.stack { --read:17px; grid-template-rows:34% minmax(0, 1fr); gap:var(--gap); }
+.ab.stack .ab-draw { right:0; }
+.ab.stack .ab-box { grid-area:2 / 1; justify-self:stretch; width:auto; margin:0; }
+.ab.stack .ab-card { box-shadow:inset 0 0 0 1px #e8ebee; }
+.ab.stack .ab-box:has(.ab-essay:focus-visible) .ab-card { box-shadow:inset 0 0 0 1px var(--accent); }
+.ab.stack .ab-essay { padding:26px 22px 0 30px; }
+.ab.stack .ab-essay::after { height:8vh; }
+.ab.stack .ab-essay > :not(.ab-rule) { max-width:36em; }
+.ab.stack .ab-rule { left:14px; }
+.ab.stack .ab-nav { display:none; }
+.ab.stack h1 { font-size:40px; }
+.ab.stack .ab-head { gap:18px; padding-bottom:34px; }
+.ab.stack .ab-face { width:96px; }
+.ab.stack .ab-ch { padding-bottom:40px; }
+.ab.stack .ab-ch.big p { font-size:20px; }
+.ab.stack h2 { font-size:40px; margin:14px 0 22px; }
+
 /* No entrance: the static Home in index.html and the app's first render (animate:false). */
 .tile.static, .tile.static .pill, .path.static .crumb, .toggles.static > * { animation:none; }
 
@@ -354,4 +436,6 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
   .tile, .tile img, .path .crumb, .path a, .pill, .stage.leaving .tile, .zoom, .lightbox.on, .lightbox img, .tn, #mist { animation:none !important; transition:none !important; }
   /* The Websites index: rows open and close at once, crossfades are instant (index-view.js moves nothing). */
   .ix, .ix *, .ix *::before, .ix *::after { animation:none !important; transition:none !important; }
+  /* The About page: focus, rule, steps and button change at once (about-drawing.js shows each scene's last frame). */
+  .ab, .ab *, .ab *::before, .ab *::after { animation:none !important; transition:none !important; }
 }

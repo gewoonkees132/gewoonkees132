@@ -26,6 +26,22 @@ export function currentChapter(tops, viewH, atEnd) {
 
 export const dotTop = (offsetTop, viewH) => Math.max(0, offsetTop - viewH * DOT_AT);
 
+// The keys the essay takes on About (5.7); null for any other key (Esc, F, M stay the app's). With the focus in the
+// essay they scroll it natively; on a button or link of the page Space and Enter press it and the scroll keys scroll
+// the essay; anywhere else the scroll keys scroll the essay and the rest do nothing (never the app's tile keys).
+// where: 'essay', 'control' or 'outside'. Returns { native }, { none }, { by: px } or { to: 'top' | 'bottom' }.
+const STEP = 40, PAGE = 0.9;
+export function essayKey(key, where, viewH) {
+  const scroll = { ArrowDown: { by: STEP }, ArrowUp: { by: -STEP }, PageDown: { by: PAGE * viewH }, PageUp: { by: -PAGE * viewH },
+    Home: { to: 'top' }, End: { to: 'bottom' } }[key];
+  const press = key === ' ' || key === 'Enter', side = key === 'ArrowLeft' || key === 'ArrowRight';
+  if (!scroll && !press && !side) return null;
+  if (where === 'essay') return { native: true };
+  if (where === 'control') return scroll || { native: true };
+  if (key === ' ') return { by: PAGE * viewH };
+  return scroll || { none: true };
+}
+
 // The site's mailto link as served (Cloudflare may rewrite it after load), with the subject and the body.
 export function mailtoHref(href, { subject, body }) {
   const to = String(href || 'mailto:').split('?')[0];

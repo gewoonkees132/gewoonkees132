@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aboutStacked, boxWidth, currentChapter, dotTop, mailtoHref } from '../about-plan.js';
+import { aboutStacked, boxWidth, currentChapter, dotTop, mailtoHref, essayKey } from '../about-plan.js';
 
 test('the layout: the box beside the drawing on a wide stage; stacked on phones, short, upright or narrow stages', () => {
   assert.equal(aboutStacked({ W: 1354, H: 728 }), false);              // 1440 x 860
@@ -38,4 +38,20 @@ test('Contact me: the site address with the subject and the body, line breaks as
   const want = 'mailto:kees@keesleemeijer.com?subject=My%20question&body=Hi%20Kees%2C%0D%0A%0D%0AMy%20question%3A%0D%0A';
   assert.equal(mailtoHref('mailto:kees@keesleemeijer.com', mail), want);
   assert.equal(mailtoHref('mailto:kees@keesleemeijer.com?subject=x', mail), want);   // a query already there is replaced
+});
+
+test('keys on About: native in the essay; from elsewhere they scroll it; Enter and Space press a control', () => {
+  assert.deepEqual(essayKey('ArrowDown', 'essay', 700), { native: true });
+  assert.deepEqual(essayKey(' ', 'essay', 700), { native: true });
+  assert.deepEqual(essayKey('ArrowDown', 'outside', 700), { by: 40 });
+  assert.deepEqual(essayKey('PageUp', 'outside', 700), { by: -630 });
+  assert.deepEqual(essayKey(' ', 'outside', 700), { by: 630 });
+  assert.deepEqual(essayKey('Home', 'outside', 700), { to: 'top' });
+  assert.deepEqual(essayKey('End', 'control', 700), { to: 'bottom' });
+  assert.deepEqual(essayKey('Enter', 'control', 700), { native: true });
+  assert.deepEqual(essayKey(' ', 'control', 700), { native: true });
+  assert.deepEqual(essayKey('Enter', 'outside', 700), { none: true });
+  assert.deepEqual(essayKey('ArrowLeft', 'outside', 700), { none: true });
+  assert.equal(essayKey('Escape', 'essay', 700), null);
+  assert.equal(essayKey('f', 'outside', 700), null);
 });

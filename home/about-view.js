@@ -5,7 +5,7 @@
 // node tests too.
 
 import { UI } from './content.js';
-import { mailtoHref } from './about-plan.js';
+import { mailtoHref, aboutStacked, boxWidth, currentChapter, dotTop, essayKey } from './about-plan.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -50,4 +50,165 @@ export function aboutHTML(view, { still = false, held = false, mail = '' } = {})
     + labels.map((l, i) => stepHTML(l, i + 1)).join('')
     + `<button type="button" class="ab-next" aria-label="${esc(UI.about.next)}">${NEXT_SVG}</button>`
     + '</div></nav></section></div>';
+}
+
+// ---------- the page ----------
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = () => matchMedia('(max-width: 760px)').matches;
+const sim = () => document.documentElement.classList.contains('sim');   // the fake clock: no motion of its own
+const still = () => reduced() || sim();
+const LANDED = 500;   // after a loader pick: the 0.45 s fade-in has ended, the chapters' own 0.9 s fade is back
+
+// What the page lends the essay: the site's mail link as served (home/render.js).
+const hooks = { mail: () => '' };
+export function setAboutHooks(h) { Object.assign(hooks, h); }
+
+let cur = null;   // the About page on the stage
+const live = () => (cur && cur.root.isConnected ? cur : null);
+
+class About {
+  constructor(view, stage) {
+    this.view = view; this.stage = stage;
+    const root = this.root = stage.querySelector('.ab');
+    const q = (s) => root.querySelector(s);
+    this.fig = q('.ab-fig'); this.essay = q('.ab-essay'); this.rule = q('.ab-rule'); this.face = q('.ab-face');
+    this.chapters = [...root.querySelectorAll('.ab-ch')];
+    this.steps = [...root.querySelectorAll('.ab-steps button:not(.ab-next)')];
+    this.next = q('.ab-next'); this.cta = q('.ab-ask .btn');
+    this.k = 1; this.held = root.classList.contains('held');
+    this.offs = []; this.timers = [];
+    root.__about = this;   // for the browser checks only
+    stage.classList.add('ab-on');
+    stage.scrollTop = 0;
+    this.layout();
+    this.wire();
+    this.placeRule(true);
+    if (!this.held) this.essay.focus({ preventScroll: true });   // the keys scroll the essay from the start (5.7)
+  }
+
+  // ---------- layout (5.1, 5.8) ----------
+  // From the stage at rest, as Photography measures it: the Explore rail narrows the stage, never the essay box,
+  // and never switches the layout. True when the layout changed.
+  layout() {
+    const cs = getComputedStyle(document.documentElement), px = (n) => parseFloat(cs.getPropertyValue(n)) || 0;
+    const W = document.documentElement.clientWidth - px('--left') - px('--right'), H = this.stage.clientHeight;
+    const stacked = aboutStacked({ W, H, narrow: narrow() });
+    this.root.classList.toggle('stack', stacked);
+    this.root.style.setProperty('--abBox', `${boxWidth(W)}px`);
+    const changed = this.stacked !== undefined && this.stacked !== stacked;
+    this.stacked = stacked;
+    return changed;
+  }
+  resized() {
+    this.layout();
+    this.placeRule(true);
+    this.onScroll();
+  }
+
+  // ---------- input ----------
+  wire() {
+    const on = (el, type, fn, opts) => { el.addEventListener(type, fn, opts); this.offs.push(() => el.removeEventListener(type, fn, opts)); };
+    on(this.essay, 'scroll', () => this.onScroll(), { passive: true });
+    this.steps.forEach((b, i) => on(b, 'click', () => this.goTo(i)));
+    on(this.next, 'click', () => this.goTo(Math.min(this.chapters.length - 1, this.k)));
+    on(this.cta, 'click', () => { this.cta.href = mailtoHref(hooks.mail(), this.view.essay.mail); });   // Cloudflare decodes the address after load
+    on(window, 'resize', () => this.resized());
+    this.ro = new ResizeObserver(() => this.placeRule());
+    this.ro.observe(this.essay);
+    if (document.fonts) document.fonts.ready.then(() => { if (live() === this) { this.placeRule(true); this.onScroll(); } });   // the text's heights in Nunito
+  }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+
+  // ---------- the chapter you are reading (5.3) ----------
+  current() {
+    const e = this.essay, er = e.getBoundingClientRect();
+    const atEnd = e.scrollTop > 0 && e.scrollTop + e.clientHeight >= e.scrollHeight - 4;
+    return currentChapter(this.chapters.map((c) => c.getBoundingClientRect().top - er.top), e.clientHeight, atEnd);
+  }
+  onScroll() {
+    const k = this.current();
+    if (k !== this.k) this.setChapter(k);
+  }
+  // Its text comes into focus, the rule glides to it, the step under the essay follows.
+  setChapter(k) {
+    this.k = k;
+    this.chapters.forEach((c, i) => c.classList.toggle('on', i + 1 === k));
+    this.steps.forEach((b, i) => { if (i + 1 === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    this.placeRule();
+  }
+  // The teal rule beside the current chapter, from the top of its kicker to the bottom of its last line.
+  placeRule(instant = false) {
+    const c = this.chapters[this.k - 1], pad = parseFloat(getComputedStyle(c).paddingBottom) || 0;
+    if (instant) this.rule.style.transition = 'none';
+    this.rule.style.top = `${c.offsetTop}px`;
+    this.rule.style.height = `${Math.max(0, c.offsetHeight - pad)}px`;
+    if (instant) { void this.rule.offsetWidth; this.rule.style.transition = ''; }
+  }
+  // A dot: its chapter to 12% from the essay's top (5.2).
+  goTo(i) {
+    const c = this.chapters[i];
+    if (c) this.essay.scrollTo({ top: dotTop(c.offsetTop, this.essay.clientHeight), behavior: still() ? 'auto' : 'smooth' });
+  }
+
+  // ---------- keys (5.7) ----------
+  key(e) {
+    const t = e.target, where = t instanceof Node && this.essay.contains(t) ? 'essay' : t instanceof Node && this.root.contains(t) ? 'control' : 'outside';
+    const act = essayKey(e.key, where, this.essay.clientHeight);
+    if (!act) return false;
+    if (act.native) return true;
+    e.preventDefault();
+    if (act.none) return true;
+    const e0 = this.essay, top = act.to === 'top' ? 0 : act.to === 'bottom' ? e0.scrollHeight : e0.scrollTop + act.by;
+    e0.scrollTo({ top, behavior: still() ? 'auto' : 'smooth' });
+    if (where === 'outside') e0.focus({ preventScroll: true });
+    return true;
+  }
+
+  // ---------- the loader's landing (5.10) ----------
+  // The page fades in under the loader's copy (0.45 s); the portrait frame is the loader's to show.
+  reveal() {
+    if (!this.held) return;
+    this.held = false;
+    this.root.classList.remove('held');
+    this.later(LANDED, () => this.root.classList.remove('landing'));
+  }
+
+  destroy() {
+    this.offs.forEach((off) => off()); this.offs = [];
+    this.timers.forEach(clearTimeout); this.timers = [];
+    if (this.ro) this.ro.disconnect();
+    this.stage.classList.remove('ab-on');
+    delete this.root.__about;
+  }
+}
+
+// ---------- for home/render.js and home/app.js ----------
+// After stageHTML has written the page: its behaviour. Returns the box the loader lands in: the portrait frame.
+export function mountAbout(view, stage) {
+  unmountAbout();
+  cur = new About(view, stage);
+  return { tiles: [cur.face] };
+}
+export function unmountAbout() {
+  if (cur) cur.destroy();
+  cur = null;
+}
+// The loader's revealTiles() (0.45 s).
+export function revealAbout() {
+  const x = live();
+  if (x) x.reveal();
+}
+// A key, from home/app.js: true when it is the essay's (app.js then leaves it alone).
+export function aboutKey(e) {
+  const x = live();
+  return x ? x.key(e) : false;
+}
+// After a navigation, and for the loader's hand-off: focus goes to the essay.
+export function aboutFocus() {
+  const x = live();
+  if (x) x.essay.focus({ preventScroll: true });
+}
+export function aboutFocusTarget() {
+  const x = live();
+  return x ? x.essay : null;
 }
