@@ -65,6 +65,7 @@ test("Contact me opens the mail; the portrait has its alt, crop and widths; a lo
 
 test('the first render has no entrance; the loader holds the page back', () => {
   assert.match(aboutHTML(view, { still: true }), /^<div class="ab static">/);
-  assert.match(aboutHTML(view, { held: true }), /^<div class="ab held landing">/);
+  // Held for the loader: never an entrance, so the portrait frame is still when the loader's copy lands on it.
+  assert.match(aboutHTML(view, { held: true }), /^<div class="ab static held landing">/);
   assert.match(html, /^<div class="ab">/);
 });

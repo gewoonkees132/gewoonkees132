@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aboutStacked, boxWidth, currentChapter, dotTop, mailtoHref, essayKey } from '../about-plan.js';
+import { aboutStacked, boxWidth, currentChapter, dotTop, mailtoHref, essayKey, wheelPx } from '../about-plan.js';
 
 test('the layout: the box beside the drawing on a wide stage; stacked on phones, short, upright or narrow stages', () => {
   assert.equal(aboutStacked({ W: 1354, H: 728 }), false);              // 1440 x 860
@@ -54,4 +54,20 @@ test('keys on About: native in the essay; from elsewhere they scroll it; Enter a
   assert.deepEqual(essayKey('ArrowLeft', 'outside', 700), { none: true });
   assert.equal(essayKey('Escape', 'essay', 700), null);
   assert.equal(essayKey('f', 'outside', 700), null);
+});
+
+test("keys on the site's own controls (top bar, Explore, trail): Enter and Space stay theirs; the scroll keys still scroll the essay", () => {
+  assert.equal(essayKey('Enter', 'chrome', 700), null);
+  assert.equal(essayKey(' ', 'chrome', 700), null);
+  assert.equal(essayKey('ArrowLeft', 'chrome', 700), null);
+  assert.deepEqual(essayKey('ArrowDown', 'chrome', 700), { by: 40 });
+  assert.deepEqual(essayKey('End', 'chrome', 700), { to: 'bottom' });
+});
+
+test('a wheel over the drawing scrolls the essay; a sideways swipe or a pinch zoom stays the browser\'s', () => {
+  assert.equal(wheelPx({ deltaX: 0, deltaY: 100, deltaMode: 0 }, 700), 100);
+  assert.equal(wheelPx({ deltaX: 2, deltaY: -3, deltaMode: 1 }, 700), -96);      // lines
+  assert.equal(wheelPx({ deltaX: 0, deltaY: 1, deltaMode: 2 }, 700), 700);       // pages
+  assert.equal(wheelPx({ deltaX: -40, deltaY: 6, deltaMode: 0 }, 700), null);    // back and forward swipes
+  assert.equal(wheelPx({ deltaX: 0, deltaY: 50, deltaMode: 0, ctrlKey: true }, 700), null);
 });

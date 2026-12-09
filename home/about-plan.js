@@ -27,9 +27,11 @@ export function currentChapter(tops, viewH, atEnd) {
 export const dotTop = (offsetTop, viewH) => Math.max(0, offsetTop - viewH * DOT_AT);
 
 // The keys the essay takes on About (5.7); null for any other key (Esc, F, M stay the app's). With the focus in the
-// essay they scroll it natively; on a button or link of the page Space and Enter press it and the scroll keys scroll
-// the essay; anywhere else the scroll keys scroll the essay and the rest do nothing (never the app's tile keys).
-// where: 'essay', 'control' or 'outside'. Returns { native }, { none }, { by: px } or { to: 'top' | 'bottom' }.
+// essay they scroll it natively; on a button or link of the essay's box Space and Enter press it and the scroll keys
+// scroll the essay; on the site's own controls (top bar, Explore, trail) Space, Enter and the side arrows stay theirs
+// and the scroll keys scroll the essay; with nothing focused the scroll keys and Space scroll it, the rest do nothing.
+// where: 'essay', 'control' (the box's), 'chrome' (the site's) or 'outside' (nothing focused).
+// Returns null, { native }, { none }, { by: px } or { to: 'top' | 'bottom' }.
 const STEP = 40, PAGE = 0.9;
 export function essayKey(key, where, viewH) {
   const scroll = { ArrowDown: { by: STEP }, ArrowUp: { by: -STEP }, PageDown: { by: PAGE * viewH }, PageUp: { by: -PAGE * viewH },
@@ -38,8 +40,16 @@ export function essayKey(key, where, viewH) {
   if (!scroll && !press && !side) return null;
   if (where === 'essay') return { native: true };
   if (where === 'control') return scroll || { native: true };
+  if (where === 'chrome') return scroll || null;
   if (key === ' ') return { by: PAGE * viewH };
   return scroll || { none: true };
+}
+
+// A wheel over the drawing, in px for the essay (lines and pages as the browser counts them); null for a sideways
+// swipe (the browser's back and forward) and a pinch zoom (ctrl), which stay the browser's.
+export function wheelPx(e, viewH) {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return null;
+  return e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * viewH : e.deltaY;
 }
 
 // The site's mailto link as served (Cloudflare may rewrite it after load), with the subject and the body.

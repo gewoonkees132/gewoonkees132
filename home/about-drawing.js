@@ -30,7 +30,7 @@ function stroke(ctx, ln) {
 
 export class Drawing {
   // fig: the drawing's tile (.ab-fig, with .ab-draw > canvas + svg). stacked: the stacked layout (5.8).
-  // onWheel(e): a wheel over the drawing, for the essay. questionY(): the question's middle in the drawing's px, or null.
+  // onWheel(e): a wheel over the drawing, for the essay; true when taken. questionY(): the question's middle in px, or null.
   constructor({ fig, reduced = false, stacked = false, onWheel = () => {}, questionY = () => null }) {
     this.el = fig; this.area = fig.querySelector('.ab-draw');
     this.canvas = this.area.querySelector('canvas'); this.svg = this.area.querySelector('svg');
@@ -39,6 +39,7 @@ export class Drawing {
     Object.assign(this, {
       W: 0, H: 0, from: 0, to: 0, anim: 1, t0: 0, P: { ...NP }, F: {}, Ff: {}, B: null, snap: null, fromLines: null, fromPerch: null,
       lastPerch: null, lookUntil: 0, came7: false, hotOn: false, gateOpen: true, started: false, pending: null, dead: false,
+      fk: 0, fF: {}, ma: 1, pa: 1,   // the marks and post that fade out during a morph: their scene, its state, how visible
       busy: false, dirty: true, raf: 0, lastT: 0, lastType: 'mouse', t7a: 0, t7b: 0, tapT: 0, gateT: 0,
     });
     const g = this.svg.appendChild(document.createElementNS(SVG, 'g'));
@@ -66,9 +67,21 @@ export class Drawing {
     if (!this.started) { this.pending = k; return; }
     if (k === this.to) return;
     const now = performance.now();
-    // While the text leads, a bird still on its way keeps the old scene's perch.
-    this.fromPerch = this.to && this.B ? perchOf(this, this.to) : null;
-    this.fromLines = this.snap; this.from = this.to; this.Ff = this.F; this.to = k;
+    // Still in the text's lead (the last change has not started to move, as in a jump across chapters): the drawing
+    // still shows the old scene, so the morph keeps starting from it and its marks; only where it goes changes.
+    if (!(this.anim === 0 && now < this.t0)) {
+      // The marks and post that fade out next: the more visible of the two drawn now, from how visible they are
+      // (a change in mid-morph never pops marks in or out; the less visible ones are nearly gone).
+      const e = ease(this.anim), done = this.anim >= 1;
+      const fv = Math.max(this.ma * Math.pow(1 - e, 2), this.pa * (1 - e));
+      const tm = done ? 1 : ease(clamp((this.anim - .55) / .45, 0, 1)), tp = done ? 1 : e;
+      if (done || Math.max(tm, tp) >= fv) { this.fk = this.to; this.fF = this.F; this.ma = tm; this.pa = tp; }
+      else { this.ma *= Math.pow(1 - e, 2); this.pa *= 1 - e; }
+      // While the text leads, a bird still on its way keeps the old scene's perch.
+      this.fromPerch = this.to && this.B ? perchOf(this, this.to) : null;
+      this.fromLines = this.snap; this.from = this.to; this.Ff = this.F;
+    }
+    this.to = k;
     this.F = this.state(k);
     this.measureQ();
     this.B = scenes[k].lines(this.W, this.H, NP, this.F);
@@ -88,7 +101,7 @@ export class Drawing {
     if (stacked === this.stacked) return;
     this.stacked = stacked;
     this.bird.scale = stacked ? .95 : 1.15;
-    this.F.mid = this.Ff.mid = stacked;
+    this.F.mid = this.Ff.mid = this.fF.mid = stacked;
     this.measureQ();
     this.dirty = true; this.busy = true; this.kick();
   }
@@ -134,13 +147,18 @@ export class Drawing {
       scale(this.fromLines);
       if (this.snap !== this.fromLines) scale(this.snap);
       rescaleState(this.F, sx, sy); rescaleState(this.Ff, sx, sy);
+      if (this.fF !== this.F && this.fF !== this.Ff) rescaleState(this.fF, sx, sy);   // often the same object as Ff
       const P = this.P; P.x *= sx; P.rx *= sx; P.y *= sy; P.ry *= sy;
       const b = this.bird; b.x *= sx; b.y *= sy;
       if (b.fl) { b.fl.p0 = xy(b.fl.p0); b.fl.m0 = xy(b.fl.m0); b.fl.k1 *= sy; }
       this.fromPerch = xy(this.fromPerch); this.lastPerch = xy(this.lastPerch);
     }
     this.measureQ();
-    this.B = scenes[this.to].lines(this.W, this.H, NP, this.F);
+    // Draw now: sizing a canvas clears it, and this runs after the frame's animation callbacks (a ResizeObserver), so
+    // waiting for the next frame would paint it empty for as long as the size changes (the Explore rail's ease).
+    const now = performance.now();
+    this.draw(now);
+    if (this.bird.shown) this.bird.step(now, 0, { ptr: this.birdPtr(now), movedAt: this.P.last });
     this.dirty = true; this.kick();
   }
 
@@ -151,10 +169,9 @@ export class Drawing {
     this.F.birdShown = this.came7;
     const S = scenes[this.to], e = ease(this.anim), B = S.lines(W, H, P, this.F);
     this.B = B;
-    let L = B, Sf = null;
+    let L = B;
     if (this.anim < 1) {
-      Sf = scenes[this.from];
-      const A = this.fromLines || Sf.lines(W, H, NP, this.Ff);
+      const A = this.fromLines || scenes[this.from].lines(W, H, NP, this.Ff);
       L = B.map((b, i) => {
         const a = A[i], pts = new Float32Array(2 * M);
         for (let j = 0; j < 2 * M; j++) pts[j] = lerp(a.pts[j], b.pts[j], e);
@@ -164,9 +181,10 @@ export class Drawing {
     this.snap = L;
     for (let i = 0; i < N; i++) if (i !== THREAD) stroke(ctx, L[i]);
     stroke(ctx, L[THREAD]);
-    if (Sf && Sf.post) Sf.post(ctx, W, H, NP, this.Ff, 1 - e);
+    const Sm = this.anim < 1 ? scenes[this.fk] : null;
+    if (Sm && Sm.post) Sm.post(ctx, W, H, NP, this.fF, this.pa * (1 - e));
     if (S.post) S.post(ctx, W, H, P, this.F, e);
-    if (Sf && Sf.marks) Sf.marks(ctx, W, H, NP, this.Ff, Math.pow(1 - e, 2), now);   // the old marks out quickly
+    if (Sm && Sm.marks) Sm.marks(ctx, W, H, NP, this.fF, this.ma * Math.pow(1 - e, 2), now);   // the old marks out quickly
     if (S.marks) S.marks(ctx, W, H, P, this.F, ease(clamp((this.anim - .55) / .45, 0, 1)), now);   // the new ones in over the last 45%
   }
 
@@ -278,8 +296,9 @@ export class Drawing {
   wire() {
     const on = (el, type, fn, opts) => { el.addEventListener(type, fn, opts); this.offs.push(() => el.removeEventListener(type, fn, opts)); };
     const el = this.el;
-    // The drawing and the box are one tile: a wheel over the drawing scrolls the essay (a pinch zoom stays the browser's).
-    on(el, 'wheel', (e) => { if (e.ctrlKey) return; e.preventDefault(); this.onWheel(e); }, { passive: false });
+    // The drawing and the box are one tile: a wheel over the drawing scrolls the essay; onWheel says whether it took it
+    // (a sideways swipe and a pinch zoom stay the browser's).
+    on(el, 'wheel', (e) => { if (this.onWheel(e)) e.preventDefault(); }, { passive: false });
     on(el, 'mousedown', (e) => e.preventDefault());   // a click on the drawing leaves the focus in the essay
     on(el, 'pointerdown', (e) => { this.lastType = e.pointerType; }, { passive: true });
     // The mouse plays with the lines, in either layout; hover follows the pointer type, not the layout.

@@ -5,7 +5,7 @@
 // node tests too.
 
 import { UI } from './content.js';
-import { mailtoHref, aboutStacked, boxWidth, currentChapter, dotTop, essayKey } from './about-plan.js';
+import { mailtoHref, aboutStacked, boxWidth, currentChapter, dotTop, essayKey, wheelPx } from './about-plan.js';
 import { Drawing } from './about-drawing.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -34,11 +34,12 @@ function askHTML(a, k, href) {
 const stepHTML = (label, k) => `<button type="button" title="${esc(label)}" aria-label="${esc(label)}"${k === 1 ? ' aria-current="step"' : ''}><i></i></button>`;
 const NEXT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
 
-// still: no entrance (the first render); held: the loader is moving in (5.10), revealAbout() ends it.
+// still: no entrance (the first render); held: the loader is moving in (5.10), revealAbout() ends it. A held page
+// never has an entrance either: the portrait frame must be still when the loader's copy lands on it.
 export function aboutHTML(view, { still = false, held = false, mail = '' } = {}) {
   const e = view.essay, n = e.chapters.length + 1;
   const labels = [...e.chapters.map((c) => c.label), e.ask.label];
-  return `<div class="ab${still ? ' static' : ''}${held ? ' held landing' : ''}">`
+  return `<div class="ab${still || held ? ' static' : ''}${held ? ' held landing' : ''}">`
     + '<div class="ab-fig" aria-hidden="true"><div class="ab-draw"><canvas></canvas><svg></svg></div></div>'
     + '<section class="ab-box"><div class="ab-card"></div>'
     + '<article class="ab-essay" tabindex="0" aria-labelledby="ab-name">'
@@ -85,7 +86,7 @@ class About {
     this.layout();
     this.drawing = new Drawing({
       fig: this.fig, reduced: reduced(), stacked: this.stacked, questionY: () => this.questionY(),
-      onWheel: (e) => this.essay.scrollBy({ top: e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * this.essay.clientHeight : e.deltaY }),
+      onWheel: (e) => { const px = wheelPx(e, this.essay.clientHeight); if (px == null) return false; this.essay.scrollBy({ top: px }); return true; },
     });
     this.wire();
     this.placeRule(true);
@@ -185,7 +186,8 @@ class About {
 
   // ---------- keys (5.7) ----------
   key(e) {
-    const t = e.target, where = t instanceof Node && this.essay.contains(t) ? 'essay' : t instanceof Node && this.root.contains(t) ? 'control' : 'outside';
+    const t = e.target, inside = (el) => t instanceof Node && el.contains(t);
+    const where = inside(this.essay) ? 'essay' : inside(this.root) ? 'control' : t === document.body || t === document.documentElement ? 'outside' : 'chrome';
     const act = essayKey(e.key, where, this.essay.clientHeight);
     if (!act) return false;
     if (act.native) return true;
