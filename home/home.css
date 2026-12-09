@@ -25,6 +25,8 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .topbar .right { margin-left:auto; display:flex; gap:8px; align-items:center; flex:none; }
 .iconbtn { width:38px; height:38px; border-radius:9px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; box-shadow:0 1px 2px rgba(0,0,0,.05); }
 .iconbtn svg { width:16px; height:16px; stroke:var(--ink); fill:none; stroke-width:1.8; }
+/* No full screen on the Websites index (home/render.js): its place stays, so CV does not move between pages. */
+#fs.off { visibility:hidden; }
 
 .toggles { position:fixed; top:var(--top); right:var(--left); width:184px; max-height:calc(100% - var(--top) - var(--bottom));
            overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:2px 4px 8px 0; z-index:20; }
@@ -143,8 +145,10 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 
 /* ---------- the Websites index (docs/superpowers/specs/2026-12-09-websites-index-design.md) ---------- */
 /* Numbered rows on the left, one open; a window on the right that stays where it is while the list scrolls
-   beside it (sticky). home/index-view.js sets the columns on the stage: the list --ixL, the gap --ixG, the
-   top --ixT and the window's width at rest --ixW (the Explore rail narrows it further, at 16:10). */
+   beside it (sticky). Scrolling only ever moves the list: the window is pinned in a column as tall as the
+   list, and is sized so that it and its result line fit the stage. home/index-view.js sets the columns on
+   the stage: the list --ixL, the gap --ixG, the top --ixT and the window's width at rest --ixW (the Explore
+   rail narrows it further, at 16:10). */
 .stage.ix-on { scroll-snap-type:none; overflow-anchor:none; --ft:0px; --fb:0px;
   /* The list fades out at an edge with more rows beyond it (28 px at the top, 64 px at the bottom); the window never fades. */
   -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%), linear-gradient(#000, #000);
@@ -154,12 +158,15 @@ a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline
 .stage.ix-on.ix-top { --ft:28px; } .stage.ix-on.ix-bottom { --fb:64px; }
 .stage.leaving .ix { opacity:0; transition:opacity .2s; }
 .ix { --dim:#b1b8c0; }
-/* The room under the last row lifts it and the pill clear of the bottom fade; a list that fits needs none. */
-.ix .cols { display:grid; grid-template-columns:var(--ixL) var(--ixG) minmax(0, 1fr); grid-template-rows:auto 1fr; align-items:start; padding:var(--ixT) 0 120px; }
-.ix.fits .cols { padding-bottom:24px; }
+/* Rows: the list, the pill, and the room under them, which lifts the last row and the pill clear of the bottom
+   fade (a list that fits keeps 24 px). The window's column spans all three, so the window is never pushed up
+   at the end of the list; the room's row is the flexible one, so the window's height never moves the pill. */
+.ix .cols { display:grid; grid-template-columns:var(--ixL) var(--ixG) minmax(0, 1fr); grid-template-rows:auto auto minmax(120px, 1fr); align-items:start; padding-top:var(--ixT); }
+.ix.fits .cols { grid-template-rows:auto auto minmax(24px, 1fr); }
 .ix .lt { grid-column:1; grid-row:1; }
 .ix .list { position:relative; }
-.ix .side { grid-column:3; grid-row:1 / span 2; position:sticky; top:var(--ixT); width:min(100%, var(--ixW)); }
+.ix .side { grid-column:3; grid-row:1 / -1; align-self:stretch; }
+.ix .pin { position:sticky; top:var(--ixT); width:min(100%, var(--ixW)); }
 .ix .ask { grid-column:1; grid-row:2; justify-self:start; margin:26px 0 0 56px; }
 .ix .head { display:grid; grid-template-columns:56px 1fr auto; padding:0 0 9px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
 .ix .head span:first-child { padding-left:24px; }
@@ -302,7 +309,8 @@ html.sim *, html.sim *::before, html.sim *::after { animation-duration:1ms !impo
   .stage.ix-on { overflow:hidden; -webkit-mask-image:none; mask-image:none; }
   .ix, .ix .cols { height:100%; }
   .ix .cols { display:flex; flex-direction:column; align-items:stretch; gap:var(--gap); padding:0; }
-  .ix .side { order:-1; flex:none; position:static; width:auto; }
+  .ix .side { order:-1; flex:none; }
+  .ix .pin { position:static; width:auto; }
   .ix .lt { flex:1 1 0; min-height:0; display:flex; flex-direction:column; border-radius:8px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05), 0 0 0 1px #e8ebee; }
   .ix.held .lt { opacity:0; }   /* the list's tile comes in with its rows, as the window's frame does */
   .ix.landing .lt { transition:opacity .45s; }

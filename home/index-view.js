@@ -45,10 +45,10 @@ export function indexHTML(view, { still = false, held = false, mail = '' } = {})
     + `<span class="dash" aria-hidden="true"${d(open + 1)}></span>`
     + `<ol class="rows">${view.tiles.map((x, i) => rowHTML(x, i, i === open, d(i + 1))).join('')}</ol>`
     + '</div></div>'
-    + '<div class="side"><div class="win"><div class="frame"></div>'
+    + '<div class="side"><div class="pin"><div class="win"><div class="frame"></div>'
     + `<div class="bar"><span>${esc(t.site.domain)}</span></div><div class="screen">${layerHTML(t, open)}</div></div>`
     + `<div class="under"><div class="res">${view.tiles.map((x, i) => resHTML(x.site.metric, i === open)).join('')}</div>`
-    + `${visitHTML(t.site.url)}</div></div>`
+    + `${visitHTML(t.site.url)}</div></div></div>`
     + (ask ? `<a class="pill ext ask" href="${esc(mail)}" data-mail${d(n + 1)}>${esc(ask.label)}</a>` : '')
     + '</div></div>';
 }
@@ -213,7 +213,7 @@ class Index {
     this.view = view; this.stage = stage;
     const root = this.root = stage.querySelector('.ix');
     const q = (s) => root.querySelector(s);
-    this.lt = q('.lt'); this.list = q('.list'); this.dash = q('.dash'); this.win = q('.win'); this.bar = q('.bar span');
+    this.lt = q('.lt'); this.list = q('.list'); this.dash = q('.dash'); this.pin = q('.pin'); this.win = q('.win'); this.bar = q('.bar span');
     this.rows = [...root.querySelectorAll('.row')];
     this.metrics = [...root.querySelectorAll('.res .metric')];
     this.visit = q('.under .visit');
@@ -231,12 +231,21 @@ class Index {
 
   // ---------- geometry ----------
   // The columns from the stage at rest (the Explore rail narrows the window only), the short phone, the dash.
+  // The window's cap takes its bar and result line as drawn, measured again once the window has its width
+  // (a narrower window can wrap the result line): the window and its result line always fit the stage.
   layout() {
     const root = document.documentElement, cs = getComputedStyle(root);
     const v = (name) => parseFloat(cs.getPropertyValue(name)) || 0;
     const W = root.clientWidth - v('--left') - v('--right'), H = this.stage.clientHeight;
-    const g = indexGeom({ W, H, vw: innerWidth });
-    for (const [k, x] of [['--ixL', g.L], ['--ixG', g.G], ['--ixT', g.T], ['--ixW', g.win]]) this.stage.style.setProperty(k, `${x}px`);
+    const chrome = () => this.pin.offsetHeight - this.screen.el.offsetHeight;
+    let c = chrome();
+    for (let k = 0; k < 2; k++) {
+      const g = indexGeom({ W, H, vw: innerWidth, chrome: c });
+      for (const [n, x] of [['--ixL', g.L], ['--ixG', g.G], ['--ixT', g.T], ['--ixW', g.win]]) this.stage.style.setProperty(n, `${x}px`);
+      const now = chrome();
+      if (Math.abs(now - c) < 0.5) break;
+      c = now;
+    }
     this.root.classList.toggle('short', phone() && H < PHONE_SHORT);
     if (phone()) { this.setGray(false); this.stage.scrollTop = 0; }   // on a phone only the list scrolls, in its tile
     this.room();

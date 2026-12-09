@@ -23,15 +23,17 @@ export const number = (i) => String(i + 1).padStart(2, '0');
 // ---------- the desktop columns (3.1, 3.7) ----------
 // W x H: the stage at rest (the Explore rail narrows it as it opens, which narrows the window only);
 // vw: the window's width. The list is 500 px or 40% of the stage, the gap 60 px (40 px in windows
-// under 1100 px), the window the rest at 16:10, capped so that it and its result line fit the stage.
+// under 1100 px), the window the rest at 16:10, capped so that it and its result line fit the stage:
+// the page itself never scrolls for the window. chrome: the bar and the result line with its gap, as
+// measured on the page (the constants are their heights in Nunito).
 export const LIST = 500, LIST_SHARE = 0.4, GAP = 60, GAP_NARROW = 40, NARROW = 1100;
 export const TOP = 48, TOP_SHORT = 28, SHORT = 640;      // the list's header and the window's top under the stage's top
-export const BAR = 30, UNDER = 24, RESULT = 47, FOOT = 16; // the window's bar, the result line (its gap, height) and room under it
-export function indexGeom({ W, H, vw = W }) {
+export const BAR = 30, UNDER = 24, RESULT = 51, FOOT = 16; // the window's bar, the result line (its gap, height) and room under it
+export function indexGeom({ W, H, vw = W, chrome = BAR + UNDER + RESULT }) {
   const L = Math.min(LIST, Math.round(LIST_SHARE * W));
   const G = vw < NARROW ? GAP_NARROW : GAP;
   const T = H < SHORT ? TOP_SHORT : TOP;
-  const cap = (H - T - BAR - UNDER - RESULT - FOOT) * 1.6;
+  const cap = (H - T - chrome - FOOT) * 1.6;
   return { L, G, T, win: Math.max(0, Math.floor(Math.min(W - L - G, cap))) };
 }
 

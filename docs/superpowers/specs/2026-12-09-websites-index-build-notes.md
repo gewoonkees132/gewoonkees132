@@ -13,16 +13,18 @@ Date: 2026-12-09. Branch `t3/websites-index`, built from `2026-12-09-websites-in
 - `home/index-view.js`: the markup and the behavior: hover, rest and leave, keys, taps, scrolling, the window's layers
   and motion, and the hand-off to the loader (the window's screen is `firstTile`; focus goes to the open row's link).
 - `home/render.js`, `home/app.js`: the hooks (`mountIndex`, `revealIndex`, `indexKey`, `indexActivate`, `hold()`,
-  `onPick`). `home/home.css`: the "Websites index" section and its phone block.
+  `onPick`); render.js hides full screen on the index (`#fs.off`) and app.js then ignores F. `home/home.css`: the
+  "Websites index" section and its phone block.
 - `cv/images/burnout-help_full.webp`, `cv/images/bl-sprinkler_full.webp`: the glide's captures (1600 px wide).
 - `loader/loader.js`: only the contract's comment. `loader/demo.html`: Websites is a simplified index there.
 
 ## Calls made where the design left them open
 
 - Short desktop windows: the header and the window's top sit 28 px under the stage's top when the stage is under
-  640 px tall (48 px otherwise). The window's width is capped so that it, its bar and its result line fit.
+  640 px tall (48 px otherwise). The window's width is capped so that it, its bar and its result line fit, 16 px above
+  the stage's bottom; the bar and result line are measured on the page (design doc, section 12).
 - The list's 120 px room under its last row (it lifts the last row and the pill clear of the bottom fade) is used only
-  when the list can scroll; a list that fits with its tallest row open keeps 24 px. At 1440 x 900 four sites do not fit
+  when the list can scroll (it is the grid's last row, which the window's column spans, so the window never moves); a list that fits with its tallest row open keeps 24 px. At 1440 x 900 four sites do not fit
   while Burnout Help is open, so the stage scrolls a little there.
 - An open row entirely above the view closes at once and the scroll makes up for its height; one partly in view closes
   in its 1 s. The stage has `overflow-anchor: none`, so the browser's own scroll anchoring does not also adjust.

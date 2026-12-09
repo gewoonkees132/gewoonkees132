@@ -17,9 +17,19 @@ test('desktop columns: 500 + 60 + 794 at 1440 x 900; 40% of the stage, a 40 px g
   const g = indexGeom({ W: 1007, H: 482, vw: 1093 });   // 1093 x 614: a 1366 x 768 laptop at 125%
   assert.deepEqual([g.L, g.G, g.T], [403, 40, 28]);
   assert.ok(g.win < 1007 - 403 - 40, 'the window narrows to fit the stage');
-  assert.ok(g.T + 30 + g.win / 1.6 + 24 + 47 <= 482, 'the window and its result line fit');
+  assert.ok(g.T + 30 + g.win / 1.6 + 24 + 51 <= 482, 'the window and its result line fit');
   assert.equal(indexGeom({ W: 1856, H: 948, vw: 1920 }).L, 500);
   assert.equal(indexGeom({ W: 400, H: 100 }).win, 0);   // never negative
+});
+
+test('the window fits the stage with the bar and result line as measured, so the page never scrolls for it', () => {
+  // Full screen on a 1920 x 1080 screen: the stage is 1834 x 948 and the window is capped by the height.
+  for (const chrome of [105, 121]) {   // the result line on one line, or its second line wrapped
+    const g = indexGeom({ W: 1834, H: 948, vw: 1920, chrome });
+    assert.ok(g.T + g.win / 1.6 + chrome + 16 <= 948, `chrome ${chrome}: the window ends 16 px or more above the stage's bottom`);
+    assert.ok(g.T + g.win / 1.6 + chrome + 16 > 947, `chrome ${chrome}: and no smaller than it needs to be`);
+  }
+  assert.equal(indexGeom({ W: 1354, H: 768, vw: 1440, chrome: 105 }).win, 794);   // 1440 x 900: the width caps it
 });
 
 test('the open row settles under the closed rows above it', () => {

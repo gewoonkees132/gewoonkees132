@@ -233,7 +233,7 @@ function onKey(e) {
   else if (k === 'Escape' && rail && rail.kept()) { e.preventDefault(); rail.close(); }   // one Esc closes a kept rail only
   else if (k === 'Escape' || k === 'Backspace') {
     if (state.view && state.view.up) { e.preventDefault(); go(state.view.up); }
-  } else if ((k === 'f' || k === 'F') && !phone()) { e.preventDefault(); if (!e.repeat) toggleFullscreen(); }
+  } else if ((k === 'f' || k === 'F') && !phone() && !$('fs').classList.contains('off')) { e.preventDefault(); if (!e.repeat) toggleFullscreen(); }   // not on the Websites index
   else if ((k === 'm' || k === 'M') && !phone() && rail) { e.preventDefault(); if (!e.repeat) rail.toggle(); }
   else if (k === 'Enter' || k === ' ') { if (!indexActivate(e)) open(e); }
 }

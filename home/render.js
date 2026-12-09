@@ -194,6 +194,7 @@ export function renderView(view, { held = false, animate = true, question = UI.a
   const mail = mailHref();
   const html = { path: pathHTML(view, { still }), toggles: togglesHTML(view, { still, mail, question }), stage: stageHTML(view, { still, held, geom, mail }) };
   document.title = view.title;
+  $('fs').classList.toggle('off', view.layout === 'index');   // the Websites index fits the window as it is: no full screen there
   $('logo').dataset.label = view.id === 'home' ? question : UI.home;   // reopens the loader on Home; home/trail.js refreshK() applies it
   path.classList.toggle('static', still);
   path.innerHTML = html.path;

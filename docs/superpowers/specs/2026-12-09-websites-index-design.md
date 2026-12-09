@@ -57,9 +57,9 @@ Non-goals
 
 - Three columns: the list 500 px, a 60 px gap, the window column 794 px. The list's header and the window's top sit 48 px
   below the stage's top.
-- The chrome stays: the K and the path, CV, full screen, the Explore rail of dots (Projects pills, and Next: "Ask me about a
+- The chrome stays: the K and the path, CV, the Explore rail of dots (Projects pills, and Next: "Ask me about a
   website"), the history trail, and the caption. The caption shows the focused site's title and its "client: work"
-  subtitle, as a tile's does today.
+  subtitle, as a tile's does today. Full screen is not offered on this page (section 12).
 - The list ends with the dashed "Ask me about a website" pill, 26 px under the last row and aligned with the names.
 
 ### 3.2 The rows
@@ -126,7 +126,8 @@ Checked with 12 rows (8 marked placeholders) at 1440 x 900.
 
 - The stage scrolls as one column, with no snapping (the mosaic snaps per screen; this list does not). The wheel scrolls the
   list wherever the pointer is, over the window too.
-- The window column is sticky: it stays where it is while the list moves beside it.
+- The window column is sticky: it stays where it is while the list moves beside it. Scrolling only ever moves the list: the
+  window is never pushed up at the end, and a list that fits does not scroll at all (section 12).
 - The list fades out over 28 px at the top edge and 64 px at the bottom edge, so rows flow out of view instead of being cut
   off. The fade is a mask on the list's side only; the window never fades. A fade shows only on an edge with more rows
   beyond it, so the first and last rows rest unfaded.
@@ -280,3 +281,24 @@ All gitignored, in `.superpowers/websites-preview/`, opened from disk at full si
 5. The loader: the picked site keeps its place and its row opens: "you can keep it like this, this looks clean".
 6. Vasecreator's window picture, a fresh capture or the current cover: "keep the old one is fine for now."
 7. The 11.3 MB GIF: fix it on the homepage's project page only (A): "a".
+
+## 12. After the merge: no full screen, only the list scrolls (2026-12-09)
+
+Kees, after PR #8:
+
+> 1. no fullscreen option should be available, all content is visible in the menu, this is the end state.
+> 2. scrolling on this page is always the menu, the content should fit the page of a set browser, now on fullscreen there
+>    is a bug where you also scroll the page.
+
+- **No full screen on the index.** The button keeps its place but is hidden there (so CV does not move between pages), and
+  F does nothing there. The Websites project pages and every other page keep it. A visitor already in full screen stays in
+  it; the page fits that window as it fits any other.
+- **The bug.** Two causes. The window's sticky column ended at the pill, above the list's room, so at the end of a list
+  that scrolls the window was pushed up with it (by up to 108 px, at 1440 x 789 for one). And the window's height cap took
+  the result line as 47 px where it is 51 px, so a window capped by the height ran 4 px too tall; with the 24 px under a
+  list that fits, the page scrolled 12 px, window and all. That was the full-screen case: at 1920 x 1080 and
+  2560 x 1440 every list that fits scrolled 12 px.
+- **The fix.** The window's column spans the list, the pill and the room under them (the room is now the grid's last,
+  flexible row), and the window is pinned inside it, so it never moves. The cap takes the bar and the result line as
+  measured on the page, again once the window has its width. A list that fits does not scroll; a longer one scrolls beside
+  the window, as before.
