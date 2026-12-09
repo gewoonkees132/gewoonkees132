@@ -67,10 +67,23 @@ test('Tools: the AI projects, then the other tools, eight to one screen; a loade
   const v = buildView(parseRoute('#/tools'), data, { lead:pic });
   assert.deepEqual(v.tiles.map(t => t.hash).slice(0, 3), ['#/tools/ifc-sql', '#/tools/print-board', '#/tools/agentic-mesh-audit']);
 });
-test('About: portrait first, text second, Contact and CV next', () => {
+test('About: its own layout, the portrait crop as tile 0, the essay in nine chapters, Contact and CV next', () => {
   const v = buildView(parseRoute('#/about'), data);
-  assert.deepEqual(v.tiles.map(t => t.kind), ['photo', 'text']);
+  assert.equal(v.layout, 'about'); assert.equal(v.id, 'about'); assert.equal(v.title, 'About me | Kees Leemeijer');
+  assert.deepEqual(v.tiles.map(t => t.kind), ['photo']);
+  assert.deepEqual(v.tiles[0].img, { src: '/images/Portraits/Kees-Leemeijer_head-480w.webp', focus: [0.5, 0.35] });
+  assert.equal(v.tiles[0].alt, 'Portrait of Kees Leemeijer');
+  assert.deepEqual(v.tiles[0].photo.srcset.map(s => s[1]), [240, 320, 480, 768, 1024]);
+  assert.deepEqual(v.essay.chapters.map(c => c.label), ['Civil engineering', 'Architecture', 'Sustainability',
+    '3D concrete printing, software, AI', 'Times of transition', 'Reversible', 'Bird photography', 'Together']);
+  assert.deepEqual(v.essay.chapters.map(c => !!c.big), [false, false, false, false, false, true, false, true]);
+  assert.equal(v.essay.ask.label, 'One ask'); assert.equal(v.essay.ask.question, "What's your question?");
+  assert.equal(v.essay.ask.button, 'Contact me');
+  assert.deepEqual(v.essay.mail, { subject: 'My question', body: ['Hi Kees,', '', 'My question:', ''] });
   assert.deepEqual(v.next, [{ label:'Contact', mail:true }, { label:'Read my CV', href:'/cv/' }]);
+  const lead = { src: '/images/Portraits/Kees-Leemeijer_head-1024w.webp', focus: [0.5, 0.35] };
+  const p = buildView(parseRoute('#/about'), data, { lead });
+  assert.deepEqual(p.tiles[0].img, lead); assert.equal(p.tiles[0].photo.srcset, null);
 });
 test('A project view: text tile with links, then its gallery', () => {
   const v = buildView(parseRoute('#/tools/ifc-sql'), data);
