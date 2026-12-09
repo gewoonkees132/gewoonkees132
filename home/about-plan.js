@@ -1,0 +1,33 @@
+// The About page's numbers (docs/superpowers/specs/2026-12-09-about-page-experience-design.md): which layout a
+// stage gets (5.8), the essay box's width at rest (5.1), the chapter you are reading (5.3), where a dot scrolls to
+// (5.2) and the mail Contact me opens (5.7). Pure: home/about-view.js applies them. Nothing here touches the DOM.
+
+export const STACK_H = 480;      // a stage shorter than this stacks (Photography's phone switch, home/tess.js)
+export const STACK_W = 940;      // a stage narrower than this stacks: about 420 px for the box, 450 for the drawing
+export const BOX_MAX = 640, BOX_SHARE = 0.46, INSET = 28;
+export const FOCUS_LINE = 0.4;   // a chapter is current once its top has passed 40% of the essay's height
+export const DOT_AT = 0.12;      // a dot scrolls its chapter to 12% from the essay's top
+export const LEAD = 450;         // the text comes into focus first; the drawing follows this many ms later
+
+// The stacked layout (the drawing on top, the essay below): phones, short stages, upright stages, and stages too
+// narrow for the box and the drawing side by side. W and H: the stage at rest (the Explore rail closed).
+export const aboutStacked = ({ W, H, narrow = false }) => narrow || H < STACK_H || W < H || W < STACK_W;
+
+// The box's width at rest, in px: it keeps it while the Explore rail narrows the stage, so the essay never re-wraps.
+export const boxWidth = (W) => Math.round(Math.min(BOX_SHARE * W, BOX_MAX));
+
+// tops: each chapter's top minus the essay's visible top, in order. Chapter 1 at the start, the ask at the end.
+export function currentChapter(tops, viewH, atEnd) {
+  if (atEnd) return tops.length;
+  let k = 1;
+  tops.forEach((t, i) => { if (t <= FOCUS_LINE * viewH) k = i + 1; });
+  return k;
+}
+
+export const dotTop = (offsetTop, viewH) => Math.max(0, offsetTop - viewH * DOT_AT);
+
+// The site's mailto link as served (Cloudflare may rewrite it after load), with the subject and the body.
+export function mailtoHref(href, { subject, body }) {
+  const to = String(href || 'mailto:').split('?')[0];
+  return `${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join('\r\n'))}`;
+}
