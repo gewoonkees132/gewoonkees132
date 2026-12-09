@@ -1,6 +1,6 @@
 // Pure: a route plus the data becomes a View (spec sections 5, 6.2 to 6.4, 9).
 
-import { SITE, HOME, BRANCHES, NEXT, LOADER, UI } from './content.js';
+import { SITE, HOME, BRANCHES, NEXT, LOADER, UI, STILL_PAGES } from './content.js';
 import { formatRoute } from './routes.js';
 import { slug, photoSrc, projectSrc, stillOf, baseOf, shortTitle } from './data.js';
 
@@ -150,7 +150,9 @@ function projectView(route, data) {
   const b = branchOf(route.branch);
   if (!b.projects.includes(route.child)) return null;
   const p = data.projects[route.child];
-  const gallery = p.gallery && p.gallery.length ? p.gallery : [{ src: p.image, caption: p.alt }];
+  // Without a gallery the page shows the cover; STILL_PAGES show its still instead of a heavy GIF.
+  const cover = STILL_PAGES.includes(route.child) ? stillOf(p.image) : p.image;
+  const gallery = p.gallery && p.gallery.length ? p.gallery : [{ src: cover, caption: p.alt }];
   const items = gallery.map((g) => ({ src: projectSrc(g.src), title: p.title, sub: g.caption || '' }));
   const links = [];
   if (p.url) links.push({ label: UI.visit, href: p.url });

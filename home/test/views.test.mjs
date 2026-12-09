@@ -128,3 +128,11 @@ test('every view names its trail item: short branch labels, the crumb elsewhere,
   assert.deepEqual(t('#/websites/bl-sprinkler-inspecties'), { label: 'B&L Sprinkler Inspecties', name: 'B&L Sprinkler Inspecties' });
   for (const r of allRoutes(data)) { const v = buildView(r, data); assert.ok(v.trail.label && v.trail.name, v.id); }
 });
+
+test("Vasecreator's project page shows its still, not the 11 MB GIF; Vertico Slicer keeps its GIF (fix A)", () => {
+  const vase = buildView(parseRoute('#/websites/vasecreator-web-platform'), data);
+  const vsrcs = vase.tiles.flatMap((t) => [t.img?.src, ...(t.lightbox?.items || []).map((i) => i.src)]).filter(Boolean);
+  assert.deepEqual([...new Set(vsrcs)], ['/cv/images/vasecreator-web-platform_ui-render.jpg']);
+  const slicer = buildView(parseRoute('#/tools/vertico-slicer'), data);
+  assert.equal(slicer.tiles[1].img.src, '/cv/images/vertico-slicer_toolpath-simulation.gif');
+});

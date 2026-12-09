@@ -107,6 +107,10 @@ export const STILLS = [
   'images/vasecreator-web-platform_ui-render.gif',
 ];
 
+// Project pages that show their cover's still, not its GIF (Websites index design, section 7).
+// Vertico Slicer keeps its toolpath GIF.
+export const STILL_PAGES = ['vasecreator-web-platform'];
+
 export const UI = {
   explore: 'Explore',
   themes: 'Themes',
