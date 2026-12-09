@@ -13,6 +13,7 @@ import { UI } from './content.js';
 import { mountTrail, arrival, startHow } from './trail.js';
 import { startMist } from './mist.js';
 import { mountRail } from './rail.js';
+import { setIndexHooks, indexKey, indexActivate, indexFocus, indexFocusTarget } from './index-view.js';
 
 const $ = (id) => document.getElementById(id);
 const HOME = parseRoute('#/');
@@ -67,11 +68,13 @@ export function show(route, { animate = true, held = false } = {}) {
 
 // The view of the current hash. An unknown hash (no view, or parts parseRoute ignored) shows Home;
 // a known one in another spelling is canonicalized. Neither adds a history entry. The AI branch
-// merged into Tools: its old links land there.
-function resolveHash() {
+// merged into Tools: its old links land there. `from`: the route the visitor comes from; Back (or Esc)
+// from a project page to the Websites index opens that site's row.
+function resolveHash(from = null) {
   const hash = location.hash.replace(/^#\/ai(?=\/|$)/i, '#/tools');
   const route = parseRoute(hash);
-  const view = same(formatRoute(route), hash) ? buildView(route, data) : null;
+  let view = same(formatRoute(route), hash) ? buildView(route, data) : null;
+  if (view && view.layout === 'index' && from && from.branch === route.branch && from.child) view = buildView(route, data, { open: from.child }) || view;
   const out = view ? { route, view } : { route: HOME, view: buildView(HOME, data) };
   const want = formatRoute(out.route);
   if (want !== (location.hash || '#/')) history.replaceState(history.state, '', want);   // keeps the trail's tag
@@ -100,12 +103,13 @@ function zoomCopy(tile, img) {
   return copy;
 }
 
-// After a navigation: the new view, the first picture tile focused, the view announced (spec 10).
+// After a navigation: the new view, the first picture tile focused (the index: its open row), the view
+// announced (spec 10).
 function land(view) {
   $('stage').classList.remove('leaving');
   renderView(view, { question: trail.question() });
   trail.refreshK();
-  focusFirst();
+  if (view.layout === 'index') indexFocus(); else focusFirst();
   $('live').textContent = view.announce;
 }
 
@@ -137,7 +141,7 @@ async function navigate(view, route, from) {
 // A route change (the back button too) first closes an open lightbox; focus then follows the navigation.
 function onHash() {
   closeLightbox();
-  const { route, view } = resolveHash();
+  const { route, view } = resolveHash(state.route);
   const from = zoomFrom && same(zoomFrom.hash, location.hash) ? zoomFrom.el : null;
   zoomFrom = null;
   navigate(view, route, from);
@@ -225,13 +229,13 @@ function onKey(e) {
   if (keysOff(e)) return;
   const k = e.key;
   if ((k === 'Enter' || k === ' ') && e.repeat) e.preventDefault();   // held: opens once
-  else if (k.startsWith('Arrow')) { e.preventDefault(); moveFocus(k); }
+  else if (k.startsWith('Arrow')) { e.preventDefault(); if (!indexKey(k)) moveFocus(k); }   // the index: row by row
   else if (k === 'Escape' && rail && rail.kept()) { e.preventDefault(); rail.close(); }   // one Esc closes a kept rail only
   else if (k === 'Escape' || k === 'Backspace') {
     if (state.view && state.view.up) { e.preventDefault(); go(state.view.up); }
   } else if ((k === 'f' || k === 'F') && !phone()) { e.preventDefault(); if (!e.repeat) toggleFullscreen(); }
   else if ((k === 'm' || k === 'M') && !phone() && rail) { e.preventDefault(); if (!e.repeat) rail.toggle(); }
-  else if (k === 'Enter' || k === ' ') open(e);
+  else if (k === 'Enter' || k === ' ') { if (!indexActivate(e)) open(e); }
 }
 
 document.getElementById('fs').addEventListener('click', toggleFullscreen);
@@ -243,11 +247,14 @@ const session = () => { try { return sessionStorage; } catch { return null; } };
 
 // The view the loader moves into, rendered in place: held (chrome and other tiles back until the
 // loader reveals them), any navigation in flight ended (place), the tiles at `leads` held still
-// like the lead tile, and the first tile focused. Returns the tiles at `leads`.
+// like the lead tile, and the first tile focused. Returns the tiles at `leads`. The Websites index
+// returns its window's screen: the picked site keeps its place in the list, its row open
+// (docs/superpowers/specs/2026-12-09-websites-index-design.md, section 5).
 function hold(route, opts, leads = [0]) {
   const view = buildView(route, data, opts);
   if (!view) return null;
   const { tiles } = place(view, route, { held: true });
+  if (view.layout === 'index') return tiles;
   const lead = leads.map((i) => tiles[i] || null);
   for (const t of lead) if (t) t.classList.add('lead', 'static');
   setFocus(tiles[0], { quiet: true });
@@ -265,7 +272,8 @@ function onPick(id, picture) {
   if (same(location.hash, hash)) history.replaceState(history.state, '', hash);   // the branch you are on: no second item
   else history.pushState(null, '', hash);
   landHere();
-  return { firstTile: lead[0], ...handOff() };
+  const focus = indexFocusTarget();   // the index: the open row's link, not its window
+  return { firstTile: lead[0], ...handOff(), ...(focus ? { focus } : {}) };
 }
 
 // A skip: Home, with the pictures the blocks showed as the covers of Photography, Tools and
@@ -310,6 +318,7 @@ function reopen() {
 
 async function start() {
   try { window.klMist = startMist({ canvas: $('mist') }); } catch (err) { console.warn('The mist did not start; the still gradient stays.', err); }
+  setIndexHooks({ go });   // a row's click goes to its project page
   const root = document.documentElement;
   // A first visit to the bare homepage, read before resolveHash can turn an unknown hash into '#/'
   // (the head script of index.html decided on the same hash).

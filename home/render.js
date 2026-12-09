@@ -4,6 +4,7 @@
 import { UI } from './content.js';
 import { screens } from './layout.js';
 import { planTess, planPhone, cropPosition, tileSize, usePhone, gridWidth } from './tess.js';
+import { indexHTML, mountIndex, unmountIndex, revealIndex, setIndexHooks } from './index-view.js';
 
 const $ = (id) => document.getElementById(id);
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -134,9 +135,11 @@ export function restage(view) {
 }
 
 // The mosaic: one <section class="page"> per screen of eight. Tile 0 is the lead; while held it
-// stays still, so the loader's copy lands on it without a second entrance. Photography: the tessellation.
-export function stageHTML(view, { still = false, held = false, geom = null } = {}) {
+// stays still, so the loader's copy lands on it without a second entrance. Photography: the tessellation;
+// Websites: the index and its window (home/index-view.js).
+export function stageHTML(view, { still = false, held = false, geom = null, mail = '' } = {}) {
   if (view.layout === 'tess') return tessHTML(view, { still, held, geom: geom || DESK });
+  if (view.layout === 'index') return indexHTML(view, { still, held, mail });
   let n = 0;
   return screens(view.tiles, view.pattern).map((cells, p) => `<section class="page${held ? ' held' : ''}">`
     + cells.map(({ tile, cls }, i) => tileHTML(tile, cls, { lead: n++ === 0, lazy: p > 0, still, held, i })).join('')
@@ -182,12 +185,14 @@ export function setCaption(tile) {
   span.textContent = tile.sub || '';
   cap.append(b, span);
 }
+setIndexHooks({ caption: setCaption, mail: mailHref });   // the index's caption: the open site's title and subtitle
 
 export function renderView(view, { held = false, animate = true, question = UI.ask.next } = {}) {
   const still = !animate, stage = $('stage'), path = $('path'), toggles = $('toggles');
   // All the markup first: a view that cannot be rendered throws before the page changes.
   const geom = view.layout === 'tess' ? stageGeom() : null;
-  const html = { path: pathHTML(view, { still }), toggles: togglesHTML(view, { still, mail: mailHref(), question }), stage: stageHTML(view, { still, held, geom }) };
+  const mail = mailHref();
+  const html = { path: pathHTML(view, { still }), toggles: togglesHTML(view, { still, mail, question }), stage: stageHTML(view, { still, held, geom, mail }) };
   document.title = view.title;
   $('logo').dataset.label = view.id === 'home' ? question : UI.home;   // reopens the loader on Home; home/trail.js refreshK() applies it
   path.classList.toggle('static', still);
@@ -196,19 +201,22 @@ export function renderView(view, { held = false, animate = true, question = UI.a
   toggles.setAttribute('aria-label', view.toggles.label);
   toggles.innerHTML = html.toggles;
   for (const a of toggles.querySelectorAll('[data-mail]')) a.addEventListener('click', () => { a.href = mailHref(); });
+  unmountIndex();
   stage.innerHTML = html.stage;
   stage.classList.toggle('flow', !!(geom && geom.phone));   // the phone layout does not snap
   if (geom) stage.dataset.plan = planKey(geom); else delete stage.dataset.plan;
   stage.scrollTop = 0;
   const pages = [...stage.querySelectorAll('.page')];
-  const tiles = attach(view, stage);
   stage.classList.remove('has-focus');   // the new tiles start without a visual focus
   setCaption(null);
+  // The index's tile for the loader is its window's screen; the open row sets the caption.
+  const tiles = view.layout === 'index' ? mountIndex(view, stage).tiles : attach(view, stage);
   document.body.classList.toggle('held', held);
   return { pages, tiles };
 }
 
-// End the held state (loader/demo.html): the chrome, then the other tiles 45 ms apart.
+// End the held state (loader/demo.html): the chrome, then the other tiles 45 ms apart (in the Websites
+// index: its rows, and the window's frame, bar and result line).
 export const reveal = {
   chrome() { document.body.classList.remove('held'); },
   tiles() {
@@ -216,5 +224,6 @@ export const reveal = {
       [...page.children].filter((t) => !t.classList.contains('lead')).forEach((t, i) => { t.style.animationDelay = `${i * 45}ms`; });
       page.classList.remove('held');
     }
+    revealIndex();
   },
 };
