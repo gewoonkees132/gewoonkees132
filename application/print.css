@@ -27,6 +27,12 @@
   }
 }
 
+/* A longer letter (body class "letter-fit") gets narrower margins; see below. */
+@page letter-fit {
+  size: A4 portrait;
+  margin: 13mm 16mm 13mm 16mm;
+}
+
 @media print {
   :root {
     --color-text-primary: #2f363d;
@@ -246,6 +252,45 @@
   .page-letter .letter-closing {
     margin-top: 6mm !important;
     margin-bottom: 1.5mm !important;
+  }
+
+  /* A longer letter: with the class "letter-fit" on its body, the text is set
+     a little smaller and tighter to stay on one page. These rules follow the
+     ones above on purpose: at equal weight, the later rule wins. */
+  .letter-fit .main-content {
+    page: letter-fit;
+  }
+
+  .letter-fit .page-header {
+    margin-bottom: 4mm !important;
+  }
+
+  .letter-fit .letter {
+    margin-top: 4mm;
+    font-size: 9.4pt;
+    line-height: 1.4;
+  }
+
+  .letter-fit .letter p {
+    margin: 0 0 2mm 0;
+  }
+
+  .letter-fit .letter-date {
+    margin-bottom: 3.5mm !important;
+  }
+
+  .letter-fit .letter-address {
+    margin: 0 0 4.5mm 0;
+    line-height: 1.25;
+  }
+
+  .letter-fit .letter-subject {
+    margin-bottom: 3.5mm !important;
+  }
+
+  .letter-fit .letter-closing {
+    margin-top: 3.5mm !important;
+    margin-bottom: 1mm !important;
   }
 
   /* ------------------------------------------------------------------------

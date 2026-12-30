@@ -57,6 +57,17 @@
     max-width: none;
   }
 
+  /* No automatic hyphenation (/cv/print.css asks for it). Edge hyphenates
+     only when its dictionary is in the profile, and the build prints with a
+     fresh one: the November PDF of the H&dM CV was hyphenated, a rebuild in
+     December was not, with other line breaks. A word split at a line end
+     ("dash- board") is also extracted from the PDF as two, which a text
+     search misses. */
+  .page-resume.page-application,
+  .page-resume.page-application p {
+    hyphens: manual;
+  }
+
   /* Header: left-aligned, as on the cover letter and the portfolio. */
   .page-resume.page-application .header-content-wrapper {
     justify-items: start;
@@ -98,6 +109,16 @@
   .page-resume.page-application .cv-aside {
     display: block;
     width: calc(30% - var(--column-gap) * 0.3);
+  }
+
+  /* The order of the text in the PDF. A float is drawn before the text
+     around it, so the PDF's text began with the experience, ahead of the
+     name and the summary, and a program that reads the text took the CV out
+     of order. Positioned, the two columns are drawn after the header and the
+     summary, main column first. Nothing on the page moves. */
+  .page-resume.page-application .cv-main,
+  .page-resume.page-application .cv-aside {
+    position: relative;
   }
 
   /* /cv/print.css sets these margins by section id, hence !important. */
