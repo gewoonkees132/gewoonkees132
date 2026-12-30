@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/application/print.css" media="print">
     <link rel="icon" href="/cv/favicon.svg" type="image/svg+xml">
 </head>
-<body class="page-application page-hub">
+<body class="page-application link-bars page-hub">
 
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -46,7 +46,7 @@
             </div>
             <nav class="main-nav" aria-label="Application sections">
                 <a href="#application" class="active" aria-current="page">Application</a>
-                <a href="#fit">Fit</a>
+                <a href="#fit">Tasks and work</a>
                 <a href="#live">Live work</a>
                 <a href="#documents">Documents</a>
                 <hr class="nav-divider" aria-hidden="true">
@@ -78,14 +78,14 @@
             <section id="application" aria-labelledby="application-heading">
                 <h2 id="application-heading">Application</h2>
                 <p class="application-ref">Data Engineer Lab Digitalisation (50-80%), Institute for Pharma Technology and Biotechnology. FHNW School of Life Sciences, Muttenz</p>
-                <p class="application-pitch">I am an engineer trained in building technology who builds the pipelines, data models and dashboards that carry machine and production data to the people who use them. I have worked for six years at Vertico, a robotic 3D concrete printing company, and in my own time I built ifc-sql, an open-source data pipeline for building models.</p>
-                <div class="modal-stats" role="list" aria-label="Four numbers from the work">
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">300,000+</span><span class="modal-stat-label">Printer log rows in Print Board</span></div>
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">58,274</span><span class="modal-stat-label">Data-quality findings in four building models</span></div>
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">1,650</span><span class="modal-stat-label">Tests at 100% branch coverage in ifc-sql</span></div>
-                    <div class="modal-stat" role="listitem"><span class="modal-stat-value">65</span><span class="modal-stat-label">Registered users on the licensing API I built</span></div>
-                </div>
-                <p class="application-pitch">Below, each of the posting's six tasks stands next to the work that answers it, with the demo or the code one click away.</p>
+                <p class="application-pitch">I am an engineer, trained in building technology, who builds the pipelines, data models and dashboards that carry machine and production data to the people who use them. I have worked for six years at Vertico, a robotic 3D concrete printing company, and in my own time I built ifc-sql, an open-source data pipeline for 3D building models.</p>
+                <ul class="work-kinds" role="list">
+                    <li><strong>Machine data and dashboards</strong>: <a href="/application/fhnw-data-engineer/portfolio.html#print-board">Print Board</a> and the <a href="/application/fhnw-data-engineer/portfolio.html#vertico-slicer">slicer software</a>, at Vertico</li>
+                    <li><strong>Data pipelines and data quality</strong>: <a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql">ifc-sql</a>, my own work</li>
+                    <li><strong>Access control, documentation and training</strong>: the <a href="/application/fhnw-data-engineer/portfolio.html#vertico-hub-platform">licensing system</a>, <a href="/application/fhnw-data-engineer/portfolio.html#evapmargin">EvapMargin</a> and the <a href="/application/fhnw-data-engineer/portfolio.html#vertico-training">training program</a>, at Vertico</li>
+                    <li><strong>Research with industrial partners</strong>: <a href="/application/fhnw-data-engineer/portfolio.html#overhang-printing">printing mortars</a>, manhole finishing and publicly funded projects, at Vertico</li>
+                </ul>
+                <p class="application-pitch">Below, each task in the posting is paired with the work that shows it, and links lead to project sheets, live demos and code.</p>
                 <ul class="doc-actions">
                     <li><a class="doc-button is-primary" href="/application/fhnw-data-engineer/letter.html">Cover letter</a></li>
                     <li><a class="doc-button" href="/application/fhnw-data-engineer/cv.html">CV</a></li>
@@ -94,90 +94,78 @@
             </section>
 
             <section id="fit" aria-labelledby="fit-heading">
-                <h2 id="fit-heading">The position, and what I built</h2>
+                <h2 id="fit-heading">Tasks and work</h2>
                 <table class="fit-map">
-                    <caption>The posting's six tasks and one profile line, shortened. Each line is one result, tagged Vertico for work done in employment or Own work for my own.</caption>
+                    <caption>The posting's six tasks and one profile requirement, shortened.</caption>
                     <thead>
                         <tr>
                             <th scope="col">The position asks</th>
-                            <th scope="col">What I built</th>
+                            <th scope="col">My work</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 1</span>Design and build a scalable data platform for laboratory and research data</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>Print Board</strong><span class="tech-tag">Vertico</span> Designed the live data chain behind it. Logs from 2024 onwards go through the same tested code as the live data, so old and new prints compare on one dashboard.
-                                        <span class="fit-links"><a href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Live, on example data</a><a href="/application/fhnw-data-engineer/portfolio.html#print-board">Project</a></span></li>
-                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Loads building-model exports into one normalized PostgreSQL database, in Python with Docker.
-                                        <span class="fit-links"><a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Live viewer</a><a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a><a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql">Project</a></span></li>
+                                <p class="fit-work">At Vertico I designed the chain that carries live printer data into Print Board, the dashboard the team reviews its prints on. Logs from 2024 onward run through the same tested code as the live data, so old and new prints can be compared. ifc-sql, my own open-source project, is a Python pipeline that loads building models into one PostgreSQL database in Docker.</p>
+                                <ul class="fit-links fit-links-row" role="list">
+                                    <li><span class="fit-link-name">Print Board</span> <a href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener" aria-label="Live demo, Print Board">Live demo</a> <a href="/application/fhnw-data-engineer/portfolio.html#print-board" aria-label="Project sheet, Print Board">Project sheet</a></li>
+                                    <li><span class="fit-link-name">ifc-sql</span> <a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener" aria-label="Live demo, ifc-sql">Live demo</a> <a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener" aria-label="Code, ifc-sql">Code</a> <a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql" aria-label="Project sheet, ifc-sql">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 2</span>Connect lab instruments, existing databases and LIMS/ELN through interfaces and standards such as OPC UA</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>OPC UA and MQTT</strong><span class="tech-tag">Vertico</span> The concrete pump and robotic arm send their values over OPC UA to a Beckhoff industrial PC, which publishes them to an MQTT broker. Built the early prototypes with an industrial PC, Arduinos and Raspberry Pis; a colleague built the current version.</li>
-                                    <li><strong>Receiving side</strong><span class="tech-tag">Vertico</span> My part now: a service that copies every row into a cloud database each minute, and the real-time processing and visualization.</li>
-                                    <li><strong>Toolpath format</strong><span class="tech-tag">Vertico</span> One robot-agnostic format, with a compiler per robot model that writes RAPID, KRL or G-code.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#vertico-slicer">Project</a></span></li>
+                                <p class="fit-work">Vertico's concrete pump and robotic arm send their values over OPC UA to a Beckhoff industrial PC and on to an MQTT message broker. I built the early prototypes; a colleague built the current version. My part is now mostly on the receiving side: a service that copies every row into a cloud database each minute, and the real-time processing and visualization. For Vertico's slicer, which plans the robot paths, I defined the data standard: one toolpath format across robot models, with a compiler for each.</p>
+                                <ul class="fit-links fit-links-row" role="list">
+                                    <li><span class="fit-link-name">Slicer</span> <a href="/application/fhnw-data-engineer/portfolio.html#vertico-slicer" aria-label="Project sheet, Slicer">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 3</span>Develop and operate automated data pipelines (ETL/ELT), with data quality, metadata management and versioning</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Four exports that declared meters, feet and millimeters became 14 tables and 8 views in one unit system.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql">Project</a></span></li>
-                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> 45 data-quality rules recorded 58,274 findings, from placeholders to missing fire ratings and rooms counted twice. 1,650 tests reach 100% branch coverage.</li>
+                                <p class="fit-work">ifc-sql, my own project, receives building models in meters, feet or millimeters, and in format versions that are not always backward compatible. It checks each file against data-quality rules, which flag defects such as placeholders, missing fire ratings and rooms counted twice, then loads it into one database in one unit system. Tests cover every branch of the code.</p>
+                                <ul class="fit-links fit-links-row" role="list">
+                                    <li><span class="fit-link-name">ifc-sql</span> <a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql" aria-label="Project sheet, ifc-sql">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 4</span>Make data available for analytics, dashboards and machine learning, following the FAIR principles</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>Print Board</strong><span class="tech-tag">Vertico</span> Turns a 60,000-line CSV file into one dashboard: engineers set the limits and the tool flags the outliers. A review that took hours in Excel now takes minutes.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#print-board">Project</a></span></li>
-                                    <li><strong>ifc-sql</strong><span class="tech-tag">Own work</span> Through a read-only MCP server, Claude found all 14 doors in a model, lit them in 3D and exported a door schedule to Excel.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql">Project</a></span></li>
+                                <p class="fit-work">At Vertico, Print Board turns a printer log too long to read into one dashboard: engineers set the limits, and the tool flags the outliers. A print review that took hours in Excel now takes minutes. In ifc-sql, my own work, an AI model with read-only access found every door in a building model when asked in plain language, and exported a door schedule to Excel.</p>
+                                <ul class="fit-links fit-links-row" role="list">
+                                    <li><span class="fit-link-name">Print Board</span> <a href="/application/fhnw-data-engineer/portfolio.html#print-board" aria-label="Project sheet, Print Board">Project sheet</a></li>
+                                    <li><span class="fit-link-name">ifc-sql</span> <a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql" aria-label="Project sheet, ifc-sql">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 5</span>Ensure data security, access control and data integrity; document and train users</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>Licensing system</strong><span class="tech-tag">Vertico</span> A REST API on Google Cloud Run with a Firestore (NoSQL) database, in production since September 2025 with 65 registered users. The server decides what each account may read or change.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#vertico-hub-platform">Project</a></span></li>
-                                    <li><strong>Print Board</strong><span class="tech-tag">Vertico</span> Checked by 285 tests; an agent that built none of it recalculated the numbers from the raw logs with its own script.</li>
-                                    <li><strong>EvapMargin</strong><span class="tech-tag">Vertico</span> Two engineering models as live nomographs, each explained in a six-chapter guide: every symbol, each model step and the limits of accuracy.
-                                        <span class="fit-links"><a href="https://evapmargin.pages.dev/" target="_blank" rel="noopener">Live tool</a><a href="/application/fhnw-data-engineer/portfolio.html#evapmargin">Project</a></span></li>
-                                    <li><strong>Training</strong><span class="tech-tag">Vertico</span> Trained 20+ companies and universities in parametric design, slicing and robotic fabrication.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#vertico-training">Project</a></span></li>
+                                <p class="fit-work">I built Vertico's licensing system on my own: a REST API on Google Cloud Run with a Firestore database, now in production. The server decides what each account may read or change. AI agents built Print Board under my direction, and an agent that had built none of it recalculated its numbers from the raw logs with its own script. For Vertico's EvapMargin, two engineering models drawn as live charts, I wrote a guide to each: every symbol, each step and the limits of accuracy. Companies and universities have taken the training program I developed for Vertico.</p>
+                                <ul class="fit-links fit-links-row" role="list">
+                                    <li><span class="fit-link-name">Licensing system</span> <a href="/application/fhnw-data-engineer/portfolio.html#vertico-hub-platform" aria-label="Project sheet, Licensing system">Project sheet</a></li>
+                                    <li><span class="fit-link-name">EvapMargin</span> <a href="https://evapmargin.pages.dev/" target="_blank" rel="noopener" aria-label="Live tool, EvapMargin">Live tool</a> <a href="/application/fhnw-data-engineer/portfolio.html#evapmargin" aria-label="Project sheet, EvapMargin">Project sheet</a></li>
+                                    <li><span class="fit-link-name">Training program</span> <a href="/application/fhnw-data-engineer/portfolio.html#vertico-training" aria-label="Project sheet, Training program">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 6</span>Work on applied research projects with several industrial partners</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>Printing mortars</strong><span class="tech-tag">Vertico</span> With Sika, Heidelberg and Cugla, led Vertico's part in developing three printing mortars, and verified lab results against production data during the scale-up.
-                                        <span class="fit-links"><a href="/application/fhnw-data-engineer/portfolio.html#overhang-printing">Project</a></span></li>
-                                    <li><strong>Funded research</strong><span class="tech-tag">Vertico</span> Led Vertico's side of publicly funded projects, including EU Horizon, from printing to hardware development.</li>
-                                    <li><strong>Manhole finishing</strong><span class="tech-tag">Vertico</span> With Summum Engineering, took robotic manhole finishing from TRL 3 to 6 as execution lead.</li>
+                                <p class="fit-work">I led Vertico's part in developing printing mortars with Sika, Heidelberg and Cugla, and with Sika I verified lab results against production data during the scale-up. I also led Vertico's side of publicly funded projects, including EU Horizon. With Summum Engineering, as execution lead, I took robotic manhole finishing from technology readiness level 3 to 6.</p>
+                                <ul class="fit-links fit-links-row" role="list">
+                                    <li><span class="fit-link-name">Work with Sika</span> <a href="/application/fhnw-data-engineer/portfolio.html#overhang-printing" aria-label="Project sheet, Work with Sika">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr class="fit-gap">
                             <th scope="row"><span class="fit-task-number">Profile</span>Experience with laboratory data, LIMS/ELN or regulated (GxP) environments; good German</th>
                             <td>
-                                <ul class="fit-evidence">
-                                    <li><strong>Gap</strong> A biotech lab, LIMS and ELN, regulated work, machine learning and the FAIR principles are new to me. My English is at C1 and my German at A2.</li>
-                                </ul>
+                                <p class="fit-work">A biotech lab, LIMS and ELN, regulated work, machine learning and the FAIR principles would be new to me. My English is at C1 and my German at A2.</p>
                             </td>
                         </tr>
                     </tbody>
@@ -190,15 +178,15 @@
                     <li>
                         <article class="project-card">
                             <div class="project-image-container">
-                                <img class="project-image" src="/cv/images/print-board_cover.webp" alt="The Print board screen on example data: a strip of seven prints from 15 October 2026 over nine tiles. Pump pressure passes, extrusion temperature and evaporation rate are at risk, and ambient humidity is over its limit." width="1320" height="826" loading="lazy" decoding="async">
+                                <img class="project-image" src="/cv/images/print-board_cover.webp" alt="The Print Board screen on example data: a strip of seven prints from 15 October 2026 over nine tiles. Pump pressure passes, extrusion temperature and evaporation rate are at risk, and ambient humidity is over its limit." width="1320" height="826" loading="lazy" decoding="async">
                                 <span class="project-year">2026</span>
                             </div>
                             <div class="project-content">
                                 <h3 class="project-title">Print Board: AI-built Print Review</h3>
-                                <p class="project-meta">Vertico: Deterministic Data Analysis</p>
-                                <p class="project-description">The review tool on public example data: 10 days of printer logs.</p>
+                                <p class="project-meta">Vertico: Machine Data Dashboard</p>
+                                <p class="project-description">Opens the dashboard on public example data from the printer. It is the review tool of tasks 1 and 4, judging each print against its limits.</p>
                                 <div class="project-tech"><span class="tech-tag">Claude Code</span><span class="tech-tag">JavaScript</span><span class="tech-tag">Statistics</span><span class="tech-tag">Data Visualization</span><span class="tech-tag">Cloudflare Workers</span></div>
-                                <p class="project-links"><a class="modal-live-link" href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Open board</a></p>
+                                <p class="project-links"><a class="modal-live-link live-card-link" href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener">Open board</a></p>
                             </div>
                         </article>
                     </li>
@@ -210,10 +198,10 @@
                             </div>
                             <div class="project-content">
                                 <h3 class="project-title">ifc-sql: Ask Your Building Models</h3>
-                                <p class="project-meta">Open Source: Data Pipeline &amp; MCP Server</p>
-                                <p class="project-description">The 3D viewer and its nine demo questions, on a public building model.</p>
+                                <p class="project-meta">Own Work: Open-Source Data Pipeline</p>
+                                <p class="project-description">Opens the 3D viewer on a public building model. Its demo questions, from missing fire ratings to everything stored about one wall, show the data that the pipeline of tasks 1, 3 and 4 produces.</p>
                                 <div class="project-tech"><span class="tech-tag">PostgreSQL</span><span class="tech-tag">Python</span><span class="tech-tag">MCP</span><span class="tech-tag">IfcOpenShell</span><span class="tech-tag">Three.js</span></div>
-                                <p class="project-links"><a class="modal-live-link" href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Open viewer</a><a class="modal-live-link" href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a></p>
+                                <p class="project-links"><a class="modal-live-link live-card-link" href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener">Open viewer</a><a class="modal-live-link" href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener">Code</a></p>
                             </div>
                         </article>
                     </li>
@@ -225,10 +213,10 @@
                             </div>
                             <div class="project-content">
                                 <h3 class="project-title">EvapMargin</h3>
-                                <p class="project-meta">Vertico: Interactive Engineering Tools</p>
-                                <p class="project-description">Two engineering models as live nomographs, with a six-chapter guide to each.</p>
+                                <p class="project-meta">Vertico: Engineering Tools and Guides</p>
+                                <p class="project-description">Opens two live charts that show how fast water evaporates from freshly printed concrete and when a layer is at risk, each with the guide from task 5.</p>
                                 <div class="project-tech"><span class="tech-tag">Information Design</span><span class="tech-tag">Nomography</span><span class="tech-tag">JavaScript</span><span class="tech-tag">SVG</span><span class="tech-tag">ACI 305R</span></div>
-                                <p class="project-links"><a class="modal-live-link" href="https://evapmargin.pages.dev/" target="_blank" rel="noopener">Open tool</a></p>
+                                <p class="project-links"><a class="modal-live-link live-card-link" href="https://evapmargin.pages.dev/" target="_blank" rel="noopener">Open tool</a></p>
                             </div>
                         </article>
                     </li>
@@ -240,17 +228,17 @@
                 <ul class="link-list">
                     <li>
                         <h3>Cover letter</h3>
-                        <p>One page.</p>
+                        <p>Why I am applying and how my work answers the posting's tasks one by one, followed by what would be new to me and the practical details: citizenship, notice period, workload and languages.</p>
                         <p class="link-row"><a href="/application/fhnw-data-engineer/letter.html">Read</a><a href="/application/fhnw-data-engineer/pdf/Kees-Leemeijer_FHNW_Cover-Letter.pdf">PDF</a></p>
                     </li>
                     <li>
                         <h3>CV</h3>
-                        <p>Two pages.</p>
+                        <p>My roles with dates since 2015, starting with my current position as Principal Digital Fabrication Engineer at Vertico, then my degrees from TU Delft, technical skills, awards and languages.</p>
                         <p class="link-row"><a href="/application/fhnw-data-engineer/cv.html">Read</a><a href="/application/fhnw-data-engineer/pdf/Kees-Leemeijer_FHNW_CV.pdf">PDF</a></p>
                     </li>
                     <li>
                         <h3>Portfolio</h3>
-                        <p>Seven projects chosen for this position. The full portfolio holds 36.</p>
+                        <p>The seven projects from the table above, in the order of the posting's tasks, one sheet each: what the project is, what I did, the results, pictures, and the task it shows. The link "All projects" opens my full portfolio.</p>
                         <p class="link-row"><a href="/application/fhnw-data-engineer/portfolio.html">Read</a><a href="/application/fhnw-data-engineer/pdf/Kees-Leemeijer_FHNW_Portfolio.pdf">PDF</a><a href="/cv/portfolio.html">All projects</a></p>
                     </li>
                 </ul>

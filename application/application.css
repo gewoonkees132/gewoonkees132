@@ -714,3 +714,360 @@
 .page-application .modal-stats + .application-pitch {
   margin-block-start: var(--space-xl);
 }
+
+/* --------------------------------------------------------------------------
+   6. Hub in running text (first used by the FHNW set)
+   --------------------------------------------------------------------------
+   A short taxonomy of the work under the pitch, and a fit map with one
+   paragraph and one row of links per task. A set that uses .modal-stats and
+   .fit-evidence instead is not touched by anything here.
+   -------------------------------------------------------------------------- */
+
+/* The taxonomy: one line per kind of work, the kind in bold. */
+.work-kinds {
+  list-style: none;
+  max-width: none;
+  margin-block: var(--space-lg);
+  padding: 0;
+}
+
+.work-kinds li {
+  margin-block-end: var(--space-sm);
+  padding: 0;
+}
+
+.work-kinds a {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-contrast);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.fit-map .fit-work {
+  max-width: 68ch;
+  margin: 0;
+}
+
+/* The links of one task: grouped by project, each link a chip. */
+.fit-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  list-style: none;
+  max-width: none;
+  margin-block: var(--space-md) 0;
+  padding: 0;
+}
+
+.fit-links-row li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  margin: 0;
+  padding: 0;
+}
+
+.fit-link-name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.main-content .fit-links-row a:not(.brand-logo):not(.filter-pill) {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--color-accent-medium);
+  border-radius: var(--border-radius-md);
+  background: var(--color-accent-light);
+  color: var(--color-accent-contrast);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.main-content .fit-links-row a:not(.brand-logo):not(.filter-pill):hover {
+  background: var(--color-accent-medium);
+}
+
+/* A live-work card opens its demo from the picture too, not only the button. */
+.live-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  aspect-ratio: 16/10; /* as .project-image-container */
+  z-index: 2;
+}
+
+/* Fingers need taller targets than a mouse. */
+@media (pointer: coarse) {
+  .main-content .fit-links-row a:not(.brand-logo):not(.filter-pill) {
+    padding-block: var(--space-sm);
+  }
+
+  .work-kinds li {
+    line-height: 1.9;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Link bars (body class "link-bars")
+   --------------------------------------------------------------------------
+   The homepage's language for a set's buttons: small spaced capitals, white
+   surfaces, hairlines and the teal line. The links that belong together share
+   one bar, a cell each: the three documents, the links of one project, the
+   foot of a card. Under the mouse a cell takes a light tint and its teal line
+   runs out. Corners are 4 px; the portrait stays a circle. On screen only:
+   the PDFs keep their look.
+   -------------------------------------------------------------------------- */
+
+@media screen {
+  .link-bars {
+    --border-radius-sm: 4px;
+    --border-radius-md: 4px;
+    --border-radius-lg: 4px;
+    --border-radius-xl: 4px;
+    --border-radius-full: 4px;
+    --bar-line: var(--border-width) solid #cfd5db;
+    --bar-ease: cubic-bezier(0.65, 0, 0.35, 1); /* the homepage's --soft */
+  }
+
+  .link-bars .header-portrait-container,
+  .link-bars .header-portrait-container::before,
+  .link-bars .header-portrait-container::after,
+  .link-bars .portrait-image {
+    border-radius: 50%;
+  }
+
+  /* A cell. Its height, side padding and left line come from the bar it is in. */
+  .link-bars .main-content a:is(.doc-button, .modal-live-link, .fit-links-row a, .link-row a, .sheet-links a):not(.brand-logo):not(.filter-pill):not(.project-card-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--cell-height, 34px);
+    margin: 0;
+    padding: var(--space-sm) var(--cell-side, 14px);
+    border: 0;
+    border-inline-start: var(--cell-line, var(--bar-line));
+    border-block-start: var(--cell-top, 0);
+    border-radius: 0;
+    background: linear-gradient(var(--color-accent), var(--color-accent)) center bottom / 0% 2px no-repeat #ffffff;
+    color: var(--color-accent-contrast);
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-size 0.7s var(--bar-ease), background-color 0.5s var(--bar-ease);
+  }
+
+  .link-bars .main-content a.doc-button.is-primary:not(.brand-logo):not(.filter-pill):not(.project-card-button) {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  /* The ring sits inside the cell: the bar's edge would cut one drawn outside. */
+  .link-bars .main-content a:is(.doc-button, .modal-live-link, .fit-links-row a, .link-row a, .sheet-links a):not(.brand-logo):not(.filter-pill):not(.project-card-button):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
+    box-shadow: none;
+  }
+
+  .link-bars .main-content a.doc-button.is-primary:not(.brand-logo):not(.filter-pill):not(.project-card-button):focus-visible {
+    outline-color: #ffffff;
+  }
+
+  @media (hover: hover) {
+    .link-bars .main-content a:is(.doc-button, .modal-live-link, .fit-links-row a, .link-row a, .sheet-links a):not(.brand-logo):not(.filter-pill):not(.project-card-button):hover {
+      background-color: #edf6f7;
+      background-size: 100% 2px;
+    }
+
+    .link-bars .main-content a.doc-button.is-primary:not(.brand-logo):not(.filter-pill):not(.project-card-button):hover {
+      background-color: #0b6f7d;
+    }
+  }
+
+  .link-bars .main-content a:is(.doc-button, .modal-live-link, .fit-links-row a, .link-row a, .sheet-links a):not(.brand-logo):not(.filter-pill):not(.project-card-button):active {
+    background-color: #e2f0f2;
+  }
+
+  .link-bars .main-content a.doc-button.is-primary:not(.brand-logo):not(.filter-pill):not(.project-card-button):active {
+    background-color: #0b6f7d;
+  }
+
+  /* The bars that stand on their own */
+  .link-bars .doc-actions,
+  .link-bars .fit-links-row li,
+  .link-bars .sheet-links {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    width: fit-content;
+    border: var(--bar-line);
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  .link-bars .doc-actions {
+    --cell-height: 42px;
+    --cell-side: 20px;
+  }
+
+  .link-bars .doc-actions li:first-child,
+  .link-bars .sheet-links a:first-child {
+    --cell-line: 0;
+  }
+
+  .link-bars .fit-links-row {
+    gap: 10px 14px;
+  }
+
+  /* The project's name opens its bar. Gray and in running type: not a link. */
+  .link-bars .fit-link-name {
+    display: flex;
+    align-items: center;
+    padding-inline: 12px;
+    background: var(--color-surface);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* The bars that are the foot of a card */
+  .link-bars .project-content,
+  .link-bars .link-list li {
+    padding-block-end: 0;
+  }
+
+  .link-bars .link-list li {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .link-bars .link-list li p:not(.link-row) {
+    margin-block-end: var(--space-lg);
+  }
+
+  .link-bars .project-links,
+  .link-bars .link-list .link-row {
+    --cell-height: 44px;
+    --cell-side: 8px;
+    --cell-top: var(--bar-line);
+    display: flex;
+    flex-wrap: wrap; /* a narrow card stacks its cells; the lines hold */
+    gap: 0;
+    margin-block: auto 0;
+    /* 1 px further left: the card's edge hides the first cell's own line. */
+    margin-inline: calc(var(--space-lg) * -1 - 1px) calc(var(--space-lg) * -1);
+  }
+
+  .link-bars .project-links a,
+  .link-bars .link-row a {
+    flex: 1 1 auto;
+  }
+
+  /* Tags are not buttons, so they carry no box. */
+  .link-bars .project-tech,
+  .link-bars .sheet-tech {
+    gap: var(--space-xs) 14px;
+  }
+
+  .link-bars .tech-tag,
+  .link-bars .tech-tag:hover {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    transform: none;
+  }
+
+  /* Cards lift as the homepage's tiles do: 2 px, a soft shadow, a slow drift. */
+  .link-bars .project-card {
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s;
+  }
+
+  .link-bars .project-image {
+    transition: transform 1.2s var(--bar-ease);
+  }
+
+  .link-bars .project-image-container::after {
+    display: none;
+  }
+
+  .link-bars .project-year {
+    background: #ffffff;
+    transition: none;
+  }
+
+  @media (hover: hover) {
+    .link-bars .project-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-border-light);
+      box-shadow: 0 14px 34px rgba(20, 30, 40, 0.16);
+    }
+
+    .link-bars .project-card:hover .project-image {
+      transform: scale(1.06);
+      transition: transform 9s ease-out;
+    }
+
+    .link-bars .project-card:hover .project-year {
+      background: #ffffff;
+      color: var(--color-text-primary);
+      border-color: rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-xs);
+      transform: none;
+    }
+  }
+
+  /* Fingers need taller targets than a mouse. */
+  @media (pointer: coarse) {
+    .link-bars .main-content :is(.doc-actions, .fit-links-row, .sheet-links) {
+      --cell-height: 44px;
+    }
+  }
+
+  /* Phones: a bar takes the full width, a project's name stands above its links. */
+  @media (max-width: 48em) {
+    .link-bars .doc-actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      width: 100%;
+    }
+
+    .link-bars .doc-actions a.doc-button {
+      width: 100%;
+    }
+
+    .link-bars .doc-actions li:last-child {
+      --cell-line: 0;
+      grid-column: 1 / -1;
+      border-block-start: var(--bar-line);
+    }
+
+    .link-bars .fit-links-row li {
+      --cell-side: 6px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .link-bars .fit-link-name {
+      width: 100%;
+      min-height: 34px;
+      border-block-end: var(--bar-line);
+    }
+
+    .link-bars .fit-links-row a {
+      flex: 1 1 auto;
+    }
+
+    .link-bars .fit-link-name + a {
+      --cell-line: 0;
+    }
+  }
+}

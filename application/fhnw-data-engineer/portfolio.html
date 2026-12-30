@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/application/print.css" media="print">
     <link rel="icon" href="/cv/favicon.svg" type="image/svg+xml">
 </head>
-<body class="page-application page-sheets">
+<body class="page-application link-bars page-sheets">
 
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -82,7 +82,7 @@
 
                 <!-- On paper only: the fit map of the overview page, read from that page so the two cannot differ. -->
                 <div class="sheets-fit print-only" data-include="/application/fhnw-data-engineer/index.html" data-include-selector=".fit-map">
-                    <h3>The position, and what I built</h3>
+                    <h3>Tasks and work</h3>
                 </div>
 
                 <div data-sheets>
@@ -142,5 +142,31 @@
     <script type="module" src="/application/portfolio-sheets.js"></script>
     <script src="/cv/resume.js" defer></script>
     <script src="/cv/identity-intro.js" defer></script>
+
+    <!-- A link to one sheet stays on that sheet: images above it load late and would
+         push it down the page. Stops at the reader's first own scroll, click or key. -->
+    <script>
+    (() => {
+        const sheets = document.querySelector('[data-sheets]');
+        let target = null;
+        const hold = () => { if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+        const release = () => { target = null; };
+        const aim = () => {
+            target = location.hash.length > 1 ? sheets.querySelector('#' + CSS.escape(decodeURIComponent(location.hash.slice(1)))) : null;
+            hold();
+        };
+        // Going back to this page keeps the browser's own scroll position.
+        const [visit] = performance.getEntriesByType('navigation');
+        let first = !visit || visit.type === 'navigate';
+        new ResizeObserver(() => {
+            if (first && sheets.querySelector('.sheet')) { first = false; aim(); }
+            hold();
+        }).observe(sheets);
+        window.addEventListener('hashchange', aim);
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+            window.addEventListener(type, () => { first = false; release(); }, { passive: true });
+        }
+    })();
+    </script>
 </body>
 </html>

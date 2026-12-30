@@ -197,7 +197,12 @@ function Test-Portfolio([string]$Set, [string]$Url) {
     $dump = Join-Path $env:TEMP ("application-dom-" + [Guid]::NewGuid().ToString('N') + '.html')
     try {
         Invoke-Edge @('--dump-dom', "`"$Url`"") "reading $Url" $dump
-        $dom = [IO.File]::ReadAllText($dump, [Text.Encoding]::UTF8)
+        # A child process of Edge can hold the file for a moment after Edge itself has exited.
+        $dom = $null
+        for ($i = 0; $null -eq $dom; $i++) {
+            try { $dom = [IO.File]::ReadAllText($dump, [Text.Encoding]::UTF8) }
+            catch { if ($i -ge 50) { throw }; Start-Sleep -Milliseconds 200 }
+        }
     } finally {
         Remove-Item $dump -Force -ErrorAction SilentlyContinue
     }
