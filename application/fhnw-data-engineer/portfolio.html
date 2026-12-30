@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/cv/style.css">
     <link rel="stylesheet" href="/application/application.css">
     <link rel="stylesheet" href="/application/print.css" media="print">
+    <link rel="stylesheet" href="/application/sheets-print.css" media="print">
     <link rel="icon" href="/cv/favicon.svg" type="image/svg+xml">
 </head>
 <body class="page-application link-bars page-sheets">
@@ -54,6 +55,24 @@
         </aside>
 
         <main class="main-content" id="main-content" aria-labelledby="main-title">
+            <!-- On paper only: the title block shared by the three PDFs of this set (sheets-print.css). -->
+            <div class="title-block print-only">
+                <div class="tb-row">
+                    <svg class="tb-lines" width="718" height="52" aria-hidden="true"><svg width="32.25" height="38" viewBox="0 0 52.16 61.46" fill="#2f363d"><path d="M18.5,23.97c9.94-.87,12.45-15.95,23.11-22.78,2.99-1.92,7.08-1.36,9.21,1.49,2.39,3.21,1.49,7.7-1.84,9.76-4.18,2.58-11.25,7.98-14.79,11.49-3.53,3.52-3.53,5.16-3.53,6.8s0,3.28,3.53,6.79c3.47,3.46,10.36,8.73,14.57,11.36,3.08,1.92,4.33,5.95,2.56,9.12-1.88,3.37-6.16,4.46-9.41,2.46-10.81-6.67-13.33-21.8-23.13-22.94-.68-.08-1.19-.64-1.19-1.33v-11.23c0-.52.39-.95.91-1Z"/><rect width="13.44" height="61.46" rx="3.66"/></svg><rect x="43.72" width="1.5" height="38" rx=".75" fill="#0E8192"/><rect x="357" width=".667" height="38" fill="#ccd2d8"/><rect x="447" width=".667" height="38" fill="#ccd2d8"/><rect y="51" width="718" height=".667" fill="#aab2b9"/></svg>
+                    <div class="tb-cell tb-identity">
+                        <h1>Kees Leemeijer</h1>
+                        <p class="tb-value tb-headline">Computational Engineer:<br>Data, Automation &amp; AI</p>
+                    </div>
+                    <div class="tb-cell tb-document">
+                        <p class="tb-label">Document</p>
+                        <p class="tb-value"><strong>Portfolio</strong><br>Page 1 / 6</p>
+                    </div>
+                    <div class="tb-cell tb-contact">
+                        <p class="tb-label">Rotterdam, NL, relocating to Basel</p>
+                        <p class="tb-value"><a href="mailto:kees@keesleemeijer.com">kees@keesleemeijer.com</a> <a href="tel:+31657202230">+31 6 5720 2230</a> <a href="https://linkedin.com/in/keesleemeijer">LinkedIn</a><br><a href="https://keesleemeijer.com/application/fhnw-data-engineer/">keesleemeijer.com/application/fhnw-data-engineer</a></p>
+                    </div>
+                </div>
+            </div>
             <header class="page-header">
                 <div class="header-content-wrapper">
                     <div class="header-text-container">
@@ -76,7 +95,7 @@
             <section id="projects" aria-labelledby="projects-heading">
                 <h2 id="projects-heading">Portfolio: seven projects</h2>
                 <p class="application-ref">Data Engineer Lab Digitalisation (50-80%), Institute for Pharma Technology and Biotechnology. FHNW School of Life Sciences, Muttenz</p>
-                <p class="sheets-intro">These seven projects follow the order of the posting's six tasks. Work marked Vertico was done in employment; the rest is my own. The full portfolio holds <span data-project-total>36</span> projects<span class="screen-only">: <a href="/cv/portfolio.html">see them all</a></span><span class="print-only"> at keesleemeijer.com/cv/portfolio</span>.</p>
+                <p class="sheets-intro">The institute is bringing lab instruments, databases and analytics together on one central data platform. These seven projects show comparable work, in the order of the tasks in the posting. Six were carried out at Vertico, a robotic 3D concrete printing company; ifc-sql is an independent open-source project. The full portfolio of <span data-project-total>36</span> projects<span class="screen-only">: <a href="/cv/portfolio.html">see them all</a></span><span class="print-only"> is at keesleemeijer.com/cv/portfolio</span>.</p>
 
                 <ol class="sheet-index" data-sheet-index></ol>
 
@@ -103,38 +122,64 @@
     </svg>
 
     <!-- The selection for this application: which projects, in which order,
-         and one line each on why it is here. The project texts themselves
-         come from /cv/project-data.js. -->
+         and one line each on why it is here. The project texts come
+         from /cv/project-data.js, except the parts under "text": those are
+         worded for this application only. -->
     <script type="application/json" id="sheet-selection">
     [
         {
             "id": "print-board",
-            "relevance": "Tasks 1, 2 and 4: the live data chain from the printer, and the dashboard the team reviews its prints on."
+            "relevance": "Data platform and dashboards: I designed the chain that brings live printer data and logs into one dashboard. A review that took hours in Excel now takes minutes.",
+            "text": {
+                "subtitle": "Vertico: Machine Data Dashboard",
+                "description": "A 3D concrete printer logs 29 columns every second, and 25 log files held about 300,000 rows. That is too many for a person to read and too many for a language model to calculate on reliably. Directed AI agents to build a review tool instead, one that gives the same result every time. Its tested modules cut the logs into prints, derive the key values, judge each against limits the engineer sets, and find outliers and related values. The resulting summary is small enough for a person, or a language model, to read and reason about."
+            }
         },
         {
             "id": "ifc-sql",
-            "relevance": "Tasks 3 and 4: one unit system from three, 45 data-quality rules, 1,650 tests, and read-only access for an AI model."
+            "relevance": "Data platform and pipelines: I built a pipeline that checks building models against 45 data-quality rules and loads them into one database.",
+            "text": {
+                "subtitle": "Own Work: Open-Source Data Pipeline",
+                "description": "Building models exported from Revit as IFC files are hard to search: one building arrives in three unit systems, quantities hide in parameters, and unset values are placeholders that look like data. Built a pipeline that loads the exports into a normalized PostgreSQL database, measures those defects with 45 data-quality rules, and gives Claude a read-only MCP server: tested SQL tools for the common questions and guarded SQL for the rest. Asked in plain language, Claude found all 14 doors, lit them in 3D, and exported a door schedule to Excel."
+            }
         },
         {
             "id": "vertico-slicer",
             "printImage": "images/vertico-slicer_toolpath-simulation.jpg",
-            "relevance": "Task 2: a data standard at its core, one toolpath format with a compiler per robot model."
+            "relevance": "Interfaces and standards: I defined one data format for robots of different makes, in software that 40+ companies use.",
+            "text": {
+                "description": "A slicer turns a 3D model into the path a printer follows. Off-the-shelf slicers work in flat layers (planar, 3-axis) and choke on robot-scale instruction counts. Led development of Vertico's C# slicer for gantry, ABB, and KUKA systems, including an analytical OPW inverse-kinematics solver that simulates non-planar toolpaths of 65,000+ instructions in real time inside Rhino, where conventional tools crash. Now used by 40+ companies worldwide."
+            }
         },
         {
             "id": "vertico-hub-platform",
-            "relevance": "Task 5: access control in production, with licenses issued and revoked from a dashboard."
+            "relevance": "Access control: I built the system that controls who may use Vertico's software, in production since September 2025.",
+            "text": {
+                "title": "Licensing System",
+                "description": "Vertico's design plugins needed a license system that controls who may use them. Built that system alone: a REST API on Google Cloud Run that validates each Rhino/Grasshopper session against a Firestore database, with a web dashboard where administrators issue or revoke licenses and users manage their own. In production since September 2025, serving 7 licensed companies and about 25 users."
+            }
         },
         {
             "id": "evapmargin",
-            "relevance": "Task 5: documentation that explains two engineering models, symbol by symbol, to the people who use them."
+            "relevance": "Documentation for users: I wrote the guides that explain two engineering models, symbol by symbol.",
+            "text": {
+                "subtitle": "Vertico: Engineering Tools and Guides",
+                "description": "A printed concrete layer is at risk when water evaporates from it too fast. The equation for this returns a single number and hides the relationships behind it: which input drives the result, and how far conditions can drift before a printed layer is at risk. Built EvapMargin for Vertico to make those relationships visible, turning the ACI 305 equation and a water-loss model into interactive nomographs where one line carries each input through the calculation. Dashed lines mark the value at which each input changes the verdict, so the way back under the threshold can be read off the chart."
+            }
         },
         {
             "id": "vertico-training",
-            "relevance": "Task 5: the training program that 20+ companies and universities have taken."
+            "relevance": "Training users: I developed the training program that 20+ companies and universities have taken.",
+            "text": {
+                "title": "3D Concrete Printing Training Program"
+            }
         },
         {
             "id": "overhang-printing",
-            "relevance": "Task 6: a two-year material collaboration with an industrial partner, Sika."
+            "relevance": "Applied research with industrial partners: I led Vertico's part in developing printing mortars with Sika, and verified lab results against production data.",
+            "text": {
+                "description": "Wet concrete deforms under the next layer's weight, which caps how far a print can lean. Led Vertico's part of a two-year material collaboration with Sika. It produced controlled-setting mixes for Vertico's set-on-demand system, which set on command rather than on the mix's own clock. The result is overhangs beyond 90 degrees, geometry that was unprintable five years earlier."
+            }
         }
     ]
     </script>

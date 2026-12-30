@@ -107,7 +107,7 @@
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 1</span>Design and build a scalable data platform for laboratory and research data</th>
                             <td>
-                                <p class="fit-work">At Vertico I designed the chain that carries live printer data into Print Board, the dashboard the team reviews its prints on. Logs from 2024 onward run through the same tested code as the live data, so old and new prints can be compared. ifc-sql, my own open-source project, is a Python pipeline that loads building models into one PostgreSQL database in Docker.</p>
+                                <p class="fit-work">At Vertico I designed the chain that carries live printer data into Print Board, the dashboard the team reviews its prints on. Logs from 2024 onward run through the same tested code as the live data, so old and new prints can be compared. In my own time I built ifc-sql, an open-source Python pipeline that loads building models into one PostgreSQL database in Docker.</p>
                                 <ul class="fit-links fit-links-row" role="list">
                                     <li><span class="fit-link-name">Print Board</span> <a href="https://print-board.keesdekiter.workers.dev/" target="_blank" rel="noopener" aria-label="Live demo, Print Board">Live demo</a> <a href="/application/fhnw-data-engineer/portfolio.html#print-board" aria-label="Project sheet, Print Board">Project sheet</a></li>
                                     <li><span class="fit-link-name">ifc-sql</span> <a href="https://gewoonkees132.github.io/Ifc_Sql_Mcp/" target="_blank" rel="noopener" aria-label="Live demo, ifc-sql">Live demo</a> <a href="https://github.com/gewoonkees132/Ifc_Sql_Mcp" target="_blank" rel="noopener" aria-label="Code, ifc-sql">Code</a> <a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql" aria-label="Project sheet, ifc-sql">Project sheet</a></li>
@@ -115,9 +115,9 @@
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 2</span>Connect lab instruments, existing databases and LIMS/ELN through interfaces and standards such as OPC UA</th>
+                            <th scope="row"><span class="fit-task-number">Task 2</span>Connect lab instruments, existing databases and LIMS/ELN via interfaces and standards such as OPC UA</th>
                             <td>
-                                <p class="fit-work">Vertico's concrete pump and robotic arm send their values over OPC UA to a Beckhoff industrial PC and on to an MQTT message broker. I built the early prototypes; a colleague built the current version. My part is now mostly on the receiving side: a service that copies every row into a cloud database each minute, and the real-time processing and visualization. For Vertico's slicer, which plans the robot paths, I defined the data standard: one toolpath format across robot models, with a compiler for each.</p>
+                                <p class="fit-work">I built the early prototypes of the live data link from Vertico's concrete pump and robotic arm. A colleague built the current version: OPC UA to a Beckhoff industrial PC, then an MQTT message broker. My part is now mostly on the receiving side: a service that copies every row into a cloud database each minute, and the real-time processing and visualization. For Vertico's slicer, which plans the robot paths, I defined the data standard: one toolpath format across robot models, with a compiler for each.</p>
                                 <ul class="fit-links fit-links-row" role="list">
                                     <li><span class="fit-link-name">Slicer</span> <a href="/application/fhnw-data-engineer/portfolio.html#vertico-slicer" aria-label="Project sheet, Slicer">Project sheet</a></li>
                                 </ul>
@@ -126,14 +126,14 @@
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 3</span>Develop and operate automated data pipelines (ETL/ELT), with data quality, metadata management and versioning</th>
                             <td>
-                                <p class="fit-work">ifc-sql, my own project, receives building models in meters, feet or millimeters, and in format versions that are not always backward compatible. It checks each file against data-quality rules, which flag defects such as placeholders, missing fire ratings and rooms counted twice, then loads it into one database in one unit system. Tests cover every branch of the code.</p>
+                                <p class="fit-work">I built ifc-sql, my own project, for building models in meters, feet or millimeters, and in format versions that are not always backward compatible. It checks each file against 45 data-quality rules and loads it into one database in one unit system. It has recorded 58,274 findings, such as missing fire ratings and rooms counted twice. Tests cover every branch of the code.</p>
                                 <ul class="fit-links fit-links-row" role="list">
                                     <li><span class="fit-link-name">ifc-sql</span> <a href="/application/fhnw-data-engineer/portfolio.html#ifc-sql" aria-label="Project sheet, ifc-sql">Project sheet</a></li>
                                 </ul>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 4</span>Make data available for analytics, dashboards and machine learning, following the FAIR principles</th>
+                            <th scope="row"><span class="fit-task-number">Task 4</span>Make data available for analytics, dashboards and machine learning, in line with the FAIR principles</th>
                             <td>
                                 <p class="fit-work">At Vertico, Print Board turns a printer log too long to read into one dashboard: engineers set the limits, and the tool flags the outliers. A print review that took hours in Excel now takes minutes. In ifc-sql, my own work, an AI model with read-only access found every door in a building model when asked in plain language, and exported a door schedule to Excel.</p>
                                 <ul class="fit-links fit-links-row" role="list">
@@ -145,7 +145,7 @@
                         <tr>
                             <th scope="row"><span class="fit-task-number">Task 5</span>Ensure data security, access control and data integrity; document and train users</th>
                             <td>
-                                <p class="fit-work">I built Vertico's licensing system on my own: a REST API on Google Cloud Run with a Firestore database, now in production. The server decides what each account may read or change. AI agents built Print Board under my direction, and an agent that had built none of it recalculated its numbers from the raw logs with its own script. For Vertico's EvapMargin, two engineering models drawn as live charts, I wrote a guide to each: every symbol, each step and the limits of accuracy. Companies and universities have taken the training program I developed for Vertico.</p>
+                                <p class="fit-work">I built Vertico's licensing system on my own: a REST API on Google Cloud Run with a Firestore database, now in production. The server decides what each account may read or change. AI agents built Print Board under my direction. As a check, an agent that had built none of it recalculated its numbers from the raw logs. For Vertico's EvapMargin, two engineering models drawn as live charts, I wrote a guide to each: every symbol, each step and the limits of accuracy. 20+ companies and universities have taken the training program I developed for Vertico.</p>
                                 <ul class="fit-links fit-links-row" role="list">
                                     <li><span class="fit-link-name">Licensing system</span> <a href="/application/fhnw-data-engineer/portfolio.html#vertico-hub-platform" aria-label="Project sheet, Licensing system">Project sheet</a></li>
                                     <li><span class="fit-link-name">EvapMargin</span> <a href="https://evapmargin.pages.dev/" target="_blank" rel="noopener" aria-label="Live tool, EvapMargin">Live tool</a> <a href="/application/fhnw-data-engineer/portfolio.html#evapmargin" aria-label="Project sheet, EvapMargin">Project sheet</a></li>
@@ -154,7 +154,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><span class="fit-task-number">Task 6</span>Work on applied research projects with several industrial partners</th>
+                            <th scope="row"><span class="fit-task-number">Task 6</span>Active involvement in applied research projects with several industrial partners</th>
                             <td>
                                 <p class="fit-work">I led Vertico's part in developing printing mortars with Sika, Heidelberg and Cugla, and with Sika I verified lab results against production data during the scale-up. I also led Vertico's side of publicly funded projects, including EU Horizon. With Summum Engineering, as execution lead, I took robotic manhole finishing from technology readiness level 3 to 6.</p>
                                 <ul class="fit-links fit-links-row" role="list">
@@ -163,7 +163,7 @@
                             </td>
                         </tr>
                         <tr class="fit-gap">
-                            <th scope="row"><span class="fit-task-number">Profile</span>Experience with laboratory data, LIMS/ELN or regulated (GxP) environments; good German</th>
+                            <th scope="row"><span class="fit-task-number">Profile</span>Good German and English. A&nbsp;plus: laboratory data, instrument integration, LIMS/ELN or regulated (GxP) environments</th>
                             <td>
                                 <p class="fit-work">A biotech lab, LIMS and ELN, regulated work, machine learning and the FAIR principles would be new to me. My English is at C1 and my German at A2.</p>
                             </td>

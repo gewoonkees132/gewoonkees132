@@ -14,9 +14,11 @@
  *
  * Optional per entry:
  *   printImage  a still image for paper when the project's own image is a GIF
+ *   text        { title, subtitle, description }: wording for this application
+ *               only, each part optional, in place of the project's own
  *
- * Project texts are never copied: they are read from project-data.js, so the
- * application portfolio cannot drift from the main one.
+ * All other project texts are read from project-data.js, so the application
+ * portfolio cannot drift from the main one.
  *
  * An element with data-include is filled with a part of another page (see
  * include() below).
@@ -177,11 +179,12 @@ async function render() {
   let position = 0;
 
   for (const entry of selection) {
-    const project = projectData[entry.id];
-    if (!project) {
+    const source = projectData[entry.id];
+    if (!source) {
       console.error(`Unknown project id in sheet-selection: ${entry.id}`);
       continue;
     }
+    const project = { ...source, ...entry.text };
     sheets.appendChild(sheet(entry, project, position));
     entries.appendChild(el('li', '', {}, [
       el('a', '', { href: `#${entry.id}`, text: project.title })
