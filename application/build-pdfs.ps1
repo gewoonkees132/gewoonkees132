@@ -5,6 +5,9 @@
 #     Microsoft Edge with a throwaway profile, so the owner's own browser profile is never touched.
 #   - Writes the hosted PDFs to application/<set>/pdf/ under the names the set's overview page links to:
 #     Kees-Leemeijer_<reference>_Cover-Letter.pdf, _CV.pdf and _Portfolio.pdf. These files are committed.
+#   - Prints nothing for a set recorded in $notPrinted below: its hosted PDFs are made by another build and
+#     placed in pdf/ by hand. A run of every set shows those three files with their page counts and sizes, and
+#     reports a missing one. With -Application, such a set stops the script before anything is printed.
 #   - Checks that the letter has 1 page and the CV 2, and that every project of the portfolio's selection is on
 #     the page before it is printed. Shows each page count next to the count before the build. For a set whose
 #     form is recorded in $forms below, it checks the file sizes against the form's limits.
@@ -38,6 +41,13 @@ $forms = @{
         SalaryNote  = 'The form has no salary field, so the uploaded cover letter must state the expected annual gross salary in CHF.'
         BirthNote   = 'The practice asks for a resume with date of birth, and the hosted CV shows only the nationality.'
     }
+}
+
+# The sets whose hosted PDFs are not printed here, each with where its PDFs come from. They are placed in the
+# set's pdf/ folder by hand, and printing the set's pages would replace them with another design. Such a set is
+# reported, not built: its page counts and sizes are shown, not checked, also when $forms has an entry for it.
+$notPrinted = @{
+    'on-lightspray' = 'made by the application package build outside the repository, with a title-block header and a Swiss business letter, and placed in pdf/ by hand'
 }
 
 $repo = Split-Path $PSScriptRoot -Parent
@@ -88,17 +98,31 @@ function Get-Reference([string]$Set) {
     return $found[0]
 }
 
+# Where the PDFs of a set come from when $notPrinted records the set, and nothing otherwise. The folder decides,
+# not the spelling: -Application .\on-lightspray\ names the same set, and must not print over its PDFs either.
+function Get-NotPrinted([string]$Set) {
+    $dir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot $Set)).TrimEnd('\')
+    foreach ($key in $notPrinted.Keys) {
+        if ($dir -eq [IO.Path]::GetFullPath((Join-Path $PSScriptRoot $key))) { return $notPrinted[$key] }
+    }
+    return $null
+}
+
 # Everything that can stop the build is checked before anything is printed.
 $plan = @()
 foreach ($set in $sets) {
     foreach ($page in $pages) { Read-Page $set $page | Out-Null }
+    $source = Get-NotPrinted $set
+    if ($source -and $Application) {
+        throw "The hosted PDFs of $set are not printed from its pages: they are $source. Nothing was printed or written, also not for -SalaryChf or -BirthDate. A run without -Application shows the three files."
+    }
     if ($SalaryChf -and (Read-Page $set 'letter.html') -notmatch 'data-salary') {
         throw "The cover letter of $set has no place for a salary line (data-salary), so -SalaryChf would print it without one."
     }
     if ($BirthDate -and (Read-Page $set 'cv.html') -notmatch 'data-born') {
         throw "The CV of $set has no place for a date of birth (data-born), so -BirthDate would print it without one."
     }
-    $plan += [pscustomobject]@{ Set = $set; Reference = (Get-Reference $set) }
+    $plan += [pscustomobject]@{ Set = $set; Reference = (Get-Reference $set); NotPrinted = $source }
 }
 
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") |
@@ -232,6 +256,29 @@ try {
         $privateDir = Join-Path $setDir 'private'
         $base = "$root/application/$set"
         $form = $forms[$set]
+
+        # A set whose PDFs are not printed is reported as it lies in pdf/, and nothing in its folder is written.
+        if ($item.NotPrinted) {
+            Write-Host ""
+            Write-Host "== $set ($($item.Reference))"
+            Write-Host "Hosted, not printed: $($item.NotPrinted)."
+            $report = @()
+            foreach ($doc in @(
+                @{ Label = 'Cover letter'; File = "${name}_Cover-Letter.pdf" },
+                @{ Label = 'CV';           File = "${name}_CV.pdf" },
+                @{ Label = 'Portfolio';    File = "${name}_Portfolio.pdf" }
+            )) {
+                $out = Join-Path $pdfDir $doc.File
+                if (-not (Test-Path $out)) {
+                    $problems += "$set, $($doc.Label) is missing: $out. The set's PDFs are not printed, so the file has to be placed there by hand."
+                    continue
+                }
+                $report += [pscustomobject]@{ Document = $doc.Label; Pages = (Get-PageCount $out); MB = (Format-Mb (Get-Item $out).Length); File = $out }
+            }
+            $report | Format-Table Document, Pages, MB -AutoSize | Out-String | Write-Host
+            $report | ForEach-Object { Write-Host $_.File }
+            continue
+        }
         New-Item -ItemType Directory -Force $pdfDir | Out-Null
 
         Write-Host ""

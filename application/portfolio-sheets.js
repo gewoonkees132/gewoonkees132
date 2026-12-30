@@ -16,9 +16,16 @@
  *   printImage  a still image for paper when the project's own image is a GIF
  *   text        { title, subtitle, description }: wording for this application
  *               only, each part optional, in place of the project's own
+ *   reword      wording changes inside this project's texts, on this page only
+ *               (see reworded() below)
  *
  * All other project texts are read from project-data.js, so the application
- * portfolio cannot drift from the main one.
+ * portfolio cannot drift from the main one. "reword" is for a set whose page
+ * must agree with its hosted PDF: a change names the site's own words and what
+ * stands in their place, so a later change of the site's text is reported and
+ * not hidden. It is applied to the site's text first; a part given in "text"
+ * then stands in place of the whole. project-data.js itself stays as it is,
+ * and an entry with neither shows the site's texts unchanged.
  *
  * An element with data-include is filled with a part of another page (see
  * include() below).
@@ -50,7 +57,9 @@ function el(tag, className, props = {}, children = []) {
   return node;
 }
 
-const asset = (path) => ASSET_BASE + path.split('/').map(encodeURIComponent).join('/');
+// Trimmed first: a space left at the end of a path in project-data.js would be
+// encoded into the address, and the image would not be found.
+const asset = (path) => ASSET_BASE + path.trim().split('/').map(encodeURIComponent).join('/');
 const isAnimated = (path) => /\.gif$/i.test(path);
 const shortAddress = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
@@ -68,6 +77,55 @@ function link(label, url) {
     document.createTextNode(label),
     el('span', 'link-address', { text: ': ' + shortAddress(url) })
   ]);
+}
+
+/**
+ * The project as this entry words it. An entry may carry wording changes for
+ * its own project:
+ *
+ *   "reword": [
+ *     { "field": "description", "from": "writes the ABB RAPID print code", "to": "writes the ABB RAPID robot code" },
+ *     { "field": "technologies.1", "from": "Ansys", "to": "FEA (Ansys)" }
+ *   ]
+ *
+ *   field  title, subtitle, description or metrics.secondary, or one item of
+ *          a list by its position, counted from 0: impact.<n>, technologies.<n>
+ *   from   the site's own words in that field, as project-data.js has them
+ *   to     the words that stand in their place, wherever "from" occurs
+ *
+ * The changes are made in the order given, on a copy: projectData is left as
+ * it is. A change whose "from" is not in the field, because the site's text
+ * has changed since, is left out and reported in the console; the reader sees
+ * the site's text.
+ */
+const REWORDABLE = /^(?:title|subtitle|description|metrics\.secondary|(?:impact|technologies)\.\d+)$/;
+
+function reworded(entry, project) {
+  if (entry.reword === undefined) return project;
+  if (!Array.isArray(entry.reword)) {
+    console.warn(`Rewording left out (${entry.id}): "reword" must be a list of changes.`);
+    return project;
+  }
+
+  const copy = structuredClone(project);
+  for (const change of entry.reword) {
+    const { field, from, to } = change || {};
+    const where = `${entry.id}, ${field}`;
+    if (typeof field !== 'string' || !REWORDABLE.test(field) || typeof from !== 'string' || from === '' || typeof to !== 'string') {
+      console.warn(`Rewording left out (${where}): a change needs a field that can be reworded, and "from" and "to" as text.`);
+      continue;
+    }
+    const path = field.split('.');
+    const key = path.pop();
+    const holder = path.reduce((part, name) => part?.[name], copy);
+    const text = holder?.[key];
+    if (typeof text !== 'string' || !text.includes(from)) {
+      console.warn(`Rewording left out (${where}): the site's text no longer has "${from}".`);
+      continue;
+    }
+    holder[key] = text.split(from).join(to);
+  }
+  return copy;
 }
 
 function sheet(entry, project, index) {
@@ -184,7 +242,7 @@ async function render() {
       console.error(`Unknown project id in sheet-selection: ${entry.id}`);
       continue;
     }
-    const project = { ...source, ...entry.text };
+    const project = { ...reworded(entry, source), ...entry.text };
     sheets.appendChild(sheet(entry, project, position));
     entries.appendChild(el('li', '', {}, [
       el('a', '', { href: `#${entry.id}`, text: project.title })
