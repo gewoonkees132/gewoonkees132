@@ -74,9 +74,9 @@
             </header>
 
             <section id="projects" aria-labelledby="projects-heading">
-                <h2 id="projects-heading">Portfolio: nine projects</h2>
+                <h2 id="projects-heading">Portfolio: Geometry and Robotics</h2>
                 <p class="application-ref">Senior Lead, Computational Geometry &amp; Robotics, LightSpray. On, Zürich</p>
-                <p class="sheets-intro">These nine projects match the posting's five tasks, and each sheet names the task it shows. Work marked Vertico was done in employment and the thesis at TU Delft; Vasecreator is my own work. The full portfolio holds <span data-project-total>36</span> projects<span class="screen-only">: <a href="/cv/portfolio.html">see them all</a></span><span class="print-only"> at keesleemeijer.com/cv/portfolio</span>.</p>
+                <p class="sheets-intro">On each sheet, "For On" names the need of the posting that the project shows, and "How" what I did. Seven of the nine projects were done in my employment at Vertico, a robotic 3D concrete printing company; the thesis was at TU Delft, and Vasecreator is my own work. The full portfolio holds <span data-project-total>36</span> projects<span class="screen-only">: <a href="/cv/portfolio.html">see them all</a></span><span class="print-only"> at keesleemeijer.com/cv/portfolio</span>.</p>
 
                 <ol class="sheet-index" data-sheet-index></ol>
 
@@ -85,7 +85,7 @@
                     <h3>Tasks and work</h3>
                 </div>
 
-                <div data-sheets>
+                <div data-sheets data-bar-label="For On">
                     <noscript><p class="sheets-error">This page needs JavaScript to show the projects. The same projects are in the PDF and at /cv/portfolio.</p></noscript>
                 </div>
             </section>
@@ -102,119 +102,220 @@
         </symbol>
     </svg>
 
-    <!-- The selection for this application: which projects, in which order,
-         and one line each on why it is here. The project texts themselves
-         come from /cv/project-data.js. "reword" changes the words it names,
-         so that this page reads as the hosted PDF of this portfolio does:
-         "from" is the site's own text, "to" what stands here in its place. -->
+    <!-- The selection for this application: which projects, in which order, and
+         their words. The words are those of the hosted PDF (the package's make.mjs:
+         BAR, TEXT and REWORD), approved by Kees on 31 December 2026, written here by the
+         package's tools/site-portfolio.mjs: "bar" is the two-line bar ("For On", "How"),
+         "text" the description, results and Tech row in place of the site's own, and
+         "metrics": null leaves out the big number, which the PDF does not print. Titles
+         and years come from /cv/project-data.js. -->
     <script type="application/json" id="sheet-selection">
     [
         {
             "id": "vertico-slicer",
             "printImage": "images/vertico-slicer_toolpath-simulation.jpg",
-            "relevance": "Tasks 1, 2 and 4: a slicer used by 40+ companies and universities, my own 6-axis solver, and a robot-agnostic toolpath format with a compiler per robot model.",
-            "reword": [
-                {
-                    "field": "subtitle",
-                    "from": "Software Development",
-                    "to": "Toolpath Generation & 6-Axis Kinematics"
-                },
-                {
-                    "field": "description",
-                    "from": "Led development of Vertico's C# slicer for gantry, ABB, and KUKA systems, including an analytical OPW inverse-kinematics solver that simulates",
-                    "to": "Built Vertico's slicer in C# for Rhino and Grasshopper, for gantry, ABB, and KUKA systems. Toolpaths are programmed by the extrusion area wanted, in non-planar layers of varying height. Defined its robot-agnostic toolpath format, with a compiler per robot model that turns it into ABB RAPID or KUKA KRL. Wrote my own analytical 6-axis inverse-kinematics solver (OPW) that simulates"
-                },
-                {
-                    "field": "description",
-                    "from": "Now used by 40+ companies worldwide.",
-                    "to": "Now used by 40+ companies and universities."
-                },
-                {
-                    "field": "impact.2",
-                    "from": "Generates RAPID, KRL, and G-code directly",
-                    "to": "Generates robot code (RAPID, KRL) and G-code directly"
-                },
-                {
-                    "field": "technologies.2",
-                    "from": "Inverse Kinematics (OPW)",
-                    "to": "6-Axis Inverse Kinematics (OPW)"
-                },
-                {
-                    "field": "metrics.secondary",
-                    "from": "Companies Using It",
-                    "to": "Companies & Universities"
-                }
-            ]
+            "bar": {
+                "need": "Robot programs tuned to the amount of material required",
+                "how": "Built in C# for Rhino and Grasshopper, with my own 6-axis solver"
+            },
+            "text": {
+                "subtitle": "Vertico: Toolpath Generation & 6-Axis Kinematics",
+                "description": "Off-the-shelf slicers produce planar 3-axis toolpaths, and Vertico's robots could only print concrete in planar geometries. When a project required non-planar printing, built the company's first slicing tools. In the slicer that followed, toolpaths are programmed by the extrusion area wanted, in non-planar layers and heights. Defined its toolpath format: robot-agnostic, with a compiler per robot model that turns it into ABB RAPID or KUKA KRL. Its analytical inverse-kinematics solver (OPW) simulates toolpaths of 65,000+ instructions in real time, where conventional tools crash. Today 40+ companies and universities use the slicer.",
+                "impact": [
+                    "Sliced the 300+ stones of the Symbiotic Tower at TU Delft in under eight hours, where ABB RobotStudio or the Robots plugin would need 50+ hours",
+                    "Runs up to 32 slicing jobs in parallel on production batches",
+                    "Generates robot code and G-code, replacing RobotStudio in the workflow"
+                ],
+                "technologies": [
+                    "C#",
+                    "Grasshopper",
+                    "6-Axis Inverse Kinematics (OPW)",
+                    "RAPID (ABB)",
+                    "KRL (KUKA)"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "zaha-hadid-aevum",
-            "relevance": "Task 5: 2D structural drawings translated into 3D duct geometry and machine toolpaths, with on-site fabrication three weeks after the concept."
+            "bar": {
+                "need": "Rapid machine execution for a Zaha Hadid Architects pavilion",
+                "how": "Translated engineering drawings into 3D duct geometry and toolpaths"
+            },
+            "text": {
+                "description": "The pavilion is held together by post-tensioning, and the structural input of Eckersley O'Callaghan (EOC) existed only as 2D drawings. The hard part was the corner nodes, where two ducts cross inside a single printed element. EOC approved the geometry.",
+                "impact": [
+                    "Reached on-site fabrication three weeks after the structural concept",
+                    "Used non-planar, variable layer-height slicing to keep ducts aligned without supports",
+                    "Resolved the duct crossings in every corner node; one carried three ducts"
+                ],
+                "technologies": [
+                    "Post-Tensioning",
+                    "3D Concrete Printing",
+                    "Non-Planar Slicing",
+                    "6-Axis Robotics",
+                    "Grasshopper"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "nonplanar-facade",
-            "relevance": "Task 5: printing onto a curved surface, tested in five panels on a sand bed that a robot shaped first.",
-            "reword": [
-                {
-                    "field": "description",
-                    "from": "then printed concrete non-planar on top of it",
-                    "to": "then printed concrete non-planar onto its curved surface"
-                }
-            ]
+            "bar": {
+                "need": "Printing onto a curved surface instead of a flat bed",
+                "how": "Had the robot shape a sand bed, then print non-planar onto it"
+            },
+            "text": {
+                "description": "Double-curved facade panels normally cost a milled mold each, discarded after casting. Led the project from Vertico's side, in design research with Neutelings Riedijk Architects and TU Eindhoven.",
+                "impact": [
+                    "Replaced the single-use milled molds with a reusable sand bed",
+                    "Proved the workflow with five test panels",
+                    "Funded by the Dutch Research Council (NWO)"
+                ],
+                "technologies": [
+                    "Non-Planar Printing",
+                    "Sand Formwork",
+                    "Robotics",
+                    "Facade Systems",
+                    "Design Research"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "manhole-finishing",
-            "relevance": "Tasks 2 and 5: a sponge end-effector and the slicing algorithm for its smoothing toolpaths, in a process that advanced from TRL 3 to 6."
+            "bar": {
+                "need": "Collision-free toolpaths for a bespoke tool inside a manhole",
+                "how": "Designed a sponge end-effector and ran collision checks in Grasshopper"
+            },
+            "text": {
+                "description": "Sewer manholes need smooth flow profiles, and the Netherlands alone counts 50,000 of them, each with its own geometry. Hand-smoothing is heavy work that fails occupational-health standards, and milling the prints broke the budget. Printing below the normal plane would cause collisions, so the finishing needed a tool of its own. Wrote the slicing algorithm for its toolpaths: the sponge presses the concrete smooth while still malleable, shaping rather than cutting.",
+                "impact": [
+                    "Advanced the process from technology readiness level (TRL) 3 to 6",
+                    "Met the surface requirements within budget"
+                ],
+                "technologies": [
+                    "Toolpath Generation",
+                    "Collision Checks",
+                    "End-Effector Design",
+                    "3D Concrete Printing",
+                    "Post-Processing"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "optimized-foundation",
-            "relevance": "Task 4: automated robot code generation, from load inputs in a web form to ABB RAPID with no engineer in between.",
-            "reword": [
-                {
-                    "field": "description",
-                    "from": "writes the ABB RAPID print code",
-                    "to": "writes the ABB RAPID robot code"
-                }
-            ]
+            "bar": {
+                "need": "Automated robot code generation for railway foundations",
+                "how": "Built a pipeline from web-form loads to ribbed geometry and ABB RAPID"
+            },
+            "text": {
+                "description": "Every controller cabinet along a railway line needs a concrete foundation, and casting makes them one-size-fits-all. Each set of loads yields its own geometry and robot program, with no engineer in between.",
+                "impact": [
+                    "Reached TRL 5 with a printed working prototype",
+                    "Cut concrete use by 70% against the standard cast foundation"
+                ],
+                "technologies": [
+                    "Structural Optimization",
+                    "3D Concrete Printing",
+                    "RAPID (ABB)",
+                    "Web Configurator",
+                    "Grasshopper"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "floor-optimization",
-            "relevance": "Task 3: finite element analysis in an optimization loop that shapes thin-shell concrete floors.",
-            "reword": [
-                {
-                    "field": "description",
-                    "from": "Developed a derivative-free optimization method coupling FEA (ULS and SLS), casting constraints, and life-cycle assessment (LCA) to shape",
-                    "to": "Put finite element analysis (ULS/SLS) in a derivative-free optimization loop with casting constraints and life-cycle assessment (LCA), to shape"
-                },
-                {
-                    "field": "technologies.1",
-                    "from": "Ansys",
-                    "to": "FEA (Ansys)"
-                }
-            ]
+            "bar": {
+                "need": "Geometry driven by physical simulation targets",
+                "how": "Put finite element analysis in a derivative-free optimization loop"
+            },
+            "text": {
+                "description": "A flat concrete slab carries load in bending, the least efficient way to use the material. The analysis checked strength and serviceability, with casting constraints and a life-cycle assessment (LCA) in the same loop. The loop shaped variable-thickness thin shells that carry load through membrane action.",
+                "impact": [
+                    "Cut total environmental footprint by 60.1% to 79.8% against conventional office floors",
+                    "Verified the shells in Ansys",
+                    "Outperformed timber floor alternatives on total LCA"
+                ],
+                "technologies": [
+                    "Structural Optimization",
+                    "FEA (Ansys)",
+                    "LCA",
+                    "Grasshopper",
+                    "Concrete Shells"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "agentic-mesh-audit",
-            "relevance": "Task 3: AI at work on a robot-simulation library, where an agent audited all ten arms and filed two issues.",
-            "reword": [
-                {
-                    "field": "description",
-                    "from": "one arm in Vertico's Robosim rendered gray",
-                    "to": "one arm in Vertico's Robosim, the Grasshopper plugin that checks each robot program for reach, joint limits, joint speeds and singularities, rendered gray"
-                },
-                {
-                    "field": "description",
-                    "from": "Robosim",
-                    "to": "RoboSim"
-                }
-            ]
+            "bar": {
+                "need": "AI agents checking the robot models a simulation runs on",
+                "how": "Set an agent to audit each arm's mesh, end to end and in parallel"
+            },
+            "text": {
+                "description": "Built RoboSim, one of Vertico's Grasshopper plugins, in-house with one colleague; it checks each robot program for reach, joint limits, joint speeds and singularities. An arm in its model library rendered gray and inside-out from a flipped-normal mesh. The agent, Opus 4.8, exported each arm from Rhino over MCP (Model Context Protocol), through which an AI agent uses software tools. It caught the reported defect and a second, unreported one.",
+                "impact": [
+                    "Audited all 10 arms in 45 minutes, not days",
+                    "Confirmed both defects, on KUKA and ABB arms, with two geometry metrics",
+                    "Traced the root cause to the C# loader and filed two GitHub issues"
+                ],
+                "technologies": [
+                    "Opus 4.8",
+                    "Rhino MCP",
+                    "rhino3dm",
+                    "matplotlib",
+                    "Mesh Analysis"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "vasecreator-codesign",
-            "relevance": "Task 3: an MCP server through which an AI agent designs together with a person and fixes its own work."
+            "bar": {
+                "need": "An AI agent that corrects its own design from print warnings",
+                "how": "Built an MCP server so an agent can design a clay pot with a person"
+            },
+            "text": {
+                "description": "Vasecreator.com, my parametric configurator for 3D-printable vases, runs on its own geometry engine. Parametric design tools assume one person at the controls. The server returns the corrections and print warnings with every answer, and the browser shows each change as it is made.",
+                "impact": [
+                    "Records who made every step, and each author can take back their own changes",
+                    "Tested the running server end to end with a 20-check script",
+                    "Listed in the official MCP registry"
+                ],
+                "technologies": [
+                    "Parametric Geometry",
+                    "MCP",
+                    "Cloudflare Workers",
+                    "WebSocket",
+                    "JavaScript"
+                ],
+                "metrics": null
+            }
         },
         {
             "id": "hexastone-pavilion",
-            "relevance": "Task 1: a student design translated into fabrication data for 106 unique stones, through the slicer's serial-production workflow."
+            "bar": {
+                "need": "Serial production of geometry that differs per part",
+                "how": "Ran a student design through the slicer's serial-production workflow"
+            },
+            "text": {
+                "description": "A discrete compression shell only stands if its stones meet precisely, and across 106 stones the print tolerances stack. Dry-stacked with debonding oil and filler mortar, so the shell stays demountable.",
+                "impact": [
+                    "Printed all stones in two days, seven minutes each on average",
+                    "Taken down and rebuilt twice; it now stands at its third location"
+                ],
+                "technologies": [
+                    "3D Concrete Printing",
+                    "Slicer Automation",
+                    "Discrete Shells",
+                    "Serial Production",
+                    "Dry Stacking"
+                ],
+                "metrics": null
+            }
         }
     ]
     </script>

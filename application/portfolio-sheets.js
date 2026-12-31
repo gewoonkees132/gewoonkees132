@@ -14,10 +14,16 @@
  *
  * Optional per entry:
  *   printImage  a still image for paper when the project's own image is a GIF
- *   text        { title, subtitle, description }: wording for this application
- *               only, each part optional, in place of the project's own
+ *   text        { title, subtitle, description, impact, technologies, metrics }:
+ *               wording for this application only, each part optional, in place
+ *               of the project's own; impact and technologies are whole lists,
+ *               and "metrics": null leaves the number out of the header
  *   reword      wording changes inside this project's texts, on this page only
  *               (see reworded() below)
+ *   bar         { need, how }: two lines in place of "relevance", as on a hosted
+ *               PDF that has them. The first line's label is the sheets
+ *               container's data-bar-label ("For this position" without it),
+ *               the second's is "How".
  *
  * All other project texts are read from project-data.js, so the application
  * portfolio cannot drift from the main one. "reword" is for a set whose page
@@ -128,7 +134,22 @@ function reworded(entry, project) {
   return copy;
 }
 
-function sheet(entry, project, index) {
+// The two-line bar of an entry: what the project shows for this position, and how it was done.
+function bar(entry, label) {
+  const { need, how } = entry.bar || {};
+  if (typeof need !== 'string' || typeof how !== 'string') {
+    console.warn(`Bar left out (${entry.id}): "bar" needs "need" and "how" as text.`);
+    return null;
+  }
+  return el('dl', 'sheet-bar', {}, [
+    el('dt', '', { text: label }),
+    el('dd', 'sheet-bar-need', { text: need }),
+    el('dt', '', { text: 'How' }),
+    el('dd', '', { text: how })
+  ]);
+}
+
+function sheet(entry, project, index, barLabel) {
   const { id, relevance, printImage } = entry;
 
   const stats = el('dl', 'sheet-stats', {}, [
@@ -189,7 +210,7 @@ function sheet(entry, project, index) {
 
   return el('article', 'sheet', { id }, [
     header,
-    relevance ? el('p', 'sheet-relevance', {}, [
+    entry.bar ? bar(entry, barLabel) : relevance ? el('p', 'sheet-relevance', {}, [
       el('strong', '', { text: 'For this position' }),
       document.createTextNode(relevance)
     ]) : null,
@@ -243,7 +264,7 @@ async function render() {
       continue;
     }
     const project = { ...reworded(entry, source), ...entry.text };
-    sheets.appendChild(sheet(entry, project, position));
+    sheets.appendChild(sheet(entry, project, position, target.dataset.barLabel || 'For this position'));
     entries.appendChild(el('li', '', {}, [
       el('a', '', { href: `#${entry.id}`, text: project.title })
     ]));

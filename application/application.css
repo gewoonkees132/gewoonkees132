@@ -525,6 +525,45 @@
   margin-block-end: var(--space-2xs);
 }
 
+/* The two-line bar ("bar" in a selection, in place of "relevance"): the need of the
+   posting the project shows, then how it was done. Same box as .sheet-relevance. */
+.sheet-bar {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-md);
+  max-width: none;
+  margin: 0 0 var(--space-lg) 0;
+  padding: var(--space-xs) var(--space-lg);
+  border-inline-start: var(--border-width-thick) solid var(--color-accent);
+  background: var(--color-accent-light);
+  border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+  font-size: var(--font-size-sm);
+}
+
+.sheet-bar dt,
+.sheet-bar dd {
+  margin: 0;
+  padding-block: var(--space-2xs);
+}
+
+.sheet-bar dt {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-contrast);
+  white-space: nowrap;
+}
+
+.sheet-bar .sheet-bar-need {
+  font-weight: 700;
+  color: var(--color-accent-contrast);
+}
+
+.sheet-bar dt:nth-of-type(2),
+.sheet-bar dd:nth-of-type(2) {
+  border-block-start: var(--border-width) solid var(--color-accent-medium);
+}
+
 .sheet-body {
   display: grid;
   gap: var(--space-xl);

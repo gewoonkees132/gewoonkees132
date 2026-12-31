@@ -554,6 +554,20 @@
     margin-bottom: 0.5mm;
   }
 
+  .page-sheets .sheet-bar {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-snug);
+    margin: 0 0 4mm 0;
+    padding: 1mm 3.5mm;
+    border-left: 2pt solid var(--color-accent);
+    background: rgba(14, 129, 146, 0.07);
+    border-radius: 0;
+  }
+
+  .page-sheets .sheet-bar dt {
+    font-size: 7pt;
+  }
+
   .page-sheets .sheet-body {
     display: grid;
     grid-template-columns: 1fr 1fr;
